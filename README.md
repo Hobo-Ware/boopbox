@@ -8,7 +8,8 @@ no ads, no notifications, no way out for small fingers.
 
 ![Five boopbox boards: counting ladybugs, peekaboo, a light switch house, a xylophone and a pretend phone call](docs/screens.webp)
 
-Twelve boards made of soft felt toys: counting ladybugs, animal friends,
+Thirteen boards made of soft felt toys: counting ladybugs, typing letters and
+emojis, animal friends,
 peekaboo, feelings, shapes and colours, a xylophone, two boards to feel with
 your fingers (a beating heart, a purring cat, a bumpy road, a zipper), a light
 switch house, bubbles, finger paint and a pretend phone. No points, no prizes,
