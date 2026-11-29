@@ -1,0 +1,137 @@
+package dev.hoboware.boopbox.boards
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.ui.drawFeltTexture
+import dev.hoboware.boopbox.ui.drawSprite
+import dev.hoboware.boopbox.ui.hop
+import dev.hoboware.boopbox.ui.onEachDown
+import kotlinx.coroutines.launch
+
+private data class Room(val animal: String, val asleep: String)
+
+private val rooms = listOf(
+    Room("cat", "catsleep"),
+    Room("dog", "dogsleep"),
+    Room("chick", "chicksleep"),
+    Room("pig", "pigsleep"),
+)
+
+private fun windowRect(i: Int, w: Float, h: Float): Rect {
+    val col = i % 2
+    val row = i / 2
+    val ww = w * 0.36f
+    val wh = h * 0.27f
+    val left = if (col == 0) w * 0.11f else w * 0.53f
+    val top = h * 0.25f + row * h * 0.37f
+    return Rect(left, top, left + ww, top + wh)
+}
+
+@Composable
+fun HouseBoard() {
+    val toys = LocalToys.current
+    val scope = rememberCoroutineScope()
+    val on = remember { mutableStateListOf(false, false, false, false) }
+    val light = remember { rooms.map { Animatable(0f) } }
+    val hops = remember { rooms.map { Animatable(0f) } }
+    var area by remember { mutableStateOf(IntSize.Zero) }
+    Canvas(
+        Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 6.dp).onSizeChanged { area = it }.onEachDown { p ->
+            val w = area.width.toFloat()
+            val h = area.height.toFloat()
+            val i = rooms.indices.firstOrNull { idx ->
+                val r = windowRect(idx, w, h)
+                p.x in (r.left - w * 0.05f)..(r.right + w * 0.05f) && p.y in (r.top - h * 0.03f)..(r.bottom + h * 0.1f)
+            } ?: return@onEachDown
+            on[i] = !on[i]
+            scope.launch { light[i].animateTo(if (on[i]) 1f else 0f, tween(if (on[i]) 260 else 600)) }
+            if (on[i]) {
+                toys.sounds.play("switch_on")
+                toys.sounds.say("good_morning", "call_${rooms[i].animal}", gapMs = 140)
+                scope.hop(hops[i])
+            } else {
+                toys.sounds.play("switch_off")
+                toys.sounds.say("good_night")
+            }
+            toys.buzz.pulse(18)
+        },
+    ) {
+        val w = size.width
+        val h = size.height
+        val wall = Rect(w * 0.05f, h * 0.17f, w * 0.95f, h)
+        val roof = Path().apply {
+            moveTo(w * 0.5f, h * 0.0f)
+            lineTo(w * 0.99f, h * 0.2f)
+            lineTo(w * 0.01f, h * 0.2f)
+            close()
+        }
+        drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.1f), wall.topLeft + Offset(0f, 8f), wall.size, CornerRadius(w * 0.05f))
+        drawRoundRect(Color(0xFFF3D9B5), wall.topLeft, wall.size, CornerRadius(w * 0.05f))
+        drawFeltTexture(0.6f, wall.topLeft, wall.size)
+        drawPath(roof, Color(0xFFD9573F))
+        clipRect(0f, 0f, w, h * 0.205f) { drawFeltTexture(0.6f, Offset.Zero, Size(w, h * 0.21f)) }
+        rooms.forEachIndexed { i, room ->
+            val r = windowRect(i, w, h)
+            val l = light[i].value
+            val night = Color(0xFF2C3557)
+            val day = Color(0xFFFFE6A3)
+            val corner = CornerRadius(r.width * 0.12f)
+            drawRoundRect(Color(0xFF8A5A3B), r.topLeft - Offset(8f, 8f), Size(r.width + 16f, r.height + 16f), CornerRadius(r.width * 0.14f))
+            drawRoundRect(
+                Brush.radialGradient(listOf(lerp(night, Color(0xFFFFF4D2), l), lerp(night, day, l)), r.center, r.maxDimension * 0.7f),
+                r.topLeft, r.size, corner,
+            )
+            clipRect(r.left, r.top, r.right, r.bottom) {
+                val sleepy = Art[room.asleep]
+                val awake = Art[room.animal]
+                val spot = Offset(r.center.x, r.bottom - r.height * 0.38f)
+                if (sleepy != null && l < 1f) drawSprite(sleepy, Offset(spot.x, spot.y + r.height * 0.05f), r.height * 0.78f, alpha = (1f - l) * 0.85f, shadow = false)
+                if (awake != null && l > 0f) drawSprite(awake, spot, r.height * 0.8f, alpha = l, shadow = false, lift = hops[i].value * 0.6f)
+            }
+            drawLine(Color(0xFF8A5A3B), Offset(r.center.x, r.top), Offset(r.center.x, r.top + r.height * 0.12f), 6f)
+            drawRoundRect(Color.White.copy(alpha = 0.18f + 0.2f * l), r.topLeft, r.size, corner, style = Stroke(3.dp.toPx()))
+            val plate = Rect(r.center.x - w * 0.055f, r.bottom + h * 0.025f, r.center.x + w * 0.055f, r.bottom + h * 0.085f)
+            drawRoundRect(Color(0xFFFFF8EE), plate.topLeft, plate.size, CornerRadius(plate.width * 0.25f))
+            drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.15f), plate.topLeft, plate.size, CornerRadius(plate.width * 0.25f), style = Stroke(2.dp.toPx()))
+            val knobH = plate.height * 0.42f
+            val knobTop = plate.top + plate.height * 0.08f + (1f - l) * (plate.height * 0.84f - knobH)
+            drawRoundRect(
+                lerp(Color(0xFFB9A58E), Color(0xFFF2A93B), l),
+                Offset(plate.left + plate.width * 0.22f, knobTop),
+                Size(plate.width * 0.56f, knobH),
+                CornerRadius(plate.width * 0.15f),
+            )
+        }
+        val door = Rect(w * 0.41f, h * 0.86f, w * 0.59f, h)
+        drawRoundRect(Color(0xFF8A5A3B), door.topLeft, Size(door.width, door.height + 20f), CornerRadius(door.width * 0.5f, door.width * 0.5f))
+        drawFeltTexture(0.5f, door.topLeft, door.size)
+        drawCircle(Color(0xFFF2C14B), door.width * 0.07f, Offset(door.right - door.width * 0.22f, door.center.y + door.height * 0.1f))
+    }
+}
+
+private fun lerp(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))

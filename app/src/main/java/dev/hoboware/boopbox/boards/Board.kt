@@ -1,0 +1,37 @@
+package dev.hoboware.boopbox.boards
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+enum class Board(val id: String, val icon: String, val color: Color, val label: String) {
+    COUNT("count", "ladybug", Color(0xFFD5EAD9), "Counting ladybugs"),
+    ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends"),
+    PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo"),
+    FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings"),
+    SHAPES("shapes", "star", Color(0xFFD4E5F3), "Shapes and colours"),
+    MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone"),
+    TOUCH("touch", "heart", Color(0xFFF7D8DE), "Feel it: hold and stroke"),
+    TRAILS("trails", "car", Color(0xFFE2EFD6), "Feel it: drag along"),
+    HOUSE("house", "house", Color(0xFFD3DBEF), "Light switch house"),
+    BUBBLES("bubbles", "bubble", Color(0xFFD0ECEE), "Bubbles"),
+    DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint"),
+    PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone"),
+}
+
+@Composable
+fun BoardContent(board: Board) {
+    when (board) {
+        Board.COUNT -> CountBoard()
+        Board.ANIMALS -> AnimalsBoard()
+        Board.PEEKABOO -> PeekabooBoard()
+        Board.FEELINGS -> FeelingsBoard()
+        Board.SHAPES -> ShapesBoard()
+        Board.MUSIC -> MusicBoard()
+        Board.TOUCH -> TouchBoard()
+        Board.TRAILS -> TrailsBoard()
+        Board.HOUSE -> HouseBoard()
+        Board.BUBBLES -> BubblesBoard()
+        Board.DOODLE -> DoodleBoard()
+        Board.PHONE -> PhoneBoard()
+    }
+}
