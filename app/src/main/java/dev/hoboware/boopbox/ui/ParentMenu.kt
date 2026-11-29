@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.boards.Board
+import dev.hoboware.boopbox.boards.Feeling
+import dev.hoboware.boopbox.boards.drawFeelingFace
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.LocalToys
 import kotlin.random.Random
@@ -156,7 +158,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         Gap(8)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(0, 10, 20, 30).forEach { minutes ->
-                Chip(if (minutes == 0) "No limit" else "$minutes min", prefs.sessionMinutes == minutes) { prefs.updateSessionMinutes(minutes) }
+                Chip(if (minutes == 0) "Off" else "$minutes min", prefs.sessionMinutes == minutes) { prefs.updateSessionMinutes(minutes) }
             }
         }
 
@@ -176,7 +178,10 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val icon = Art[board.icon]
-                    Canvas(Modifier.size(34.dp)) { if (icon != null) drawSprite(icon, center, size.minDimension, shadow = false) }
+                    Canvas(Modifier.size(34.dp)) {
+                        if (icon != null) drawSprite(icon, center, size.minDimension, shadow = false)
+                        if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, size.minDimension * 0.84f, 0f)
+                    }
                     Box(Modifier.width(6.dp))
                     Label(board.label, 15)
                 }
@@ -236,8 +241,8 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) Palette.ink else Color.White)
             .border(2.dp, Palette.ink.copy(alpha = 0.15f), RoundedCornerShape(20.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) { Label(text, 16, bold = selected, color = if (selected) Color.White else Palette.ink) }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) { Label(text, 15, bold = selected, color = if (selected) Color.White else Palette.ink) }
 }
 
 @Composable

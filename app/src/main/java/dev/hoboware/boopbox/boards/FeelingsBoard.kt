@@ -71,7 +71,7 @@ fun DrawScope.drawFeelingFace(feeling: Feeling, center: Offset, d: Float, t: Flo
     drawFace(feeling.face, center, d)
 
 fun DrawScope.drawFace(f: Face, c: Offset, d: Float) {
-    val stroke = d * 0.028f
+    val stroke = d * 0.036f
     if (f.smile > 0f) {
         listOf(-1f, 1f).forEach { side ->
             drawOval(
@@ -83,7 +83,7 @@ fun DrawScope.drawFace(f: Face, c: Offset, d: Float) {
     }
     listOf(-1f, 1f).forEach { side ->
         val e = Offset(c.x + side * d * 0.17f, c.y - d * 0.07f)
-        val r = d * 0.042f * (0.8f + 0.2f * f.eyes.coerceAtMost(1.3f))
+        val r = d * 0.048f * (0.8f + 0.2f * f.eyes.coerceAtMost(1.3f))
         val openness = if (side > 0) f.eyes * (1f - f.wink) else f.eyes
         if (openness < 0.3f) {
             val arc = Path().apply {

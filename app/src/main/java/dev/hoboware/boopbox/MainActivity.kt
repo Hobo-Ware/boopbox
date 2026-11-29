@@ -24,6 +24,7 @@ import dev.hoboware.boopbox.ui.Grownup
 
 class MainActivity : ComponentActivity() {
     private lateinit var toys: Toys
+    private val requestedBoard = androidx.compose.runtime.mutableStateOf<String?>(null)
 
     private val blockedKeys = setOf(
         KeyEvent.KEYCODE_VOLUME_UP,
@@ -63,6 +64,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.isNavigationBarContrastEnforced = false
+            window.isStatusBarContrastEnforced = false
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val prefs = Prefs(this)
         toys = Toys(Sounds(this), Buzz(this, prefs), prefs)
@@ -72,7 +79,7 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() = Unit
         })
         setContent {
-            CompositionLocalProvider(LocalToys provides toys) { BoopboxApp(grownup) }
+            CompositionLocalProvider(LocalToys provides toys) { BoopboxApp(grownup, requestedBoard) }
         }
         handleAdb(intent)
     }
@@ -83,6 +90,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleAdb(intent: Intent?) {
+        intent?.getStringExtra("board")?.let { requestedBoard.value = it }
         when (intent?.action) {
             AdbReceiver.ACTION_PAUSE -> Kiosk.pause(this)
             AdbReceiver.ACTION_GIVE_BACK -> finish()

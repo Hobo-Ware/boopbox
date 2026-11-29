@@ -55,7 +55,7 @@ fun CountBoard() {
     var leaving by remember { mutableStateOf(false) }
     val numberPop = remember { Animatable(1f) }
     val density = LocalDensity.current
-    val box = with(density) { 104.dp.toPx() }
+    val box = with(density) { 122.dp.toPx() }
     val top = with(density) { 150.dp.toPx() }
     val kind = countKinds[round % countKinds.size]
     var area by remember { mutableStateOf(IntSize.Zero) }

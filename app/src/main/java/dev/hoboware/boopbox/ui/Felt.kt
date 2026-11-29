@@ -28,27 +28,40 @@ fun Modifier.felt(color: Color, texture: Float = 0.55f): Modifier = drawBehind {
     drawFeltTexture(texture)
 }
 
-fun DrawScope.drawFeltTexture(strength: Float, topLeft: Offset = Offset.Zero, size: Size = this.size) {
-    val tile = Art["felt"] ?: return
-    drawRect(
-        brush = ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)),
-        topLeft = topLeft,
-        size = size,
-        alpha = strength,
-        blendMode = BlendMode.Multiply,
-    )
+fun DrawScope.drawFeltTexture(strength: Float) {
+    val brush = feltBrush() ?: return
+    drawRect(brush, alpha = strength, blendMode = BlendMode.Multiply)
+}
+
+private var feltBrushFor: ImageBitmap? = null
+private var feltBrushCache: ShaderBrush? = null
+
+private fun feltBrush(): ShaderBrush? {
+    val tile = Art["felt"] ?: return null
+    if (feltBrushFor !== tile) {
+        feltBrushCache = ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated))
+        feltBrushFor = tile
+    }
+    return feltBrushCache
 }
 
 fun DrawScope.drawFeltCircle(color: Color, radius: Float, center: Offset, strength: Float = 0.55f) {
     drawCircle(color, radius, center)
-    val tile = Art["felt"] ?: return
-    drawCircle(
-        brush = ShaderBrush(ImageShader(tile, TileMode.Repeated, TileMode.Repeated)),
-        radius = radius,
-        center = center,
-        alpha = strength * color.alpha,
-        blendMode = BlendMode.Multiply,
-    )
+    val brush = feltBrush() ?: return
+    drawCircle(brush, radius, center, alpha = strength * color.alpha, blendMode = BlendMode.Multiply)
+}
+
+fun DrawScope.drawFeltRoundRect(color: Color, topLeft: Offset, size: Size, radius: Float, strength: Float = 0.55f) {
+    val corner = androidx.compose.ui.geometry.CornerRadius(radius)
+    drawRoundRect(color, topLeft, size, corner)
+    val brush = feltBrush() ?: return
+    drawRoundRect(brush, topLeft, size, corner, alpha = strength * color.alpha, blendMode = BlendMode.Multiply)
+}
+
+fun DrawScope.drawFeltPath(path: androidx.compose.ui.graphics.Path, color: Color, strength: Float = 0.55f) {
+    drawPath(path, color)
+    val brush = feltBrush() ?: return
+    drawPath(path, brush, alpha = strength * color.alpha, blendMode = BlendMode.Multiply)
 }
 
 fun DrawScope.drawSprite(
