@@ -1,0 +1,304 @@
+package dev.hoboware.boopbox.ui
+
+import android.os.SystemClock
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import dev.hoboware.boopbox.boards.Board
+import dev.hoboware.boopbox.boards.BoardContent
+import dev.hoboware.boopbox.boards.drawFeelingFace
+import dev.hoboware.boopbox.boards.Feeling
+import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.LocalToys
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+
+enum class Rest { AWAKE, NIGHT, SLEEPY }
+
+class RestClock {
+    var lastTouch by mutableLongStateOf(SystemClock.elapsedRealtime())
+    var sessionStart = SystemClock.elapsedRealtime()
+    var state by mutableStateOf(Rest.AWAKE)
+    var restingSince = 0L
+}
+
+interface Grownup {
+    val isOwner: Boolean
+    val isLocked: Boolean
+    fun openAndroidSettings()
+    fun giveBack()
+    fun setNight(dim: Boolean)
+    fun sleepScreen()
+}
+
+private const val NIGHT_AFTER_MS = 3 * 60_000L
+private const val SCREEN_OFF_AFTER_NIGHT_MS = 2 * 60_000L
+private const val NEW_SESSION_AFTER_MS = 10 * 60_000L
+private const val SLEEPY_SCREEN_OFF_MS = 20_000L
+
+@Composable
+fun BoopboxApp(grownup: Grownup) {
+    val toys = LocalToys.current
+    val prefs = toys.prefs
+    val boards = Board.entries.filter { it.id !in prefs.hiddenBoards }.ifEmpty { listOf(Board.COUNT) }
+    var current by rememberSaveable { mutableStateOf(boards.first().id) }
+    val board = boards.firstOrNull { it.id == current } ?: boards.first()
+    val clock = remember { RestClock() }
+    var parentOpen by remember { mutableStateOf(false) }
+    var cornerProgress by remember { mutableFloatStateOf(0f) }
+    val background by animateColorAsState(board.color, tween(350), label = "board color")
+
+    LaunchedEffect(prefs.sessionMinutes) {
+        while (true) {
+            val now = SystemClock.elapsedRealtime()
+            val idle = now - clock.lastTouch
+            val sessionOver = prefs.sessionMinutes > 0 && now - clock.sessionStart > prefs.sessionMinutes * 60_000L
+            when {
+                sessionOver && clock.state != Rest.SLEEPY && !parentOpen -> {
+                    toys.hush()
+                    clock.state = Rest.SLEEPY
+                    clock.restingSince = now
+                    toys.sounds.say("good_night")
+                }
+                !sessionOver && clock.state == Rest.SLEEPY -> clock.state = Rest.AWAKE
+                clock.state == Rest.AWAKE && idle > NIGHT_AFTER_MS && !parentOpen -> {
+                    toys.hush()
+                    clock.state = Rest.NIGHT
+                    clock.restingSince = now
+                }
+            }
+            val restingFor = now - clock.restingSince
+            if (clock.state == Rest.NIGHT && restingFor > SCREEN_OFF_AFTER_NIGHT_MS && idle > NIGHT_AFTER_MS + SCREEN_OFF_AFTER_NIGHT_MS) {
+                grownup.sleepScreen()
+            }
+            if (clock.state == Rest.SLEEPY && idle > SLEEPY_SCREEN_OFF_MS && restingFor > SLEEPY_SCREEN_OFF_MS) {
+                grownup.sleepScreen()
+            }
+            grownup.setNight(clock.state != Rest.AWAKE)
+            delay(1000)
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind { drawRect(background); drawFeltTexture(0.55f) }
+            .watchRest(clock)
+            .parentCorners(onProgress = { cornerProgress = it }) { parentOpen = true },
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Crossfade(board, Modifier.weight(1f).fillMaxWidth(), animationSpec = tween(220), label = "board") { shown ->
+                Box(Modifier.fillMaxSize()) { BoardContent(shown) }
+            }
+            BoardBar(boards, board) { picked ->
+                if (picked != board) {
+                    toys.hush()
+                    toys.sounds.play("tok")
+                    current = picked.id
+                }
+            }
+        }
+        CornerHint(cornerProgress)
+        RestOverlay(clock.state)
+        if (parentOpen) {
+            ParentMenu(grownup) { parentOpen = false; clock.lastTouch = SystemClock.elapsedRealtime() }
+        }
+    }
+}
+
+private fun Modifier.watchRest(clock: RestClock): Modifier = pointerInput(clock) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val now = SystemClock.elapsedRealtime()
+            val newTouch = event.changes.any { it.pressed && !it.previousPressed }
+            if (newTouch && now - clock.lastTouch > NEW_SESSION_AFTER_MS) clock.sessionStart = now
+            clock.lastTouch = now
+            when (clock.state) {
+                Rest.AWAKE -> Unit
+                Rest.NIGHT -> {
+                    if (newTouch) clock.state = Rest.AWAKE
+                    event.changes.forEach { it.consume() }
+                }
+                Rest.SLEEPY -> event.changes.forEach { it.consume() }
+            }
+        }
+    }
+}
+
+private fun Modifier.parentCorners(onProgress: (Float) -> Unit, onOpen: () -> Unit): Modifier = pointerInput(Unit) {
+    val zone = 72.dp.toPx()
+    val holdMs = 3000L
+    awaitPointerEventScope {
+        val inLeft = HashSet<PointerId>()
+        val inRight = HashSet<PointerId>()
+        var since = 0L
+        while (true) {
+            val event = if (since > 0) {
+                withTimeoutOrNull(50) { awaitPointerEvent(PointerEventPass.Initial) }
+            } else {
+                awaitPointerEvent(PointerEventPass.Initial)
+            }
+            event?.changes?.forEach { change ->
+                val p = change.position
+                val top = p.y < zone
+                inLeft.remove(change.id)
+                inRight.remove(change.id)
+                if (change.pressed && top && p.x < zone) inLeft.add(change.id)
+                if (change.pressed && top && p.x > size.width - zone) inRight.add(change.id)
+            }
+            val both = inLeft.isNotEmpty() && inRight.isNotEmpty()
+            val now = SystemClock.uptimeMillis()
+            if (both && since == 0L) since = now
+            if (!both) since = 0L
+            val progress = if (since == 0L) 0f else ((now - since).toFloat() / holdMs).coerceAtMost(1f)
+            onProgress(progress)
+            if (progress >= 1f) {
+                since = 0L
+                inLeft.clear()
+                inRight.clear()
+                onProgress(0f)
+                onOpen()
+            }
+        }
+    }
+}
+
+@Composable
+private fun CornerHint(progress: Float) {
+    if (progress < 0.25f) return
+    Canvas(Modifier.fillMaxSize()) {
+        val r = 26.dp.toPx()
+        val sweep = 360f * ((progress - 0.25f) / 0.75f)
+        listOf(Offset(40.dp.toPx(), 40.dp.toPx()), Offset(size.width - 40.dp.toPx(), 40.dp.toPx())).forEach { c ->
+            drawCircle(Palette.ink.copy(alpha = 0.15f), r, c, style = Stroke(5.dp.toPx()))
+            drawArc(
+                Palette.ink.copy(alpha = 0.6f), -90f, sweep, false,
+                Offset(c.x - r, c.y - r), Size(r * 2, r * 2),
+                style = Stroke(5.dp.toPx(), cap = StrokeCap.Round),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RestOverlay(state: Rest) {
+    val dark by animateFloatAsState(if (state == Rest.AWAKE) 0f else 1f, tween(if (state == Rest.AWAKE) 300 else 2500), label = "rest")
+    if (dark == 0f) return
+    val moon = Art["moon"]
+    Canvas(Modifier.fillMaxSize()) {
+        drawRect(Palette.night.copy(alpha = 0.92f * dark))
+        if (moon != null) drawSprite(moon, Offset(size.width / 2, size.height * 0.42f), size.width * 0.55f, alpha = dark, shadow = false)
+    }
+}
+
+@Composable
+private fun BoardBar(boards: List<Board>, selected: Board, onPick: (Board) -> Unit) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(selected) {
+        val index = boards.indexOf(selected)
+        if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset >= 0 }) {
+            listState.animateScrollToItem((index - 1).coerceAtLeast(0))
+        }
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 10.dp, end = 10.dp, bottom = 14.dp)
+            .clip(RoundedCornerShape(36.dp))
+            .felt(Color(0xFFFFF8EE), 0.45f)
+            .stitched(Palette.inkSoft.copy(alpha = 0.35f), 36.dp),
+    ) {
+        LazyRow(
+            state = listState,
+            modifier = Modifier.fillMaxWidth().height(132.dp),
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+        ) {
+            items(boards, key = { it.id }) { board ->
+                BarItem(board, board == selected) { onPick(board) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarItem(board: Board, selected: Boolean, onPick: () -> Unit) {
+    val scale by animateFloatAsState(if (selected) 1.08f else 0.86f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "bar")
+    val plate by animateColorAsState(if (selected) board.color else Color.Transparent, tween(250), label = "plate")
+    Box(
+        Modifier
+            .size(width = 118.dp, height = 124.dp)
+            .onEachDown { onPick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale }) {
+            if (plate.alpha > 0f) drawFeltCircle(plate, size.minDimension * 0.46f, center)
+            val icon = Art[board.icon]
+            if (icon != null) drawSprite(icon, center, size.minDimension * 0.74f, shadow = false)
+            if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, size.minDimension * 0.62f, 0f)
+        }
+    }
+}
+
+fun Modifier.stitched(color: Color, radius: androidx.compose.ui.unit.Dp): Modifier = drawBehind {
+    val inset = 7.dp.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(inset, inset),
+        size = Size(size.width - inset * 2, size.height - inset * 2),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx() - inset),
+        style = Stroke(
+            width = 2.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx())),
+            cap = StrokeCap.Round,
+        ),
+    )
+}
+
+@Composable
+fun Gap(height: Int) = Spacer(Modifier.height(height.dp))
+
+@Composable
+fun dpToPx(dp: Float): Float = with(LocalDensity.current) { dp.dp.toPx() }
