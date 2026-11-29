@@ -21,7 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
@@ -44,22 +47,38 @@ import dev.hoboware.boopbox.boards.Feeling
 import dev.hoboware.boopbox.boards.drawFeelingFace
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.LocalToys
+import android.os.SystemClock
+import kotlinx.coroutines.delay
 import kotlin.random.Random
 
 private val words = listOf("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
 
-private fun newCode() = List(3) { Random.nextInt(1, 10) }
+private const val IDLE_CLOSE_MS = 60_000L
+
+private fun newCode() = List(4) { Random.nextInt(1, 10) }
 
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun ParentMenu(grownup: Grownup, onClose: () -> Unit) {
     var unlocked by remember { mutableStateOf(false) }
+    var lastTouch by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(Unit) {
+        while (SystemClock.elapsedRealtime() - lastTouch < IDLE_CLOSE_MS) delay(1000)
+        onClose()
+    }
     Box(
         Modifier
             .fillMaxSize()
             .background(Palette.paper)
             .semantics { testTagsAsResourceId = true }
-            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        lastTouch = SystemClock.elapsedRealtime()
+                    }
+                }
+            },
     ) {
         if (unlocked) Settings(grownup, onClose) else Gate(onPass = { unlocked = true }, onClose = onClose)
     }
@@ -67,7 +86,7 @@ fun ParentMenu(grownup: Grownup, onClose: () -> Unit) {
 
 @Composable
 private fun Gate(onPass: () -> Unit, onClose: () -> Unit) {
-    var code by remember { mutableStateOf(newCode()) }
+    val code = remember { newCode() }
     var typed by remember { mutableStateOf(listOf<Int>()) }
     Column(
         Modifier.fillMaxSize().padding(24.dp),
@@ -81,7 +100,7 @@ private fun Gate(onPass: () -> Unit, onClose: () -> Unit) {
         Label(code.joinToString(", ") { words[it] }, 26, bold = true)
         Gap(18)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            repeat(3) { i ->
+            repeat(code.size) { i ->
                 Box(
                     Modifier.size(18.dp).clip(RoundedCornerShape(9.dp))
                         .background(if (i < typed.size) Palette.ink else Palette.ink.copy(alpha = 0.15f)),
@@ -98,13 +117,12 @@ private fun Gate(onPass: () -> Unit, onClose: () -> Unit) {
                     } else {
                         Key(digit.toString()) {
                             val next = typed + digit
-                            if (next.size < 3) {
+                            if (next.size < code.size) {
                                 typed = next
                             } else if (next == code) {
                                 onPass()
                             } else {
-                                typed = emptyList()
-                                code = newCode()
+                                onClose()
                             }
                         }
                     }

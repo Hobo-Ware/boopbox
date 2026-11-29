@@ -25,6 +25,7 @@ import dev.hoboware.boopbox.ui.Grownup
 class MainActivity : ComponentActivity() {
     private lateinit var toys: Toys
     private val requestedBoard = androidx.compose.runtime.mutableStateOf<String?>(null)
+    private val closeParentMenu = androidx.compose.runtime.mutableIntStateOf(0)
 
     private val blockedKeys = setOf(
         KeyEvent.KEYCODE_VOLUME_UP,
@@ -79,13 +80,14 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() = Unit
         })
         setContent {
-            CompositionLocalProvider(LocalToys provides toys) { BoopboxApp(grownup, requestedBoard) }
+            CompositionLocalProvider(LocalToys provides toys) { BoopboxApp(grownup, requestedBoard, closeParentMenu) }
         }
         handleAdb(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) closeParentMenu.intValue++
         handleAdb(intent)
     }
 
@@ -110,6 +112,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        closeParentMenu.intValue++
         Kiosk.pausedForGrownUp = false
         super.onStop()
     }
