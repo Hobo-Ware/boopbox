@@ -57,7 +57,7 @@ All 41 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 
 ## Voice
 
-87 short spoken lines in `app/src/main/assets/voice/`.
+77 short spoken lines in `app/src/main/assets/voice/`.
 
 - Model: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, Apache 2.0, run offline through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT) with the `kokoro-v1.0.onnx` and `voices-v1.0.bin` release files.
 - Voices: `af_heart` reads every line, `af_nicole` says the sleepy lines, and the pretend-phone callers use `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`. All are Kokoro voice packs under the same Apache 2.0 licence.
@@ -65,7 +65,7 @@ All 41 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 
 ## Sound effects
 
-59 effects in `app/src/main/assets/sound/` were synthesized for boopbox from plain sine waves, filtered noise and envelopes in Python (numpy), then levelled to about -22 LUFS and low-passed at 6 kHz. No samples or recordings were used. They are released with the code under MIT.
+54 effects in `app/src/main/assets/sound/` were synthesized for boopbox from plain sine waves, filtered noise and envelopes in Python (numpy), then levelled to about -22 LUFS and low-passed at 6 kHz. No samples or recordings were used. They are released with the code under MIT.
 
 ## Font
 

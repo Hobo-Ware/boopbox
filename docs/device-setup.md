@@ -47,7 +47,7 @@ The lock starts at once. Press home if the phone still shows another app.
 
 In order of preference:
 
-1. Parent menu: hold both top corners for 3 seconds, type the three numbers,
+1. Parent menu: hold both top corners for 3 seconds, type the four numbers,
    then "Give the phone back" and tap it again to confirm.
 2. Over adb, any build:
    `adb -s <serial> shell am broadcast -a dev.hoboware.boopbox.GIVE_BACK -n dev.hoboware.boopbox/.kiosk.AdbReceiver`
