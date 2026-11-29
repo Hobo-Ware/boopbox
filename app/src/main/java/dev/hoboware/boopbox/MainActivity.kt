@@ -124,6 +124,7 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideBars()
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode in blockedKeys) return true
         return super.dispatchKeyEvent(event)
