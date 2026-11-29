@@ -6,7 +6,11 @@ import android.content.Context
 import android.content.Intent
 import dev.hoboware.boopbox.MainActivity
 
-class AdminReceiver : DeviceAdminReceiver()
+class AdminReceiver : DeviceAdminReceiver() {
+    override fun onEnabled(context: Context, intent: Intent) {
+        Kiosk.applyPolicies(context)
+    }
+}
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -17,11 +21,7 @@ class BootReceiver : BroadcastReceiver() {
 class AdbReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            ACTION_PAUSE -> context.startActivity(
-                Intent(context, MainActivity::class.java)
-                    .setAction(ACTION_PAUSE)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            ACTION_PAUSE -> Kiosk.pause(context)
             ACTION_GIVE_BACK -> {
                 Kiosk.giveBack(context)
                 context.startActivity(
