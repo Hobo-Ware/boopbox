@@ -1,5 +1,12 @@
 package dev.hoboware.boopbox.ui
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.gestures.detectTapGestures
 import android.os.SystemClock
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -16,9 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -246,51 +250,71 @@ private fun RestOverlay(state: Rest) {
 
 @Composable
 private fun BoardBar(boards: List<Board>, selected: Board, onPick: (Board) -> Unit) {
-    val listState = rememberLazyListState()
-    LaunchedEffect(selected) {
-        val index = boards.indexOf(selected)
-        if (index >= 0 && listState.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset >= 0 }) {
-            listState.animateScrollToItem((index - 1).coerceAtLeast(0))
-        }
-    }
-    Box(
+    val index = boards.indexOf(selected).coerceAtLeast(0)
+    fun neighbour(step: Int) = boards[(index + step).mod(boards.size)]
+    Row(
         Modifier
             .fillMaxWidth()
             .padding(start = 10.dp, end = 10.dp, bottom = 14.dp)
             .clip(RoundedCornerShape(36.dp))
             .felt(Color(0xFFFFF8EE), 0.45f)
-            .stitched(Palette.inkSoft.copy(alpha = 0.35f), 36.dp),
+            .stitched(Palette.inkSoft.copy(alpha = 0.35f), 36.dp)
+            .height(124.dp)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        LazyRow(
-            state = listState,
-            modifier = Modifier.fillMaxWidth().height(132.dp),
-            horizontalArrangement = Arrangement.spacedBy(0.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
-        ) {
-            items(boards, key = { it.id }) { board ->
-                BarItem(board, board == selected) { onPick(board) }
-            }
+        Arrow(left = true, color = neighbour(-1).color, modifier = Modifier.weight(0.75f)) { onPick(neighbour(-1)) }
+        BarItem(neighbour(-1), selected = false, modifier = Modifier.weight(1f)) { onPick(neighbour(-1)) }
+        BarItem(selected, selected = true, modifier = Modifier.weight(1.35f)) { onPick(selected) }
+        BarItem(neighbour(1), selected = false, modifier = Modifier.weight(1f)) { onPick(neighbour(1)) }
+        Arrow(left = false, color = neighbour(1).color, modifier = Modifier.weight(0.75f)) { onPick(neighbour(1)) }
+    }
+}
+
+private fun Modifier.cleanTap(key: Any, onTap: () -> Unit): Modifier =
+    pointerInput(key) { detectTapGestures(onTap = { onTap() }) }
+
+@Composable
+private fun Arrow(left: Boolean, color: Color, modifier: Modifier, onTap: () -> Unit) {
+    val press = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    Canvas(
+        modifier
+            .fillMaxHeight()
+            .graphicsLayer { translationX = press.value * (if (left) -10f else 10f) }
+            .cleanTap(left) {
+                scope.hop(press)
+                onTap()
+            },
+    ) {
+        val r = size.minDimension * 0.36f
+        drawFeltCircle(color, r, center)
+        val w = r * 0.42f
+        val dir = if (left) -1f else 1f
+        val chevron = Path().apply {
+            moveTo(center.x - dir * w * 0.5f, center.y - w)
+            lineTo(center.x + dir * w * 0.6f, center.y)
+            lineTo(center.x - dir * w * 0.5f, center.y + w)
         }
+        drawPath(chevron, Palette.ink.copy(alpha = 0.7f), style = Stroke(r * 0.22f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
 
 @Composable
-private fun BarItem(board: Board, selected: Boolean, onPick: () -> Unit) {
-    val scale by animateFloatAsState(if (selected) 1.08f else 0.86f, spring(dampingRatio = 0.5f, stiffness = 500f), label = "bar")
-    val plate by animateColorAsState(if (selected) board.color else Color.Transparent, tween(250), label = "plate")
-    Box(
-        Modifier
-            .size(width = 118.dp, height = 124.dp)
-            .onEachDown { onPick() },
-        contentAlignment = Alignment.Center,
+private fun BarItem(board: Board, selected: Boolean, modifier: Modifier, onPick: () -> Unit) {
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(board) { pop.snapTo(0.7f); pop.animateTo(1f, Bouncy) }
+    Canvas(
+        modifier
+            .fillMaxHeight()
+            .graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = if (selected) 1f else 0.75f }
+            .cleanTap(board) { onPick() },
     ) {
-        Canvas(Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale }) {
-            if (plate.alpha > 0f) drawFeltCircle(plate, size.minDimension * 0.46f, center)
-            val icon = Art[board.icon]
-            if (icon != null) drawSprite(icon, center, size.minDimension * 0.74f, shadow = false)
-            if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, size.minDimension * 0.62f, 0f)
-        }
+        val d = size.minDimension * (if (selected) 0.98f else 0.72f)
+        if (selected) drawFeltCircle(board.color, d * 0.5f, center)
+        val icon = Art[board.icon]
+        if (icon != null) drawSprite(icon, center, d * 0.78f, shadow = false)
+        if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, d * 0.66f, 0f)
     }
 }
 
