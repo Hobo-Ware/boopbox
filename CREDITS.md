@@ -4,7 +4,7 @@ Everything boopbox ships was made for this project or is under an open licence t
 
 ## Pictures
 
-All 41 pictures in `app/src/main/assets/img/` were generated locally for boopbox.
+All 42 pictures in `app/src/main/assets/img/` were generated locally for boopbox.
 
 - Model: [FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs, Apache 2.0, run with [mflux](https://github.com/filipstrand/mflux) (MIT) on Apple silicon. Command: `mflux-generate-flux2 -m flux2-klein-4b --steps 4 --width 768 --height 768 --seed <seed> --prompt "<prompt>"`.
 - Background removal: [rembg](https://github.com/danielgatis/rembg) (MIT) with the [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) general model (MIT).
@@ -54,6 +54,7 @@ All 41 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 | `img/strawberry.webp` | 11 | a plump red toy strawberry with green leaves, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/triangle.webp` | 3 | a plump flat triangle cushion in leaf green, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/xylophone.webp` | 11 | a toy xylophone with rainbow colored bars, top view, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
+| `img/typewriter.webp` | 4 | A chunky cute toy typewriter made of soft teal wool felt with visible fibers and neat stitched seams, big round colourful felt button keys in rainbow colours, a sheet of cream felt paper sticking out of the top, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 
 ## Voice
 
@@ -66,6 +67,10 @@ All 41 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 ## Sound effects
 
 54 effects in `app/src/main/assets/sound/` were synthesized for boopbox from plain sine waves, filtered noise and envelopes in Python (numpy), then levelled to about -22 LUFS and low-passed at 6 kHz. No samples or recordings were used. They are released with the code under MIT.
+
+## Emoji
+
+The Typing board draws emoji with the phone's own emoji font. None are shipped in the app.
 
 ## Font
 

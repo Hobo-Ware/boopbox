@@ -52,7 +52,7 @@ What we suggest:
 - Under 2, WHO and AAP lean towards little or no screen time. If you use boopbox that young, keep it
   brief and shared.
 
-## The twelve boards
+## The thirteen boards
 
 ### 1. Counting ladybugs
 
@@ -223,6 +223,24 @@ Calls are pretend. The app does not dial real numbers.
     that concludes existing evidence does not support strong causal claims that pretend play is uniquely
     important for development. It is enjoyable in its own right, and one of many routes.
 
+### 13. Typing
+
+Big felt letter keys in alphabet order. Each press pops the letter onto a page, in the key's colour, with a
+small picture of something that starts with it (A and an apple, B and a bear). A second page has emoji keys:
+animals, weather, food and faces. The page clears itself after six.
+
+- **May help practise:** pointing and pressing with one finger, noticing that letters are different shapes,
+  linking a letter to a familiar picture, and the cause and effect of "I press, it appears". The emoji page
+  is free play with familiar pictures.
+- **Ages:** about 2 to 4 for the letters. Younger children enjoy the pop and buzz without the letters
+  meaning anything yet, which is fine.
+- **Sources:**
+  - [Piasta and Wagner 2010, "Developing early literacy skills: a meta-analysis of alphabet learning and instruction", Reading Research Quarterly 45(1)](https://doi.org/10.1598/RRQ.45.1.2).
+    Alphabet knowledge is one of the strongest early predictors of later reading; teaching it helps, though
+    the studies used adult-led teaching with children around 3 to 6, not free play on a phone.
+- **Limit:** there is no voice naming the letters, on purpose, to keep the board quiet. A grown-up saying
+  "that's B, for bear" adds what the app leaves out.
+
 ### The grown-up gate
 
 The parent menu opens only after holding both top corners for 3 seconds, then typing four numbers written
@@ -254,6 +272,11 @@ well-being in mind"
 trying and touching should always be safe. We know of no study that tests this choice.
 
 **No flashing or sensory overload.** Also our judgement. We know of no study specific to this app.
+
+**Touch first, sound second.** Every touch buzzes, and each animal and feeling has its own buzz rhythm, so
+the boards still answer with the sound off. Sounds default to Soft, and a spoken line waits a moment after the
+last one, so tapping fast does not start a stream of talk. This follows a parent watching their child play,
+not a finding from a study.
 
 **Calm sound.** Voices are gentle (Kokoro TTS). Every voice line is levelled to about -18 LUFS and every
 effect to about -22 LUFS, with no peaks above -2 dBTP, so nothing jumps out louder than the rest. The
