@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Bouncy
 import dev.hoboware.boopbox.ui.Palette
@@ -70,6 +71,7 @@ fun CountBoard() {
                         scope.wiggle(items[hit].wiggle)
                         toys.sounds.say("n${hit + 1}")
                         toys.sounds.play("plink_${hit + 1}", volume = 0.6f)
+                        toys.buzz.count(hit + 1)
                     }
                     items.size < 10 -> {
                         val spot = freeSpot(p, items.map { it.at }, box, top, area.width.toFloat(), area.height.toFloat())
@@ -79,13 +81,14 @@ fun CountBoard() {
                         scope.launch { bit.pop.animateTo(1f, Bouncy) }
                         scope.launch { numberPop.snapTo(1.25f); numberPop.animateTo(1f, Bouncy) }
                         toys.sounds.play("plink_$n", volume = 0.7f)
-                        toys.sounds.say("n$n")
-                        toys.buzz.pulse(25)
+                        toys.sounds.say("n$n", interrupt = true)
+                        toys.buzz.count(n)
                     }
                     else -> {
                         leaving = true
-                        toys.sounds.say("all_gone")
+                        toys.sounds.say("all_gone", interrupt = true)
                         toys.sounds.play("chime", volume = 0.6f)
+                        toys.buzz.play(Feel.WIPE)
                         scope.launch {
                             items.forEachIndexed { i, bit ->
                                 launch { delay(i * 60L); bit.fly.animateTo(1f, tween(1100)) }

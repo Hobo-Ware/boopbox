@@ -12,6 +12,10 @@ class Prefs(context: Context) {
         private set
     var vibration by mutableStateOf(store.getBoolean(KEY_VIBRATION, true))
         private set
+    var soundLevel by mutableStateOf(store.getInt(KEY_SOUND_LEVEL, SOUND_SOFT))
+        private set
+    var voice by mutableStateOf(store.getBoolean(KEY_VOICE, true))
+        private set
     var sessionMinutes by mutableStateOf(store.getInt(KEY_SESSION, 0))
         private set
     var hiddenBoards by mutableStateOf(store.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
@@ -27,6 +31,16 @@ class Prefs(context: Context) {
         store.edit().putBoolean(KEY_VIBRATION, value).apply()
     }
 
+    fun updateSoundLevel(value: Int) {
+        soundLevel = value.coerceIn(SOUND_OFF, SOUND_NORMAL)
+        store.edit().putInt(KEY_SOUND_LEVEL, soundLevel).apply()
+    }
+
+    fun updateVoice(value: Boolean) {
+        voice = value
+        store.edit().putBoolean(KEY_VOICE, value).apply()
+    }
+
     fun updateSessionMinutes(value: Int) {
         sessionMinutes = value
         store.edit().putInt(KEY_SESSION, value).apply()
@@ -37,10 +51,15 @@ class Prefs(context: Context) {
         store.edit().putStringSet(KEY_HIDDEN, hiddenBoards).apply()
     }
 
-    private companion object {
-        const val KEY_VOLUME = "volume"
-        const val KEY_VIBRATION = "vibration"
-        const val KEY_SESSION = "session_minutes"
-        const val KEY_HIDDEN = "hidden_boards"
+    companion object {
+        const val SOUND_OFF = 0
+        const val SOUND_SOFT = 1
+        const val SOUND_NORMAL = 2
+        private const val KEY_SOUND_LEVEL = "sound_level"
+        private const val KEY_VOICE = "voice"
+        private const val KEY_VOLUME = "volume"
+        private const val KEY_VIBRATION = "vibration"
+        private const val KEY_SESSION = "session_minutes"
+        private const val KEY_HIDDEN = "hidden_boards"
     }
 }

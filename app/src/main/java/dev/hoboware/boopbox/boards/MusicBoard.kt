@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltCircle
@@ -59,7 +60,7 @@ fun MusicBoard() {
             override fun down(id: PointerId, at: Offset) {
                 val bar = barAt(at.y)
                 on[id] = bar
-                if (bar >= 0) strike(bar)
+                if (bar >= 0) strike(bar) else toys.buzz.play(Feel.SOFT)
             }
             override fun move(id: PointerId, at: Offset) {
                 val bar = barAt(at.y)

@@ -46,7 +46,9 @@ import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.Feeling
 import dev.hoboware.boopbox.boards.drawFeelingFace
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.play.Prefs
 import android.os.SystemClock
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -165,6 +167,23 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
             Button("Louder") { prefs.updateVolume(prefs.volume + 0.1f); toys.sounds.applyCeiling(prefs.volume); toys.sounds.play("chime") }
         }
 
+        Section("Sounds")
+        Label("Vibration always plays. Soft keeps sounds gentle and rare.", 14, color = Palette.inkSoft)
+        Gap(8)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Chip("Off", prefs.soundLevel == Prefs.SOUND_OFF) { prefs.updateSoundLevel(Prefs.SOUND_OFF); toys.sounds.stopAll() }
+            Chip("Soft", prefs.soundLevel == Prefs.SOUND_SOFT) { prefs.updateSoundLevel(Prefs.SOUND_SOFT); toys.sounds.play("chime") }
+            Chip("Normal", prefs.soundLevel == Prefs.SOUND_NORMAL) { prefs.updateSoundLevel(Prefs.SOUND_NORMAL); toys.sounds.play("chime") }
+        }
+
+        Section("Voice")
+        Label("Counting, names and feelings spoken aloud.", 14, color = Palette.inkSoft)
+        Gap(8)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Chip("On", prefs.voice) { prefs.updateVoice(true); toys.sounds.say("n1", interrupt = true) }
+            Chip("Off", !prefs.voice) { prefs.updateVoice(false) }
+        }
+
         Section("Vibration")
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Chip("On", prefs.vibration) { prefs.updateVibration(true); toys.buzz.pulse(60) }
@@ -190,7 +209,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                     Modifier
                         .clip(RoundedCornerShape(18.dp))
                         .background(if (shown) board.color else Palette.ink.copy(alpha = 0.06f))
-                        .clickable { prefs.toggleBoard(board.id) }
+                        .clickable { toys.buzz.play(Feel.TAP); prefs.toggleBoard(board.id) }
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                         .alpha(if (shown) 1f else 0.45f),
                     verticalAlignment = Alignment.CenterVertically,
@@ -244,27 +263,30 @@ fun Label(text: String, size: Int, bold: Boolean = false, color: Color = Palette
 
 @Composable
 private fun Key(text: String, onClick: () -> Unit) {
+    val buzz = LocalToys.current.buzz
     Box(
         Modifier.testTag("key_$text").size(84.dp).clip(RoundedCornerShape(42.dp)).background(Color.White)
             .border(2.dp, Palette.ink.copy(alpha = 0.12f), RoundedCornerShape(42.dp))
-            .onAnyDown(onClick),
+            .onAnyDown { buzz.play(Feel.TAP); onClick() },
         contentAlignment = Alignment.Center,
     ) { Label(text, 30, bold = true) }
 }
 
 @Composable
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val buzz = LocalToys.current.buzz
     Box(
         Modifier.clip(RoundedCornerShape(20.dp))
             .background(if (selected) Palette.ink else Color.White)
             .border(2.dp, Palette.ink.copy(alpha = 0.15f), RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
+            .clickable { buzz.play(Feel.TAP); onClick() }
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) { Label(text, 15, bold = selected, color = if (selected) Color.White else Palette.ink) }
 }
 
 @Composable
 private fun Button(text: String, primary: Boolean = false, danger: Boolean = false, tag: String = text, onClick: () -> Unit) {
+    val buzz = LocalToys.current.buzz
     val bg = when {
         danger -> Palette.tomato
         primary -> Palette.leaf
@@ -273,7 +295,7 @@ private fun Button(text: String, primary: Boolean = false, danger: Boolean = fal
     Box(
         Modifier.testTag(tag).clip(RoundedCornerShape(16.dp)).background(bg)
             .border(2.dp, Palette.ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clickable { buzz.play(Feel.TAP); onClick() }
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) { Label(text, 17, bold = true, color = if (primary || danger) Color.White else Palette.ink) }
 }

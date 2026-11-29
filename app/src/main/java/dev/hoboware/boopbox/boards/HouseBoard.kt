@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawFeltPath
@@ -74,13 +75,14 @@ fun HouseBoard() {
             scope.launch { light[i].animateTo(if (on[i]) 1f else 0f, tween(if (on[i]) 260 else 600)) }
             if (on[i]) {
                 toys.sounds.play("switch_on")
-                toys.sounds.say("good_morning", "call_${rooms[i].animal}", gapMs = 140)
+                toys.sounds.later(220) { toys.sounds.play("call_${rooms[i].animal}", volume = 0.8f) }
+                toys.buzz.play(Feel.CLICK_ON)
+                toys.sounds.later(260) { toys.buzz.play(Feel.animal(rooms[i].animal)) }
                 scope.hop(hops[i])
             } else {
                 toys.sounds.play("switch_off")
-                toys.sounds.say("good_night")
+                toys.buzz.play(Feel.CLICK_OFF)
             }
-            toys.buzz.pulse(18)
         },
     ) {
         val w = size.width

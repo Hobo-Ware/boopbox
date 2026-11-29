@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.fingers
@@ -59,7 +60,7 @@ fun DoodleBoard() {
     fun wipe() {
         if (lines.isEmpty() || fade.isRunning) return
         toys.sounds.play("wipe")
-        toys.buzz.pulse(40)
+        toys.buzz.play(Feel.WIPE)
         scope.launch {
             fade.animateTo(0f, tween(500))
             lines.clear()
@@ -96,6 +97,7 @@ fun DoodleBoard() {
     val handler = remember {
         object : Fingers {
             val active = HashMap<PointerId, Line>()
+            val travelled = HashMap<PointerId, Float>()
             override fun down(id: PointerId, at: Offset) {
                 val line = Line(inks[nextInk % inks.size], at)
                 nextInk++
@@ -103,17 +105,25 @@ fun DoodleBoard() {
                 lines.add(line)
                 if (lines.size > MAX_LINES) lines.removeAt(0)
                 toys.sounds.play("swish", volume = 0.35f, rate = 0.9f + (nextInk % 5) * 0.05f)
+                toys.buzz.play(Feel.SOFT)
+                travelled[id] = 0f
                 version++
             }
             override fun move(id: PointerId, at: Offset) {
                 val line = active[id] ?: return
                 if ((at - line.last).getDistance() < 2f) return
+                val step = (at - line.last).getDistance()
                 val mid = (line.last + at) / 2f
                 line.path.quadraticTo(line.last.x, line.last.y, mid.x, mid.y)
                 line.last = at
+                val far = (travelled[id] ?: 0f) + step
+                travelled[id] = if (far > DOT_EVERY_PX) 0f.also { toys.buzz.pulse(10) } else far
                 version++
             }
-            override fun up(id: PointerId) { active.remove(id) }
+            override fun up(id: PointerId) {
+                active.remove(id)
+                travelled.remove(id)
+            }
         }
     }
     Canvas(Modifier.fillMaxSize().fingers(Unit, handler)) {
@@ -124,3 +134,5 @@ fun DoodleBoard() {
         }
     }
 }
+
+private const val DOT_EVERY_PX = 70f

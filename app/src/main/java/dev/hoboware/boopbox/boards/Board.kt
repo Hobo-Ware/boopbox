@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 
 enum class Board(val id: String, val icon: String, val color: Color, val label: String) {
     COUNT("count", "ladybug", Color(0xFFD5EAD9), "Counting ladybugs"),
+    TYPE("type", "typewriter", Color(0xFFD3EAE6), "Typing"),
     ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends"),
     PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo"),
     FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings"),
@@ -22,6 +23,7 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
 fun BoardContent(board: Board) {
     when (board) {
         Board.COUNT -> CountBoard()
+        Board.TYPE -> TypeBoard()
         Board.ANIMALS -> AnimalsBoard()
         Board.PEEKABOO -> PeekabooBoard()
         Board.FEELINGS -> FeelingsBoard()
