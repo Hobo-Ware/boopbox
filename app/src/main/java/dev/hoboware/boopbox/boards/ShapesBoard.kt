@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.IntSize
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
-import dev.hoboware.boopbox.ui.drawFeltTexture
+import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawFeltPath
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.wiggle
@@ -121,13 +123,7 @@ fun ShapesBoard() {
         val box = size.width * 0.27f
         val trayTop = size.height * 0.02f
         val trayHeight = size.height * 0.44f
-        drawRoundRect(
-            Color(0xFF9DBBD8),
-            Offset(size.width * 0.04f, trayTop),
-            Size(size.width * 0.92f, trayHeight),
-            CornerRadius(size.width * 0.08f),
-        )
-        drawFeltTexture(0.6f, Offset(size.width * 0.04f, trayTop), Size(size.width * 0.92f, trayHeight))
+        drawFeltRoundRect(Color(0xFF9DBBD8), Offset(size.width * 0.04f, trayTop), Size(size.width * 0.92f, trayHeight), size.width * 0.08f, 0.6f)
         pieces.forEach { piece ->
             val image = Art[piece.toy.shape] ?: return@forEach
             val scale = min(box / image.width, box / image.height)

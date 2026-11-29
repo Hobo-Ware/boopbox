@@ -65,17 +65,18 @@ fun PeekabooBoard() {
                     val animal = Art[hide.animal] ?: return@Canvas
                     val cover = Art[hide.cover] ?: return@Canvas
                     val box = size.minDimension * 0.95f
-                    val spot = Offset(size.width * (0.5f + hide.side), size.height * 0.52f)
+                    val spot = Offset(size.width * 0.5f, size.height * 0.52f)
                     val l = lift[i].value
+                    val away = if (hide.side < 0) -1f else 1f
                     rotate(wiggles[i].value * 10f, spot) {
-                        drawSprite(animal, spot, box * 0.78f * (0.85f + 0.15f * l.coerceIn(0f, 1f)))
+                        drawSprite(animal, spot, box * 0.8f * (0.85f + 0.15f * l.coerceIn(0f, 1f)))
                     }
                     val coverAt = Offset(
-                        spot.x + l * size.width * 0.36f * (if (hide.side < 0) -1f else 1f),
-                        spot.y - l * size.height * 0.08f,
+                        spot.x + away * l * size.width * 0.39f,
+                        spot.y + l * size.height * 0.1f - kotlin.math.sin(l.coerceIn(0f, 1f) * Math.PI.toFloat()) * size.height * 0.22f,
                     )
-                    rotate(l * 18f * (if (hide.side < 0) -1f else 1f), coverAt) {
-                        drawSprite(cover, coverAt, box, lift = l * 0.5f)
+                    rotate(l * 24f * away, coverAt) {
+                        drawSprite(cover, coverAt, box * (1f - 0.42f * l.coerceIn(0f, 1f)), lift = kotlin.math.sin(l.coerceIn(0f, 1f) * Math.PI.toFloat()) * 0.6f)
                     }
                 }
             }

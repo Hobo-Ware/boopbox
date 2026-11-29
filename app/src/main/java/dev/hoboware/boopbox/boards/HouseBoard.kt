@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.ui.drawFeltTexture
+import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawFeltPath
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.hop
 import dev.hoboware.boopbox.ui.onEachDown
@@ -91,10 +93,8 @@ fun HouseBoard() {
             close()
         }
         drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.1f), wall.topLeft + Offset(0f, 8f), wall.size, CornerRadius(w * 0.05f))
-        drawRoundRect(Color(0xFFF3D9B5), wall.topLeft, wall.size, CornerRadius(w * 0.05f))
-        drawFeltTexture(0.6f, wall.topLeft, wall.size)
-        drawPath(roof, Color(0xFFD9573F))
-        clipRect(0f, 0f, w, h * 0.205f) { drawFeltTexture(0.6f, Offset.Zero, Size(w, h * 0.21f)) }
+        drawFeltRoundRect(Color(0xFFF3D9B5), wall.topLeft, wall.size, w * 0.05f, 0.6f)
+        drawFeltPath(roof, Color(0xFFD9573F), 0.6f)
         rooms.forEachIndexed { i, room ->
             val r = windowRect(i, w, h)
             val l = light[i].value
@@ -115,7 +115,7 @@ fun HouseBoard() {
             }
             drawLine(Color(0xFF8A5A3B), Offset(r.center.x, r.top), Offset(r.center.x, r.top + r.height * 0.12f), 6f)
             drawRoundRect(Color.White.copy(alpha = 0.18f + 0.2f * l), r.topLeft, r.size, corner, style = Stroke(3.dp.toPx()))
-            val plate = Rect(r.center.x - w * 0.055f, r.bottom + h * 0.025f, r.center.x + w * 0.055f, r.bottom + h * 0.085f)
+            val plate = Rect(r.center.x - w * 0.07f, r.bottom + h * 0.02f, r.center.x + w * 0.07f, r.bottom + h * 0.09f)
             drawRoundRect(Color(0xFFFFF8EE), plate.topLeft, plate.size, CornerRadius(plate.width * 0.25f))
             drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.15f), plate.topLeft, plate.size, CornerRadius(plate.width * 0.25f), style = Stroke(2.dp.toPx()))
             val knobH = plate.height * 0.42f
@@ -128,8 +128,7 @@ fun HouseBoard() {
             )
         }
         val door = Rect(w * 0.41f, h * 0.86f, w * 0.59f, h)
-        drawRoundRect(Color(0xFF8A5A3B), door.topLeft, Size(door.width, door.height + 20f), CornerRadius(door.width * 0.5f, door.width * 0.5f))
-        drawFeltTexture(0.5f, door.topLeft, door.size)
+        drawFeltRoundRect(Color(0xFF8A5A3B), door.topLeft, Size(door.width, door.height + 20f), door.width * 0.5f, 0.5f)
         drawCircle(Color(0xFFF2C14B), door.width * 0.07f, Offset(door.right - door.width * 0.22f, door.center.y + door.height * 0.1f))
     }
 }

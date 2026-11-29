@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
@@ -34,7 +35,9 @@ import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
-import dev.hoboware.boopbox.ui.drawFeltTexture
+import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawFeltPath
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.hop
@@ -60,7 +63,7 @@ fun TrailsBoard() {
     }
 }
 
-private const val BUMPS = 5
+private const val BUMPS = 3
 
 private fun roadY(x: Float, w: Float, base: Float, amp: Float): Float {
     val phase = x / w * BUMPS * 2 * PI
@@ -100,30 +103,29 @@ private fun BumpyRoad() {
     }
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(area, handler)) {
         val w = size.width
-        val base = size.height * 0.78f
-        val amp = size.height * 0.22f
-        val road = Path().apply {
+        val base = size.height * 0.9f
+        val amp = size.height * 0.11f
+        val hills = Path().apply {
             moveTo(0f, size.height)
             var x = 0f
-            while (x <= w) { lineTo(x, roadY(x, w, base, amp)); x += 6f }
+            while (x <= w + 6f) { lineTo(x, roadY(x, w, base, amp)); x += 6f }
             lineTo(w, size.height)
             close()
         }
-        drawPath(road, Color(0xFF8CC269))
-        drawFeltTexture(0.5f, Offset(0f, base - amp), Size(w, size.height - base + amp))
+        drawFeltPath(hills, Color(0xFF7DB862), 0.5f)
         val stitch = Path().apply {
             var x = 0f
-            moveTo(0f, roadY(0f, w, base, amp) + 10.dp.toPx())
-            while (x <= w) { lineTo(x, roadY(x, w, base, amp) + 10.dp.toPx()); x += 6f }
+            moveTo(0f, roadY(0f, w, base, amp) + 9.dp.toPx())
+            while (x <= w) { lineTo(x, roadY(x, w, base, amp) + 9.dp.toPx()); x += 6f }
         }
-        drawPath(stitch, Color.White.copy(alpha = 0.5f), style = Stroke(1.8.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))))
-        val car = Art["car"] ?: return@Canvas
+        drawPath(stitch, Color.White.copy(alpha = 0.55f), style = Stroke(1.8.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))))
+        val car = Art["carside"] ?: return@Canvas
         val x = if (carX < 0f) w * 0.12f else carX
         val y = roadY(x, w, base, amp)
         val slope = (roadY(x + 4f, w, base, amp) - roadY(x - 4f, w, base, amp)) / 8f
-        val box = size.height * 0.62f
-        rotate((atan(slope) * 180 / PI).toFloat(), Offset(x, y)) {
-            drawSprite(car, Offset(x, y - box * 0.36f - hopAnim.value * box * 0.12f), box, shadow = false)
+        val box = size.height * 0.46f
+        rotate((atan(slope) * 180 / PI).toFloat().coerceIn(-22f, 22f), Offset(x, y)) {
+            drawSprite(car, Offset(x, y - box * 0.3f - hopAnim.value * box * 0.15f), box, shadow = false)
         }
     }
 }
@@ -161,34 +163,42 @@ private fun Zipper() {
         val left = w * 0.08f
         val right = w * 0.92f
         val mid = size.height / 2
-        val band = size.height * 0.2f
+        val flap = size.height * 0.32f
         val openX = left + (right - left) * pull
-        val gap = size.height * 0.16f
-        drawRoundRect(Color(0xFFF6D04D), Offset(left, mid - gap), Size(openX - left, gap * 2), CornerRadius(gap))
+        val gap = size.height * 0.2f
+        fun opening(x: Float) = if (x >= openX) 0f else gap * ((openX - x) / (w * 0.22f)).coerceIn(0f, 1f)
+        val pouch = Offset(left - w * 0.04f, mid - flap)
+        val pouchSize = Size(right - left + w * 0.08f, flap * 2)
+        drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.12f), pouch + Offset(0f, 6f), pouchSize, CornerRadius(flap * 0.5f))
+        drawFeltRoundRect(Color(0xFFF6D04D), pouch, pouchSize, flap * 0.5f, 0.5f)
         listOf(-1f, 1f).forEach { side ->
-            val path = Path().apply {
-                moveTo(left, mid + side * band * 0.5f)
-                lineTo(right, mid + side * band * 0.5f)
+            val edge = Path().apply {
+                moveTo(pouch.x, mid + side * flap)
+                var x = pouch.x
+                while (x <= pouch.x + pouchSize.width) {
+                    lineTo(x, mid + side * opening(x))
+                    x += 5f
+                }
+                lineTo(pouch.x + pouchSize.width, mid + side * flap)
+                close()
             }
-            val topLeftY = mid + side * band * 0.5f - band * 0.5f
-            drawRoundRect(Color(0xFF5B9BD5), Offset(left - w * 0.05f, topLeftY + side * band * 0.55f), Size(right - left + w * 0.1f, band), CornerRadius(band / 2))
-            drawFeltTexture(0.55f, Offset(left - w * 0.05f, topLeftY + side * band * 0.55f), Size(right - left + w * 0.1f, band))
-            drawPath(path, Color.Transparent)
+            clipPath(Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(pouch.x, pouch.y, pouch.x + pouchSize.width, pouch.y + pouchSize.height, CornerRadius(flap * 0.5f))) }) {
+                drawFeltPath(edge, Color(0xFF5B9BD5), 0.5f)
+            }
         }
-        val teeth = 28
+        val teeth = 30
         for (i in 0..teeth) {
             val x = left + (right - left) * i / teeth
-            val open = x < openX
-            val spread = if (open) gap * (1f - ((openX - x) / (right - left)).coerceIn(0f, 1f) * 0.2f) else 0f
             listOf(-1f, 1f).forEach { side ->
-                val y = mid + side * (band * 0.12f + spread)
-                drawRoundRect(Color(0xFFDCC9A8), Offset(x - 4.dp.toPx(), y - 3.dp.toPx()), Size(8.dp.toPx(), 6.dp.toPx()), CornerRadius(2.dp.toPx()))
+                val y = mid + side * (opening(x) + 4.dp.toPx())
+                drawRoundRect(Color(0xFFEFE3CC), Offset(x - 4.dp.toPx(), y - 3.5.dp.toPx()), Size(8.dp.toPx(), 7.dp.toPx()), CornerRadius(2.dp.toPx()))
             }
         }
         val tab = Offset(openX, mid)
-        drawRoundRect(Color(0xFFE2553F), Offset(tab.x - 16.dp.toPx(), tab.y - 26.dp.toPx()), Size(32.dp.toPx(), 52.dp.toPx()), CornerRadius(12.dp.toPx()))
-        drawCircle(Color(0xFFF6ECDD), 7.dp.toPx(), Offset(tab.x, tab.y + 12.dp.toPx()))
-        drawLine(Color.White.copy(alpha = 0.5f), Offset(tab.x - 10.dp.toPx(), tab.y - 18.dp.toPx()), Offset(tab.x + 10.dp.toPx(), tab.y - 18.dp.toPx()), 1.5.dp.toPx(), StrokeCap.Round)
+        drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.15f), Offset(tab.x - 20.dp.toPx(), tab.y - 8.dp.toPx() + 5f), Size(40.dp.toPx(), 66.dp.toPx()), CornerRadius(16.dp.toPx()))
+        drawFeltRoundRect(Color(0xFFE2553F), Offset(tab.x - 20.dp.toPx(), tab.y - 8.dp.toPx()), Size(40.dp.toPx(), 66.dp.toPx()), 16.dp.toPx(), 0.5f)
+        drawCircle(Color(0xFFF6ECDD), 8.dp.toPx(), Offset(tab.x, tab.y + 36.dp.toPx()))
+        drawRoundRect(Color(0xFFB9A58E), Offset(tab.x - 9.dp.toPx(), tab.y - 12.dp.toPx()), Size(18.dp.toPx(), 14.dp.toPx()), CornerRadius(4.dp.toPx()))
     }
 }
 

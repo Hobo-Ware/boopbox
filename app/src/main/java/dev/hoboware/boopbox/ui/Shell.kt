@@ -77,7 +77,7 @@ private const val NEW_SESSION_AFTER_MS = 10 * 60_000L
 private const val SLEEPY_SCREEN_OFF_MS = 20_000L
 
 @Composable
-fun BoopboxApp(grownup: Grownup) {
+fun BoopboxApp(grownup: Grownup, requestedBoard: androidx.compose.runtime.MutableState<String?>) {
     val toys = LocalToys.current
     val prefs = toys.prefs
     val boards = Board.entries.filter { it.id !in prefs.hiddenBoards }.ifEmpty { listOf(Board.COUNT) }
@@ -87,6 +87,10 @@ fun BoopboxApp(grownup: Grownup) {
     var parentOpen by remember { mutableStateOf(false) }
     var cornerProgress by remember { mutableFloatStateOf(0f) }
     val background by animateColorAsState(board.color, tween(350), label = "board color")
+    LaunchedEffect(requestedBoard.value) {
+        requestedBoard.value?.let { id -> if (boards.any { it.id == id }) current = id }
+        requestedBoard.value = null
+    }
 
     LaunchedEffect(prefs.sessionMinutes) {
         while (true) {

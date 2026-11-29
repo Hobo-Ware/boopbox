@@ -109,18 +109,18 @@ fun BubblesBoard() {
                 val tint = Color.hsv(360f * b.hue, 0.35f, 1f)
                 drawCircle(
                     Brush.radialGradient(
-                        0f to Color.White.copy(alpha = 0.02f),
-                        0.75f to tint.copy(alpha = 0.10f),
-                        1f to tint.copy(alpha = 0.38f),
+                        0f to Color.White.copy(alpha = 0.06f),
+                        0.7f to tint.copy(alpha = 0.16f),
+                        1f to Color.White.copy(alpha = 0.55f),
                         center = c, radius = r,
                     ),
                     r, c,
                 )
                 drawCircle(
-                    Brush.sweepGradient(listOf(Color(0x99FFB3C7), Color(0x99B3E5FF), Color(0x99D9FFB3), Color(0x99FFE9A8), Color(0x99FFB3C7)), c),
-                    r, c, style = Stroke(1.6.dp.toPx()),
+                    Brush.sweepGradient(listOf(Color(0xE6FF9EBB), Color(0xE69ED8FF), Color(0xE6C9F59A), Color(0xE6FFE28A), Color(0xE6FF9EBB)), c),
+                    r, c, style = Stroke(2.4.dp.toPx()),
                 )
-                drawOval(Color.White.copy(alpha = 0.75f), Offset(c.x - r * 0.55f, c.y - r * 0.6f), Size(r * 0.42f, r * 0.26f))
+                drawOval(Color.White.copy(alpha = 0.9f), Offset(c.x - r * 0.58f, c.y - r * 0.62f), Size(r * 0.46f, r * 0.28f))
                 drawCircle(Color.White.copy(alpha = 0.5f), r * 0.07f, Offset(c.x + r * 0.45f, c.y + r * 0.42f))
             }
         }

@@ -33,7 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.ui.drawFeltTexture
+import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawFeltPath
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rounded
@@ -102,14 +104,14 @@ fun PhoneBoard() {
             Canvas(Modifier.fillMaxSize()) {
                 val phone = Art["phone"] ?: return@Canvas
                 val a = appear.value
-                val phoneAt = Offset(center.x - a * size.width * 0.22f, center.y)
-                rotate(ring.value * 9f, phoneAt) { drawSprite(phone, phoneAt, size.minDimension * (0.85f - a * 0.25f)) }
+                val phoneAt = Offset(center.x - a * size.width * 0.26f, center.y + a * size.height * 0.08f)
+                rotate(ring.value * 9f, phoneAt) { drawSprite(phone, phoneAt, size.minDimension * (0.85f - a * 0.38f)) }
                 if (a > 0.01f) {
                     val animal = Art[caller] ?: return@Canvas
-                    val spot = Offset(center.x + size.width * 0.2f, center.y)
-                    drawCircle(Color(0xFFFFF8EE).copy(alpha = a), size.minDimension * 0.4f * a, spot)
-                    drawCircle(Color(0xFF6BA96B).copy(alpha = a * 0.6f), size.minDimension * 0.4f * a, spot, style = Stroke(4.dp.toPx()))
-                    rotate(ring.value * 6f, spot) { drawSprite(animal, spot, size.minDimension * 0.62f * a, shadow = false) }
+                    val spot = Offset(center.x + size.width * 0.17f, center.y)
+                    drawCircle(Color(0xFFFFF8EE).copy(alpha = a), size.minDimension * 0.44f * a, spot)
+                    drawCircle(Color(0xFF6BA96B).copy(alpha = a * 0.6f), size.minDimension * 0.44f * a, spot, style = Stroke(4.dp.toPx()))
+                    rotate(ring.value * 6f, spot) { drawSprite(animal, spot, size.minDimension * 0.7f * a, shadow = false) }
                 }
             }
         }
@@ -130,8 +132,7 @@ fun PhoneBoard() {
                         Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = keyWiggles[digit - 1].value * 10f }) {
                             val r = size.minDimension * 0.46f
                             drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.12f), r, center + Offset(0f, 5f))
-                            drawCircle(keyColors[digit - 1], r, center)
-                            drawFeltTexture(0.55f, Offset(center.x - r, center.y - r), Size(r * 2, r * 2))
+                            drawFeltCircle(keyColors[digit - 1], r, center)
                             drawCircle(Color.White.copy(alpha = 0.5f), r - 6.dp.toPx(), center, style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
                         }
                         BasicText(digit.toString(), style = rounded(44.sp, Color.White))
@@ -154,8 +155,7 @@ private fun CallButton(color: Color, tilt: Float, onPress: () -> Unit) {
             val tl = Offset(center.x - size.width * 0.46f, center.y - r)
             val sz = Size(size.width * 0.92f, r * 2)
             drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.12f), tl + Offset(0f, 5f), sz, androidx.compose.ui.geometry.CornerRadius(r))
-            drawRoundRect(color, tl, sz, androidx.compose.ui.geometry.CornerRadius(r))
-            drawFeltTexture(0.55f, tl, sz)
+            drawFeltRoundRect(color, tl, sz, r)
             rotate(tilt, center) {
                 val s = r * 0.62f
                 val handset = Path().apply {

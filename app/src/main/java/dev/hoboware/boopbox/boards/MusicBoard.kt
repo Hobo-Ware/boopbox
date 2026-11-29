@@ -25,7 +25,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
-import dev.hoboware.boopbox.ui.drawFeltTexture
+import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawFeltPath
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.wiggle
 
@@ -85,8 +87,7 @@ fun MusicBoard() {
             val tl = Offset(c.x - w / 2, c.y - h / 2)
             rotate(wiggles[i].value * 2.2f, c) {
                 drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.13f), tl + Offset(0f, h * 0.12f), Size(w, h), CornerRadius(h * 0.42f))
-                drawRoundRect(barColors[i], tl, Size(w, h), CornerRadius(h * 0.42f))
-                drawFeltTexture(0.6f, tl, Size(w, h))
+                drawFeltRoundRect(barColors[i], tl, Size(w, h), h * 0.42f, 0.6f)
                 drawRoundRect(Color.White.copy(alpha = 0.35f * glow[i].value.coerceIn(0f, 1f)), tl, Size(w, h), CornerRadius(h * 0.42f))
                 val inset = 5.dp.toPx()
                 drawRoundRect(
