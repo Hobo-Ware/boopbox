@@ -68,16 +68,46 @@ accident is harmless.
 | Switches | The classic busy board: light switches, dials, sliders, a zipper, a doorbell |
 | Bubbles | Pop them |
 | Doodle | Finger painting, shake to wipe |
+| Haptic playground | Touch, hold and drag to feel the phone buzz in different ways |
 
 Pretend phone uses its own screen and sounds. It never starts a real call or
 opens the system dialer.
+
+### Haptic playground
+
+A board where feeling comes first. Each toy pairs a buzz pattern with a big
+picture, movement and sound, so it still works if she doesn't notice the buzz.
+
+| Toy | What she feels |
+| --- | --- |
+| Heart | Two quick thumps, again and again while held |
+| Sleepy cat | A purr that lasts as long as she strokes it |
+| Bumpy road | A tick for every bump her finger drags across |
+| Zipper | Fast ticks that follow the speed of her finger |
+| Popcorn | Random little pops, more of them the longer she holds |
+| Bee | A buzz that follows her finger around |
+| Counting taps | Press 3, feel three buzzes |
+
+The spare moto g53 5G's motor can only be switched on or off. It reports no
+strength control, built-in effects or composition primitives. Build every
+feeling from timing (`VibrationEffect.createWaveform` with off and on
+durations), not from `amplitude` or `VibrationEffect.Composition`. Very short
+pulses may not be felt at all, so tune them on the phone by hand.
+
+- Buzzing stops as soon as the finger lifts, the board changes or the app
+  pauses.
+- No pattern runs on its own for more than a few seconds.
+- With several fingers down, the newest touch picks the pattern.
+- The parent menu can turn vibration off.
+- It needs the `VIBRATE` permission.
 
 ## Parent menu
 
 - **Open:** hold both top corners for 3 seconds.
 - **Prove you're an adult:** type three digits that are written out as words
   ("seven, two, nine"). No PIN to forget.
-- **Settings:** volume ceiling, language, which boards show, play session length.
+- **Settings:** volume ceiling, vibration on or off, language, which boards
+  show, play session length.
 - **Exits:** open Android settings (stops lock task until the app is opened
   again), and "give the phone back", which removes device owner for good after a
   second confirmation.
@@ -135,8 +165,10 @@ Each one ends with something checked on a screen, not just code that compiles.
 ### M4: Real busy board
 
 - Pretend phone, Music, Switches, Bubbles, Doodle, with vibration.
+- Haptic playground.
 - **Check:** a 5 minute mashing run (`adb shell monkey` limited to our package,
-  plus real hands) with no crash, no stuck sound and no way out.
+  plus real hands) with no crash, no stuck sound, no stuck buzzing and no way
+  out. The owner has felt every haptic toy and can tell them apart.
 
 ### M5: Grown-up comforts
 
