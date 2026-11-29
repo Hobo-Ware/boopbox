@@ -77,7 +77,11 @@ private const val NEW_SESSION_AFTER_MS = 10 * 60_000L
 private const val SLEEPY_SCREEN_OFF_MS = 20_000L
 
 @Composable
-fun BoopboxApp(grownup: Grownup, requestedBoard: androidx.compose.runtime.MutableState<String?>) {
+fun BoopboxApp(
+    grownup: Grownup,
+    requestedBoard: androidx.compose.runtime.MutableState<String?>,
+    closeParentMenu: androidx.compose.runtime.State<Int>,
+) {
     val toys = LocalToys.current
     val prefs = toys.prefs
     val boards = Board.entries.filter { it.id !in prefs.hiddenBoards }.ifEmpty { listOf(Board.COUNT) }
@@ -85,6 +89,7 @@ fun BoopboxApp(grownup: Grownup, requestedBoard: androidx.compose.runtime.Mutabl
     val board = boards.firstOrNull { it.id == current } ?: boards.first()
     val clock = remember { RestClock() }
     var parentOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(closeParentMenu.value) { parentOpen = false }
     var cornerProgress by remember { mutableFloatStateOf(0f) }
     val background by animateColorAsState(board.color, tween(350), label = "board color")
     LaunchedEffect(requestedBoard.value) {
@@ -183,13 +188,13 @@ private fun Modifier.parentCorners(onProgress: (Float) -> Unit, onOpen: () -> Un
             } else {
                 awaitPointerEvent(PointerEventPass.Initial)
             }
-            event?.changes?.forEach { change ->
-                val p = change.position
-                val top = p.y < zone
-                inLeft.remove(change.id)
-                inRight.remove(change.id)
-                if (change.pressed && top && p.x < zone) inLeft.add(change.id)
-                if (change.pressed && top && p.x > size.width - zone) inRight.add(change.id)
+            if (event != null) {
+                inLeft.clear()
+                inRight.clear()
+                event.changes.filter { it.pressed && it.position.y < zone }.forEach { change ->
+                    if (change.position.x < zone) inLeft.add(change.id)
+                    if (change.position.x > size.width - zone) inRight.add(change.id)
+                }
             }
             val both = inLeft.isNotEmpty() && inRight.isNotEmpty()
             val now = SystemClock.uptimeMillis()
