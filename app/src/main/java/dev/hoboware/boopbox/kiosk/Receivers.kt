@@ -13,8 +13,14 @@ class AdminReceiver : DeviceAdminReceiver() {
 }
 
 class BootReceiver : BroadcastReceiver() {
+    private val actions = setOf(
+        Intent.ACTION_BOOT_COMPLETED,
+        Intent.ACTION_LOCKED_BOOT_COMPLETED,
+        Intent.ACTION_MY_PACKAGE_REPLACED,
+    )
+
     override fun onReceive(context: Context, intent: Intent) {
-        Kiosk.applyPolicies(context)
+        if (intent.action in actions) Kiosk.applyPolicies(context)
     }
 }
 
