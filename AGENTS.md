@@ -36,7 +36,20 @@ These are hard rules.
 - Android SDK: `~/Library/Android/sdk`. Use JDK 17:
   `JAVA_HOME=/opt/homebrew/opt/openjdk@17`.
 - Use the Gradle wrapper and commit it.
-- Document the build, test and install commands here once M1 exists.
+- Build: `JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew assembleDebug assembleRelease`.
+  Both builds are signed with the key from `~/Documents/boopbox/keys/keystore.properties`
+  (or `$BOOPBOX_KEYSTORE_PROPERTIES`), so they install over each other. Without it, the
+  Android debug key is used.
+- Checks: `./gradlew testDebugUnitTest lintDebug`.
+- Install: `adb -s <serial> install -r -t app/build/outputs/apk/debug/app-debug.apk`.
+  Debug builds are `testOnly`, which is why `-t` is needed.
+- Open one board for screenshots:
+  `adb -s <serial> shell am start -n dev.hoboware.boopbox/.MainActivity --es board <id>`.
+- Exit tests (debug build plus `assembleDebugAndroidTest`):
+  `adb -s <serial> shell am instrument -w -e class dev.hoboware.boopbox.ExitTest dev.hoboware.boopbox.test/androidx.test.runner.AndroidJUnitRunner`.
+  On a real phone, `ExitTest#openGateWithCode` with `--no-restart` opens the parent menu
+  and leaves it open for shell taps.
+- Device owner setup and every way out: [docs/device-setup.md](docs/device-setup.md).
 
 ## Proof
 

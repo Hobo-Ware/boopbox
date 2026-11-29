@@ -37,15 +37,25 @@ Only after both exits have been proven on an emulator. The phone must have no
 accounts.
 
 ```sh
-adb -s <serial> install -t app-debug.apk
-adb -s <serial> shell dpm set-device-owner dev.hoboware.boopbox/.AdminReceiver
+adb -s <serial> install boopbox.apk
+adb -s <serial> shell dpm set-device-owner dev.hoboware.boopbox/.kiosk.AdminReceiver
 ```
+
+The lock starts at once. Press home if the phone still shows another app.
 
 ## Getting the phone back
 
 In order of preference:
 
-1. Parent menu > "Give the phone back".
-2. With a debug build:
-   `adb -s <serial> shell dpm remove-active-admin dev.hoboware.boopbox/.AdminReceiver`
-3. Factory reset from the recovery menu (the button combo depends on the model).
+1. Parent menu: hold both top corners for 3 seconds, type the three numbers,
+   then "Give the phone back" and tap it again to confirm.
+2. Over adb, any build:
+   `adb -s <serial> shell am broadcast -a dev.hoboware.boopbox.GIVE_BACK -n dev.hoboware.boopbox/.kiosk.AdbReceiver`
+3. Over adb, a debug build:
+   `adb -s <serial> shell dpm remove-active-admin dev.hoboware.boopbox/.kiosk.AdminReceiver`
+4. Factory reset from the recovery menu (the button combo depends on the model).
+
+To lift the lock for a moment without removing anything, use the parent menu's
+"Open Android settings", or
+`adb -s <serial> shell am broadcast -a dev.hoboware.boopbox.PAUSE -n dev.hoboware.boopbox/.kiosk.AdbReceiver`.
+Pressing home brings the lock back.
