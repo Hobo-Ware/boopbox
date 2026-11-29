@@ -49,6 +49,7 @@ import dev.hoboware.boopbox.boards.BoardContent
 import dev.hoboware.boopbox.boards.drawFeelingFace
 import dev.hoboware.boopbox.boards.Feeling
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -146,6 +147,7 @@ fun BoopboxApp(
                     toys.sounds.play("tok")
                     current = picked.id
                 }
+                toys.buzz.play(Feel.TAP)
             }
         }
         CornerHint(cornerProgress)

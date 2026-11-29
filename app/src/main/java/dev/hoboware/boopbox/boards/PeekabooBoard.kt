@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
@@ -52,12 +53,13 @@ fun PeekabooBoard() {
                     }
                     if (open[i]) {
                         toys.sounds.play("whoosh", volume = 0.7f)
-                        toys.sounds.say("peekaboo", "call_${hide.animal}", gapMs = 150)
+                        toys.sounds.play("call_${hide.animal}", volume = 0.8f)
+                        toys.sounds.say("peekaboo", afterMs = toys.sounds.lengthOf("call_${hide.animal}") + 150)
                         scope.wiggle(wiggles[i])
-                        toys.buzz.pulse(30)
+                        toys.buzz.play(Feel.animal(hide.animal))
                     } else {
                         toys.sounds.play("whoosh", rate = 0.85f, volume = 0.6f)
-                        toys.sounds.say("where")
+                        toys.buzz.play(Feel.SLIDE)
                     }
                 },
             ) {

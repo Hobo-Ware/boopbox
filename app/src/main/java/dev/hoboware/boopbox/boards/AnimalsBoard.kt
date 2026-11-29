@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.hop
@@ -44,8 +45,9 @@ fun AnimalsBoard() {
                         Modifier.weight(1f).fillMaxSize().onEachDown {
                             scope.hop(hops[i])
                             scope.wiggle(wiggles[i])
-                            toys.sounds.say("animal_$animal", "call_$animal", gapMs = 180)
-                            toys.buzz.pulse(30)
+                            toys.sounds.play("call_$animal")
+                            toys.sounds.say("animal_$animal", afterMs = toys.sounds.lengthOf("call_$animal") + 180)
+                            toys.buzz.play(Feel.animal(animal))
                         },
                     ) {
                         Canvas(Modifier.fillMaxSize()) {

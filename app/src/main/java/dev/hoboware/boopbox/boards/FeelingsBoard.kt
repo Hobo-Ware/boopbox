@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.hop
@@ -56,13 +57,13 @@ data class Face(
     )
 }
 
-enum class Feeling(val id: String, val face: Face) {
-    HAPPY("happy", Face(1f, 0.35f, 1f, 0f, 0f, 0f, 0f, 0f)),
-    SAD("sad", Face(-0.8f, 0f, 0.85f, -1f, 0.2f, 0f, 0f, 1f)),
-    GRUMPY("grumpy", Face(-0.55f, 0f, 0.75f, 1f, 0f, 0f, 0f, 0f)),
-    SURPRISED("surprised", Face(0f, 1f, 1.3f, 0f, 1f, 0f, 0f, 0f)),
-    SLEEPY("sleepy", Face(0.15f, 0.12f, 0f, 0f, 0f, 0f, 0f, 0f)),
-    SILLY("silly", Face(0.9f, 0.5f, 1f, 0f, 0.3f, 1f, 1f, 0f)),
+enum class Feeling(val id: String, val face: Face, val feel: Feel) {
+    HAPPY("happy", Face(1f, 0.35f, 1f, 0f, 0f, 0f, 0f, 0f), Feel.HAPPY),
+    SAD("sad", Face(-0.8f, 0f, 0.85f, -1f, 0.2f, 0f, 0f, 1f), Feel.SAD),
+    GRUMPY("grumpy", Face(-0.55f, 0f, 0.75f, 1f, 0f, 0f, 0f, 0f), Feel.GRUMPY),
+    SURPRISED("surprised", Face(0f, 1f, 1.3f, 0f, 1f, 0f, 0f, 0f), Feel.SURPRISED),
+    SLEEPY("sleepy", Face(0.15f, 0.12f, 0f, 0f, 0f, 0f, 0f, 0f), Feel.SLEEPY),
+    SILLY("silly", Face(0.9f, 0.5f, 1f, 0f, 0.3f, 1f, 1f, 0f), Feel.SILLY),
 }
 
 private val inkBrown = Color(0xFF3E2A22)
@@ -155,6 +156,7 @@ fun FeelingsBoard() {
             Modifier.fillMaxWidth().weight(1.25f).onEachDown {
                 scope.hop(bounce)
                 toys.sounds.say("word_${to.id}")
+                toys.buzz.play(to.feel)
             },
         ) {
             Canvas(Modifier.fillMaxSize()) {
@@ -177,7 +179,8 @@ fun FeelingsBoard() {
                             scope.launch { morph.snapTo(0f); morph.animateTo(1f, tween(420)) }
                             scope.hop(bounce)
                             scope.wiggle(wiggles[i])
-                            toys.sounds.say("feel_${feeling.id}")
+                            toys.sounds.say("feel_${feeling.id}", interrupt = true)
+                            toys.buzz.play(feeling.feel)
                         },
                     ) {
                         Canvas(Modifier.fillMaxSize()) {

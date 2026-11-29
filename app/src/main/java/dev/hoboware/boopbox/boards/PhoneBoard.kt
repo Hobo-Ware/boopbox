@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawFeltPath
@@ -69,8 +70,9 @@ fun PhoneBoard() {
         toys.sounds.stopAll()
         if (call != Call.IDLE) {
             toys.sounds.play("hangup")
-            if (call == Call.TALKING) toys.sounds.say("bye")
+            if (call == Call.TALKING) toys.sounds.say("bye", interrupt = true)
         }
+        toys.buzz.play(Feel.CLICK_OFF)
         call = Call.IDLE
         scope.launch { appear.animateTo(0f, tween(400)) }
     }
@@ -82,13 +84,16 @@ fun PhoneBoard() {
         job = scope.launch {
             repeat(2) {
                 toys.sounds.play("ring")
-                toys.buzz.pattern(longArrayOf(0, 60, 80, 60))
+                toys.buzz.play(Feel.RING)
                 repeat(6) { scope.wiggle(ring); delay(200) }
             }
             toys.sounds.play("pickup")
+            toys.buzz.play(Feel.CLICK_ON)
             call = Call.TALKING
             appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f))
-            toys.sounds.say("phone_$caller")
+            toys.sounds.say("phone_$caller", interrupt = true)
+            toys.sounds.later(toys.sounds.lengthOf("phone_$caller") + 150) { toys.sounds.play("call_$caller", volume = 0.8f) }
+            toys.buzz.play(Feel.animal(caller))
         }
     }
 
@@ -96,9 +101,12 @@ fun PhoneBoard() {
         Box(
             Modifier.fillMaxWidth().weight(1f).onEachDown {
                 if (call == Call.TALKING) {
-                    toys.sounds.say("phone_$caller")
-                    scope.wiggle(ring)
+                    toys.sounds.play("call_$caller", volume = 0.8f)
+                    toys.buzz.play(Feel.animal(caller))
+                } else {
+                    toys.buzz.play(Feel.SOFT)
                 }
+                scope.wiggle(ring)
             },
         ) {
             Canvas(Modifier.fillMaxSize()) {
@@ -124,7 +132,7 @@ fun PhoneBoard() {
                             lastDigit = digit
                             toys.sounds.play("key_$digit", volume = 0.7f)
                             toys.sounds.say("n$digit")
-                            toys.buzz.pulse(15)
+                            toys.buzz.play(Feel.TAP)
                             scope.wiggle(keyWiggles[digit - 1])
                         },
                         contentAlignment = Alignment.Center,

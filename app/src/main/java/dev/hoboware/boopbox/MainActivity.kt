@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val prefs = Prefs(this)
-        toys = Toys(Sounds(this), Buzz(this, prefs), prefs)
+        toys = Toys(Sounds(this, prefs), Buzz(this, prefs), prefs)
         Art.load(this)
         Thread { toys.sounds.load() }.start()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {

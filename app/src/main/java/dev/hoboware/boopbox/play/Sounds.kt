@@ -10,7 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import kotlin.math.roundToInt
 
-class Sounds(private val context: Context) {
+class Sounds(private val context: Context, private val prefs: Prefs) {
     private val pool = SoundPool.Builder()
         .setMaxStreams(MAX_STREAMS)
         .setAudioAttributes(
@@ -52,21 +52,40 @@ class Sounds(private val context: Context) {
 
     fun lengthOf(name: String) = lengths[name] ?: 0L
 
-    fun play(name: String, rate: Float = 1f, volume: Float = 1f): Int {
-        val id = ids[name] ?: return 0
-        return pool.play(id, volume, volume, 1, 0, rate.coerceIn(0.5f, 2f))
+    private val effectGain get() = when (prefs.soundLevel) {
+        Prefs.SOUND_OFF -> 0f
+        Prefs.SOUND_SOFT -> SOFT_EFFECT_GAIN
+        else -> 1f
     }
 
-    fun say(vararg names: String, gapMs: Long = 60L) {
+    private val voiceGain get() = if (prefs.soundLevel == Prefs.SOUND_SOFT) SOFT_VOICE_GAIN else 1f
+
+    fun play(name: String, rate: Float = 1f, volume: Float = 1f): Int {
+        val gain = volume * effectGain
+        if (gain <= 0f) return 0
+        return start(name, rate, gain)
+    }
+
+    private fun start(name: String, rate: Float, gain: Float): Int {
+        val id = ids[name] ?: return 0
+        return pool.play(id, gain, gain, 1, 0, rate.coerceIn(0.5f, 2f))
+    }
+
+    fun say(vararg names: String, gapMs: Long = 60L, interrupt: Boolean = false, afterMs: Long = 0L) {
+        if (!prefs.voice || prefs.soundLevel == Prefs.SOUND_OFF) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (!interrupt && now < quietUntil) return
         main.removeCallbacksAndMessages(SAY_TOKEN)
         if (voiceStream != 0) pool.stop(voiceStream)
-        var delay = 0L
+        var delay = afterMs
         for (name in names) {
-            val at = android.os.SystemClock.uptimeMillis() + delay
-            main.postAtTime({ voiceStream = play(name) }, SAY_TOKEN, at)
+            main.postAtTime({ voiceStream = start(name, 1f, voiceGain) }, SAY_TOKEN, now + delay)
             delay += lengthOf(name) + gapMs
         }
+        quietUntil = now + delay + VOICE_REST_MS
     }
+
+    private var quietUntil = 0L
 
     fun later(delayMs: Long, block: () -> Unit) {
         main.postAtTime(block, SAY_TOKEN, android.os.SystemClock.uptimeMillis() + delayMs)
@@ -75,7 +94,9 @@ class Sounds(private val context: Context) {
     fun loop(name: String, volume: Float = 1f) {
         if (name in loops) return
         val id = ids[name] ?: return
-        loops[name] = pool.play(id, volume, volume, 2, -1, 1f)
+        val gain = volume * effectGain
+        if (gain <= 0f) return
+        loops[name] = pool.play(id, gain, gain, 2, -1, 1f)
     }
 
     fun stopLoop(name: String) {
@@ -105,6 +126,9 @@ class Sounds(private val context: Context) {
 
     private companion object {
         const val MAX_STREAMS = 8
+        const val SOFT_EFFECT_GAIN = 0.45f
+        const val SOFT_VOICE_GAIN = 0.75f
+        const val VOICE_REST_MS = 1500L
         val SAY_TOKEN = Any()
     }
 }

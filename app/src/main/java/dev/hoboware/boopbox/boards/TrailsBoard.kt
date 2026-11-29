@@ -33,6 +33,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltCircle
@@ -96,6 +97,7 @@ private fun BumpyRoad() {
             override fun down(id: PointerId, at: Offset) {
                 if (carX < 0f) carX = at.x
                 lastPeak = floor(carX / area.width * BUMPS - 0.5f).toInt()
+                toys.buzz.play(Feel.SOFT)
                 follow(at.x)
             }
             override fun move(id: PointerId, at: Offset) = follow(at.x)
@@ -154,7 +156,10 @@ private fun Zipper() {
                     lastTooth = tooth
                 }
             }
-            override fun down(id: PointerId, at: Offset) = follow(at.x)
+            override fun down(id: PointerId, at: Offset) {
+                toys.buzz.play(Feel.SOFT)
+                follow(at.x)
+            }
             override fun move(id: PointerId, at: Offset) = follow(at.x)
         }
     }

@@ -25,6 +25,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltCircle
@@ -87,7 +88,7 @@ fun ShapesBoard() {
                 if (piece.placed) piece.placed = false
                 scope.launch { piece.lift.animateTo(1f, spring(stiffness = 600f)) }
                 toys.sounds.say("color_${piece.toy.color}", "shape_${piece.toy.shape}", gapMs = 40)
-                toys.buzz.pulse(20)
+                toys.buzz.play(Feel.TAP)
             }
 
             override fun move(id: PointerId, at: Offset) {
@@ -108,13 +109,17 @@ fun ShapesBoard() {
                         scope.launch { piece.at.animateTo(piece.hole, spring(dampingRatio = 0.6f, stiffness = 700f)) }
                         scope.wiggle(piece.wiggle)
                         toys.sounds.play("fit")
-                        toys.buzz.pattern(longArrayOf(0, 30, 60, 30))
+                        toys.buzz.play(Feel.SETTLE)
                     }
                     piece.moved > area.width * 0.04f -> {
                         scope.launch { piece.at.animateTo(piece.home, spring(dampingRatio = 0.7f, stiffness = 180f)) }
                         toys.sounds.play("slide", volume = 0.7f)
+                        toys.buzz.play(Feel.SLIDE)
                     }
-                    else -> scope.wiggle(piece.wiggle)
+                    else -> {
+                        scope.wiggle(piece.wiggle)
+                        toys.buzz.play(Feel.SOFT)
+                    }
                 }
             }
         }

@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.fingers
@@ -48,14 +49,15 @@ fun BubblesBoard() {
             fun blow(at: Offset) {
                 if (bubbles.count { it.popAt == 0L } >= MAX_BUBBLES) return
                 bubbles.add(Bubble(at.x, at.y, minR * (1f + Random.nextFloat() * 0.9f), minR * (1.2f + Random.nextFloat()), Random.nextFloat() * 6f, Random.nextFloat()))
-                if (blown++ % 3 == 0) toys.sounds.play("blow", volume = 0.5f, rate = 0.9f + Random.nextFloat() * 0.2f)
+                if (blown % 3 == 0) toys.sounds.play("blow", volume = 0.5f, rate = 0.9f + Random.nextFloat() * 0.2f)
+                if (blown++ % 2 == 0) toys.buzz.play(Feel.SOFT)
             }
             override fun down(id: PointerId, at: Offset) {
                 val hit = bubbles.lastOrNull { it.popAt == 0L && (Offset(it.x, it.y) - at).getDistance() < it.r * 1.15f }
                 if (hit != null) {
                     hit.popAt = SystemClock.uptimeMillis()
                     toys.sounds.play("pop_${Random.nextInt(1, 5)}", rate = (1.25f - hit.r / (minR * 2f) * 0.3f))
-                    toys.buzz.pulse(18)
+                    toys.buzz.play(Feel.POP)
                     frame++
                 } else {
                     last[id] = at
