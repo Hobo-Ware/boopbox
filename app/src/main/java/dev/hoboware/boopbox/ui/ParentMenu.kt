@@ -31,6 +31,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,6 +48,7 @@ private val words = listOf("zero", "one", "two", "three", "four", "five", "six",
 
 private fun newCode() = List(3) { Random.nextInt(1, 10) }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun ParentMenu(grownup: Grownup, onClose: () -> Unit) {
     var unlocked by remember { mutableStateOf(false) }
@@ -52,6 +56,7 @@ fun ParentMenu(grownup: Grownup, onClose: () -> Unit) {
         Modifier
             .fillMaxSize()
             .background(Palette.paper)
+            .semantics { testTagsAsResourceId = true }
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
     ) {
         if (unlocked) Settings(grownup, onClose) else Gate(onPass = { unlocked = true }, onClose = onClose)
@@ -110,7 +115,7 @@ private fun Gate(onPass: () -> Unit, onClose: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun Settings(grownup: Grownup, onClose: () -> Unit) {
     val toys = LocalToys.current
@@ -179,11 +184,11 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         }
 
         Section("Leave boopbox")
-        Button("Open Android settings") { grownup.openAndroidSettings() }
+        Button("Open Android settings", tag = "open_settings") { grownup.openAndroidSettings() }
         Gap(4)
         Label("The lock comes back when boopbox opens again (press home).", 14, color = Palette.inkSoft)
         Gap(14)
-        Button(if (confirmGiveBack) "Tap again: remove boopbox for good" else "Give the phone back", danger = confirmGiveBack) {
+        Button(if (confirmGiveBack) "Tap again: remove boopbox for good" else "Give the phone back", danger = confirmGiveBack, tag = "give_back") {
             if (confirmGiveBack) grownup.giveBack() else confirmGiveBack = true
         }
         Gap(4)
@@ -217,7 +222,7 @@ fun Label(text: String, size: Int, bold: Boolean = false, color: Color = Palette
 @Composable
 private fun Key(text: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(84.dp).clip(RoundedCornerShape(42.dp)).background(Color.White)
+        Modifier.testTag("key_$text").size(84.dp).clip(RoundedCornerShape(42.dp)).background(Color.White)
             .border(2.dp, Palette.ink.copy(alpha = 0.12f), RoundedCornerShape(42.dp))
             .onAnyDown(onClick),
         contentAlignment = Alignment.Center,
@@ -236,14 +241,14 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Button(text: String, primary: Boolean = false, danger: Boolean = false, onClick: () -> Unit) {
+private fun Button(text: String, primary: Boolean = false, danger: Boolean = false, tag: String = text, onClick: () -> Unit) {
     val bg = when {
         danger -> Palette.tomato
         primary -> Palette.leaf
         else -> Color.White
     }
     Box(
-        Modifier.clip(RoundedCornerShape(16.dp)).background(bg)
+        Modifier.testTag(tag).clip(RoundedCornerShape(16.dp)).background(bg)
             .border(2.dp, Palette.ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),

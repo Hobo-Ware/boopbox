@@ -66,10 +66,13 @@ object Kiosk {
         }
     }
 
-    fun pause(activity: Activity) {
+    fun pause(context: Context) {
         pausedForGrownUp = true
-        if (isLocked(activity)) runCatching { activity.stopLockTask() }
-        if (isOwner(activity)) dpm(activity).setStatusBarDisabled(admin(activity), false)
+        if (context is Activity && isLocked(context)) runCatching { context.stopLockTask() }
+        if (isOwner(context)) {
+            dpm(context).setLockTaskPackages(admin(context), emptyArray())
+            dpm(context).setStatusBarDisabled(admin(context), false)
+        }
     }
 
     fun openAndroidSettings(activity: Activity) {
