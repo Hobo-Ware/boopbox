@@ -1,6 +1,7 @@
 package dev.hoboware.boopbox.ui
 
 import java.time.LocalDate
+import dev.hoboware.boopbox.play.Language
 import dev.hoboware.boopbox.play.todaysBoards
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.hoboware.boopbox.boards.SayAgainButton
+import dev.hoboware.boopbox.boards.Prompt
 import dev.hoboware.boopbox.boards.shownBoards
 import dev.hoboware.boopbox.boards.drawBoardIcon
 import androidx.compose.animation.animateColorAsState
@@ -53,6 +56,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.boards.Board
@@ -60,7 +64,9 @@ import dev.hoboware.boopbox.boards.BoardContent
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 enum class Rest { AWAKE, NIGHT, SLEEPY }
@@ -103,10 +109,20 @@ fun BoopboxApp(
         }
     }
     val look = Look.of(prefs.look, day)
+    val context = LocalContext.current
+    LaunchedEffect(look) {
+        Art.useTheme(context, look.id)
+        Finish.current = Finish.valueOf(look.name)
+    }
+    LaunchedEffect(prefs.language) {
+        Language.current = Language.of(prefs.language)
+        withContext(Dispatchers.IO) { toys.sounds.useLanguage(prefs.language) }
+    }
     val shown = shownBoards(prefs.age, prefs.hiddenBoards)
     val boards = todaysBoards(shown, prefs.boardsPerDay, day)
     var current by rememberSaveable { mutableStateOf(boards.first().id) }
     val board = boards.firstOrNull { it.id == current } ?: boards.first()
+    LaunchedEffect(board) { Prompt.again = null }
     val clock = remember { RestClock() }
     var parentOpen by remember { mutableStateOf(false) }
     LaunchedEffect(closeParentMenu.value) { parentOpen = false }
@@ -165,7 +181,12 @@ fun BoopboxApp(
                     transitionSpec = { look.swap.between(boards.indexOf(initialState), boards.indexOf(targetState), boards.size) },
                     label = "board",
                 ) { shown ->
-                    Box(Modifier.fillMaxSize()) { BoardContent(shown) }
+                    Box(Modifier.fillMaxSize()) {
+                        BoardContent(shown)
+                        if (shown == board && Prompt.again != null) {
+                            SayAgainButton(Modifier.align(Alignment.TopEnd).padding(10.dp))
+                        }
+                    }
                 }
             }
             BoardBar(boards, board, look) { picked ->

@@ -17,12 +17,18 @@ bubbles, finger paint and a pretend phone. No points, no prizes,
 no way to fail, nothing that plays by itself.
 
 It grows with the child. A grown-up picks an age group: Toddler (1 to 2),
-Preschool (3 to 4) or School (5 to 7). Older groups add games with right
-answers that adjust their level by themselves: find the pairs, colour sort,
-what comes next, which has more, and for 5 to 7, adding, take away and the
-missing number. Five themes (Felt, Ocean, Space, Candy, Garden) change the
-colours, the slow moving backdrop and how boards change, or let it pick a new
-one each day. What each board may
+Preschool (3 to 4) or School (5 to 7). Each group gets its own games, picked
+from what children that age are expected to learn. Preschool counts, compares,
+finds shapes and hears rhymes and first sounds. School adds and takes away to
+20, makes ten, compares numbers to 100, reads tens and ones and the clock,
+measures, codes a ladybug, builds words from letters,
+sounds out and reads words and short stories, and talks about feelings. Every
+question is spoken, wrong answers get a hint, and levels follow the child.
+
+Five themes (Felt, Clay, Wood, Paper, Crayon) redraw every picture in their
+own material, or let it pick a new one each day. Boards and words come in
+English, Romanian or Russian. English is spoken now; Romanian and
+Russian speak English until their own voices land. What each board may
 help a child practise, with sources, is in [docs/learning.md](docs/learning.md).
 
 Everything works offline. The pictures, voices and sounds were made for this

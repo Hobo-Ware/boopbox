@@ -27,17 +27,32 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     private var callStream = 0
     private var lastSaid = emptyList<String>()
     private val loops = HashMap<String, Int>()
+    private val spoken = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val spokenLengths = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private var language = Prefs.DEFAULT_LANGUAGE
 
     fun load() {
-        for (folder in listOf("sound", "voice")) {
-            val files = context.assets.list(folder).orEmpty().filter { it.endsWith(".ogg") }
-            for (file in files) {
-                val path = "$folder/$file"
-                val name = file.removeSuffix(".ogg")
-                context.assets.openFd(path).use { fd ->
-                    ids[name] = pool.load(fd, 1)
-                    lengths[name] = durationOf(fd)
-                }
+        for (folder in listOf("sound", "voice")) loadFolder(folder, ids, lengths)
+        useLanguage(prefs.language)
+    }
+
+    @Synchronized
+    fun useLanguage(id: String) {
+        if (id == language) return
+        spoken.values.forEach(pool::unload)
+        spoken.clear()
+        spokenLengths.clear()
+        if (id != Prefs.DEFAULT_LANGUAGE) loadFolder("voice/$id", spoken, spokenLengths)
+        language = id
+    }
+
+    private fun loadFolder(folder: String, into: MutableMap<String, Int>, lengthsInto: MutableMap<String, Long>) {
+        val files = context.assets.list(folder).orEmpty().filter { it.endsWith(".ogg") }
+        for (file in files) {
+            val name = file.removeSuffix(".ogg")
+            context.assets.openFd("$folder/$file").use { fd ->
+                into[name] = pool.load(fd, 1)
+                lengthsInto[name] = durationOf(fd)
             }
         }
     }
@@ -50,9 +65,9 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
         micros / 1000
     }.getOrDefault(600L)
 
-    fun has(name: String) = name in ids
+    fun has(name: String) = spoken.containsKey(name) || name in ids
 
-    fun lengthOf(name: String) = lengths[name] ?: 0L
+    fun lengthOf(name: String) = spokenLengths[name] ?: lengths[name] ?: 0L
 
     private val effectGain get() = when (prefs.soundLevel) {
         Prefs.SOUND_OFF -> 0f
@@ -69,7 +84,7 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     }
 
     private fun start(name: String, rate: Float, gain: Float): Int {
-        val id = ids[name] ?: return 0
+        val id = spoken[name] ?: ids[name] ?: return 0
         return pool.play(id, gain, gain, 1, 0, rate.coerceIn(0.5f, 2f))
     }
 

@@ -40,14 +40,8 @@ import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rounded
 import dev.hoboware.boopbox.ui.wiggle
+import dev.hoboware.boopbox.play.Language
 import kotlinx.coroutines.launch
-
-internal val letterPictures = mapOf(
-    'A' to "🍎", 'B' to "🐻", 'C' to "🐱", 'D' to "🐶", 'E' to "🥚", 'F' to "🐟", 'G' to "🍇",
-    'H' to "🏠", 'I' to "🍦", 'J' to "🧃", 'K' to "🔑", 'L' to "🦁", 'M' to "🌙", 'N' to "🪺",
-    'O' to "🐙", 'P' to "🐷", 'Q' to "👑", 'R' to "🌈", 'S' to "⭐", 'T' to "🌳", 'U' to "☂️",
-    'V' to "🎻", 'W' to "🐳", 'X' to "🎄", 'Y' to "🪀", 'Z' to "🦓",
-)
 
 internal class EmojiKey(val glyph: String, val word: String, val effect: String)
 
@@ -111,19 +105,21 @@ fun TypeBoard() {
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Tab("ABC", page == 0, Modifier.weight(1f)) { page = 0; toys.buzz.play(Feel.TAP) }
+            Tab(if (Language.current == Language.RU) "АБВ" else "ABC", page == 0, Modifier.weight(1f)) { page = 0; toys.buzz.play(Feel.TAP) }
             Tab("😀", page == 1, Modifier.weight(1f)) { page = 1; toys.buzz.play(Feel.TAP) }
         }
         Spacer(Modifier.height(8.dp))
-        val keys = if (page == 0) letterPictures.keys.map { it.toString() } else emojis.map { it.glyph }
+        val letters = Language.of(toys.prefs.language).letters
+        val keys = if (page == 0) letters.map { it.glyph } else emojis.map { it.glyph }
         keys.chunked(6).forEachIndexed { row, six ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 six.forEachIndexed { col, key ->
                     val color = keyColors[(row * 6 + col) % keyColors.size]
                     Key(key, color, isLetter = page == 0) {
                         if (page == 0) {
-                            type(key, letterPictures[key[0]], color, Feel.TAP)
-                            toys.sounds.say("letter_${key.lowercase()}")
+                            val letter = letters.first { it.glyph == key }
+                            type(key, letter.picture, color, Feel.TAP)
+                            toys.sounds.say("letter_${letter.key}")
                         } else {
                             type(key, null, color, Feel.POP)
                             val emoji = emojis.first { it.glyph == key }

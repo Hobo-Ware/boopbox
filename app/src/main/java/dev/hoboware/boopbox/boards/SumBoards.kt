@@ -106,7 +106,7 @@ private fun SumBoard(sign: Sign) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Canvas(
                 Modifier.fillMaxSize().onSizeChanged { area = it }.onEachDown(round) { p ->
-                    if (!pictures) return@onEachDown
+                    if (!pictures || solved) return@onEachDown
                     val (all, cell) = spots()
                     val hit = all.indices.firstOrNull { visible(it) && (all[it] - p).getDistance() < cell * 0.5f } ?: return@onEachDown
                     scope.hop(hops[hit])
@@ -167,7 +167,7 @@ private fun SumBoard(sign: Sign) {
             modifier = Modifier.padding(bottom = 8.dp),
             onRight = {
                 solved = true
-                ladder.right()
+                ladder.endRound()
                 toys.sayNumber(q.answer)
                 toys.cheer(afterMs = 900)
                 val w = area.width.toFloat()
@@ -175,8 +175,9 @@ private fun SumBoard(sign: Sign) {
                 scope.launch { delay(NEXT_ROUND_MS + 600); round++ }
             },
             onWrong = {
-                ladder.wrong()
+                ladder.miss()
                 toys.notQuite()
+                Prompt.later(scope, 500) { toys.sayLine(if (sign == Sign.PLUS) "sum_hint_count_on" else "take_hint") }
             },
         )
     }

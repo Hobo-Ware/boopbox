@@ -1,5 +1,6 @@
 package dev.hoboware.boopbox.ui
 
+import dev.hoboware.boopbox.play.Language
 import dev.hoboware.boopbox.play.todaysBoards
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -166,6 +167,15 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Age.entries.forEach { age ->
                 Chip(age.label, prefs.age == age, tag = "age_${age.id}") { prefs.updateAge(age) }
+            }
+        }
+
+        Section("Language")
+        Label("Voice, letters and words. Picture games follow it too.", 14, color = Palette.inkSoft)
+        Gap(8)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Language.entries.forEach { language ->
+                Chip(language.label, prefs.language == language.id, tag = "language_${language.id}") { prefs.updateLanguage(language.id) }
             }
         }
 
