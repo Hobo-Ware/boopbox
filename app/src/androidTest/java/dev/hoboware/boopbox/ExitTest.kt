@@ -66,6 +66,56 @@ class ExitTest {
     @Test
     fun openGateWithCode() {
         showBoard()
+        unlockGate()
+    }
+
+    @Test
+    fun playTimeMoonStillLetsGrownUpsChangeSettings() {
+        val prefs = instrumentation.targetContext.getSharedPreferences("boopbox", android.content.Context.MODE_PRIVATE)
+        val before = prefs.getInt("session_minutes", 0)
+        prefs.edit().putInt("session_minutes", 1).commit()
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
+        showBoard()
+        device.executeShellCommand("am start -n $APP/.MainActivity")
+        device.wait(Until.hasObject(By.pkg(APP)), 8000)
+        val end = SystemClock.uptimeMillis() + 64_000
+        while (SystemClock.uptimeMillis() < end) {
+            device.wakeUp()
+            SystemClock.sleep(5000)
+        }
+        device.wakeUp()
+        SystemClock.sleep(1500)
+        device.takeScreenshot(java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "timer-moon.png"))
+        unlockGate()
+        device.takeScreenshot(java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "timer-gate.png"))
+        assertNotNull("settings did not open", device.wait(Until.findObject(By.text("boopbox for grown-ups")), 5000))
+        device.takeScreenshot(java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "timer-menu.png"))
+        device.findObject(By.text("Space")).click()
+        SystemClock.sleep(600)
+        val themeAfterTap = prefs.getString("look", "")
+        device.findObject(By.text("Felt")).click()
+        SystemClock.sleep(400)
+        assertEquals("space", themeAfterTap)
+        repeat(10) {
+            val row = device.findObject(By.text("10 min"))
+            if (row == null || row.visibleBounds.bottom > device.displayHeight * 0.85) {
+                device.swipe(device.displayWidth / 2, (device.displayHeight * 0.6).toInt(), device.displayWidth / 2, (device.displayHeight * 0.45).toInt(), 20)
+                SystemClock.sleep(500)
+            }
+        }
+        device.takeScreenshot(java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "timer-scrolled.png"))
+        val timerRow = device.findObject(By.text("10 min"))
+        assertNotNull("timer row missing", timerRow)
+        device.findObjects(By.text("Off")).first { kotlin.math.abs(it.visibleCenter.y - timerRow.visibleCenter.y) < 40 }.click()
+        SystemClock.sleep(800)
+        device.takeScreenshot(java.io.File(instrumentation.targetContext.getExternalFilesDir(null), "timer-off.png"))
+        val saved = prefs.getInt("session_minutes", -1)
+        prefs.edit().putInt("session_minutes", before).commit()
+        assertEquals(0, saved)
+    }
+
+    private fun unlockGate() {
         holdCorners(3400)
         val prompt = device.wait(Until.findObject(By.textContains(", ")), 5000)
         assertNotNull("gate did not open", prompt)
