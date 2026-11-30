@@ -1,6 +1,6 @@
 # boopbox
 
-Turn a cheap or old Android phone into a digital busy board for a toddler.
+Turn a cheap or old Android phone into a digital busy board for a toddler, that grows into simple learning games up to age 7.
 
 Plug it in once, and the phone becomes one thing: big buttons to press, numbers
 that talk, animals that make noises and switches to flip. No calls, no browser,
@@ -14,8 +14,15 @@ peekaboo, feelings, shapes and colours, a xylophone, two boards to feel with
 your fingers (a beating heart, a purring cat, a bumpy road, a zipper), a light
 switch house, a panel of switches and knobs, a picture puzzle, spinning gears,
 bubbles, finger paint and a pretend phone. No points, no prizes,
-no way to fail, nothing that plays by itself. What each board may help a child
-practise, with sources, is in [docs/learning.md](docs/learning.md).
+no way to fail, nothing that plays by itself.
+
+It grows with the child. A grown-up picks an age group: Toddler (1 to 2),
+Preschool (3 to 4) or School (5 to 7). Older groups add games with right
+answers that adjust their level by themselves: find the pairs, colour sort,
+what comes next, which has more, and for 5 to 7, adding, take away and the
+missing number. Five themes (Felt, Ocean, Space, Candy, Garden) change the
+colours, the slow moving backdrop and how boards change. What each board may
+help a child practise, with sources, is in [docs/learning.md](docs/learning.md).
 
 Everything works offline. The pictures, voices and sounds were made for this
 project; see [CREDITS.md](CREDITS.md).
@@ -31,7 +38,7 @@ boopbox doesn't replace Android. It runs on top of it as a locked-down kiosk:
 
 Grown-ups get out through a hidden parent menu: hold both top corners for 3
 seconds, then type the four numbers it shows as words. From there you can
-change loudness, vibration, a play timer and which boards show, open Android
+change the age group, theme, loudness, vibration, a play timer and which boards show, open Android
 settings for a moment, or give the phone back for good.
 
 ## Install

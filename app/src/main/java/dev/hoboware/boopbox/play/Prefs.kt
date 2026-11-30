@@ -20,6 +20,10 @@ class Prefs(context: Context) {
         private set
     var boardsPerDay by mutableStateOf(store.getInt(KEY_PER_DAY, 0))
         private set
+    var age by mutableStateOf(Age.of(store.getString(KEY_AGE, Age.TODDLER.id).orEmpty()))
+        private set
+    var look by mutableStateOf(store.getString(KEY_LOOK, DEFAULT_LOOK).orEmpty())
+        private set
     var hiddenBoards by mutableStateOf(store.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
 
@@ -53,6 +57,23 @@ class Prefs(context: Context) {
         store.edit().putInt(KEY_PER_DAY, value).apply()
     }
 
+    fun updateAge(value: Age) {
+        age = value
+        store.edit().putString(KEY_AGE, value.id).apply()
+    }
+
+    fun updateLook(id: String) {
+        look = id
+        store.edit().putString(KEY_LOOK, id).apply()
+    }
+
+    fun level(game: String, age: Age): Int? =
+        store.getInt("level_${age.id}_$game", 0).takeIf { it > 0 }
+
+    fun updateLevel(game: String, age: Age, value: Int) {
+        store.edit().putInt("level_${age.id}_$game", value).apply()
+    }
+
     fun toggleBoard(id: String) {
         hiddenBoards = if (id in hiddenBoards) hiddenBoards - id else hiddenBoards + id
         store.edit().putStringSet(KEY_HIDDEN, hiddenBoards).apply()
@@ -69,5 +90,8 @@ class Prefs(context: Context) {
         private const val KEY_SESSION = "session_minutes"
         private const val KEY_HIDDEN = "hidden_boards"
         private const val KEY_PER_DAY = "boards_per_day"
+        private const val KEY_AGE = "age"
+        private const val KEY_LOOK = "look"
+        const val DEFAULT_LOOK = "felt"
     }
 }

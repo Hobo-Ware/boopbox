@@ -1,6 +1,6 @@
 # What boopbox may help children practise
 
-boopbox turns a spare Android phone into a busy board for children aged 1 to 4. No reading is needed.
+boopbox turns a spare Android phone into a busy board for children aged 1 to 7. No reading is needed.
 
 This page lists what each board may help a child practise, roughly which ages it suits, and the research
 behind the kind of play it offers. It is for parents and for anyone who wants to check our thinking.
@@ -10,7 +10,7 @@ behind the kind of play it offers. It is for parents and for anyone who wants to
 - The claims below are about **kinds of play**, such as matching, counting and pretending. They are not
   proven outcomes of this app. boopbox has not been studied, and we do not know whether it helps any child.
 - Most cited studies used real objects, real people or different apps. A phone screen is not the same.
-- Ages are rough. Children vary a lot between 1 and 4. The child sets the pace.
+- Ages are rough. Children vary a lot between 1 and 7. The child sets the pace.
 - Some studies are correlational (two things go together, with no proof that one causes the other). We
   mark those.
 
@@ -52,7 +52,106 @@ What we suggest:
 - Under 2, WHO and AAP lean towards little or no screen time. If you use boopbox that young, keep it
   brief and shared.
 
-## The sixteen boards
+## Age groups
+
+A grown-up picks one of three age groups in the parent menu. Each group shows its own set of boards:
+
+| Group | Boards |
+|---|---|
+| Toddler, 1 to 2 | The sixteen original boards below: touch, sound, cause and effect. No right or wrong. |
+| Preschool, 3 to 4 | Counting, animals, feelings, shapes, music, puzzles and the other busy boards, plus Find the pairs, Colour sort, What comes next and Which has more. |
+| School, 5 to 7 | Typing, music, puzzles, gears, finger paint, Find the pairs, What comes next, Which has more, plus three maths games: Adding up, Take away and Missing number. |
+
+The ages are our judgement, based on the milestones and studies cited for each game. Move a child up or
+down a group whenever it fits them better.
+
+**Levels that follow the child.** Each new game has 3 to 5 levels. Three right answers in a row move it
+up a level. Two misses in a row move it down. The level is saved per game and per age group. There is no
+score and no level number on screen. This follows the idea of keeping tasks just beyond what a child can
+already do alone (Vygotsky's "zone of proximal development"), and research-based learning trajectories
+for early maths that step through ordered levels
+([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
+
+## The new games for older children
+
+### Find the pairs (3 to 7)
+
+Felt cards lie face down. Tap two to turn them over. A matching pair stays up and the animal calls. A
+mismatch turns back after a second. Levels go from 4 cards to 16.
+
+- **May help practise:** working memory (keeping where things are in mind), attention, turn-by-turn
+  checking.
+- **Sources:** [Diamond 2013, "Executive Functions", Annual Review of Psychology 64:135-168](https://doi.org/10.1146/annurev-psych-113011-143750)
+  describes working memory as a core executive function that develops through the preschool years.
+- **Limit:** whether memory games train general working memory is debated. Treat it as practice at this
+  game.
+
+### Colour sort (3 to 4)
+
+Drag felt balls into baskets of the same colour. The voice names the colour on pickup. A ball dropped
+in the wrong basket rolls back. Levels add a third and a fourth colour.
+
+- **May help practise:** sorting by one feature, colour names, hand control while dragging.
+- **Sources:** [Zelazo 2006, "The Dimensional Change Card Sort", Nature Protocols 1:297-301](https://doi.org/10.1038/nprot.2006.46)
+  uses sorting by colour or shape to study how children aged 3 to 5 follow and switch rules.
+- **Limit:** this game sorts by one rule only. It does not ask the child to switch rules.
+
+### What comes next (3 to 7)
+
+A row of felt things follows a pattern, like strawberry, fish, strawberry, fish. The last spot is empty.
+Pick what comes next from three choices. Levels go from AB to ABC, AAB, ABB and AABB.
+
+- **May help practise:** spotting and continuing repeating patterns, an early step towards algebra.
+- **Sources:** [Rittle-Johnson et al. 2017, "Early math trajectories", Child Development 88:1727-1742](https://doi.org/10.1111/cdev.12662)
+  found that patterning knowledge in preschool predicted maths achievement in fifth grade (correlational).
+
+### Which has more (3 to 7)
+
+Two plates hold different numbers of things. Tap the plate with more. Early levels have big gaps (1 vs
+5). Later levels get closer, then show numbers instead of pictures.
+
+- **May help practise:** comparing amounts, the words "more" and "fewer", reading numbers.
+- **Sources:** [Halberda, Mazzocco and Feigenson 2008, Nature 455:665-668](https://doi.org/10.1038/nature07246)
+  found that how precisely children compare amounts went with later maths scores (correlational).
+
+### Adding up (5 to 7)
+
+Two groups of things and a sum like 3 + 2 = ?. Tap any thing to count it aloud. Pick the answer from
+three numbers. Level 1 stays within 5 and level 2 within 10. Level 3 shows the first number as a numeral,
+so the child counts on from it. Level 4 goes up to 20 with numbers only.
+
+### Take away (5 to 7)
+
+A group of things, then some get crossed out, and a sum like 5 − 2 = ?. The same four levels as Adding up.
+
+- **May help practise (both):** adding and taking away small numbers, counting on, linking pictures to
+  written sums.
+- **Sources:**
+  - [Duncan et al. 2007, "School readiness and later achievement", Developmental Psychology 43:1428-1446](https://doi.org/10.1037/0012-1649.43.6.1428)
+    found early maths skills were the strongest predictor of later school achievement among the skills
+    they measured (correlational).
+  - [Clements and Sarama 2011](https://doi.org/10.1126/science.1204537), as above.
+- **Limit:** real objects and fingers are still the best first tools for adding.
+
+### Missing number (5 to 7)
+
+A felt caterpillar has five numbered segments, and one shows a question mark. Pick the missing number.
+When it is right, the caterpillar counts along out loud. Levels go from counting to 10, to 20, then by 2s,
+then by 5s and 10s up to 100.
+
+- **May help practise:** number order, counting on and back, skip counting.
+- **Sources:** [Siegler and Ramani 2008, Developmental Science 11:655-661](https://doi.org/10.1111/j.1467-7687.2008.00714.x)
+  found that playing a linear number board game improved preschoolers' number line estimates and
+  number knowledge.
+
+## Themes
+
+The parent menu also picks a theme: Felt, Ocean, Space, Candy or Garden. A theme tints every board,
+adds a slow moving backdrop (bubbles, twinkling stars, confetti or petals), and changes how one board
+moves to the next (fade, slide, zoom or bounce). Nothing in a theme flashes faster than about once
+every two seconds. This is for fun and variety, not learning.
+
+## The sixteen toddler boards
 
 ### 1. Counting ladybugs
 
@@ -309,8 +408,10 @@ The AAP 2026 family page says autoplay, endless scrolling and targeted ads "aren
 well-being in mind"
 ([source](https://www.healthychildren.org/English/family-life/Media/Pages/helping-kids-thrive-in-a-digital-world-aap-policy-explained.aspx)).
 
-**No way to fail.** Wrong drops float back and no tap is wrong. This is our judgement: at ages 1 to 4,
-trying and touching should always be safe. We know of no study that tests this choice.
+**No way to fail.** On the toddler boards, wrong drops float back and no tap is wrong. The games for
+older children do have right answers, but a wrong one only wobbles and the child tries again. There are
+no lives, timers or scores. This is our judgement: trying should always be safe. We know of no study
+that tests this choice.
 
 **No flashing or sensory overload.** Also our judgement. We know of no study specific to this app.
 
@@ -336,5 +437,8 @@ boopbox earlier in the day.
 - We could not open the full AAP 2026 policy statement, only its family page and news release.
 - We found no study of phone haptics, bubble popping or digital finger painting for children aged 1 to 4.
 - The CDC milestone page is cited for age checklists in general, not for a specific item.
+- For the sources on the new games, we checked authors, titles, journals and pages against Crossref.
+  We read the Rittle-Johnson et al. abstract. The other findings are summarised from memory of the
+  papers, because the publisher pages were paywalled.
 
 If a citation is wrong or out of date, please open an issue.

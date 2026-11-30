@@ -12,7 +12,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.fillMaxHeight
 import android.os.SystemClock
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.hoboware.boopbox.boards.shownBoards
+import dev.hoboware.boopbox.boards.drawBoardIcon
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -54,8 +57,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.BoardContent
-import dev.hoboware.boopbox.boards.drawFeelingFace
-import dev.hoboware.boopbox.boards.Feeling
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
@@ -101,7 +102,8 @@ fun BoopboxApp(
             day = LocalDate.now().toEpochDay()
         }
     }
-    val shown = Board.entries.filter { it.id !in prefs.hiddenBoards }.ifEmpty { listOf(Board.COUNT) }
+    val look = Look.of(prefs.look)
+    val shown = shownBoards(prefs.age, prefs.hiddenBoards)
     val boards = todaysBoards(shown, prefs.boardsPerDay, day)
     var current by rememberSaveable { mutableStateOf(boards.first().id) }
     val board = boards.firstOrNull { it.id == current } ?: boards.first()
@@ -109,7 +111,7 @@ fun BoopboxApp(
     var parentOpen by remember { mutableStateOf(false) }
     LaunchedEffect(closeParentMenu.value) { parentOpen = false }
     var cornerProgress by remember { mutableFloatStateOf(0f) }
-    val background by animateColorAsState(board.color, tween(350), label = "board color")
+    val background by animateColorAsState(look.paint(board.color), tween(350), label = "board color")
     LaunchedEffect(requestedBoard.value) {
         requestedBoard.value?.let { id -> if (shown.any { it.id == id }) current = id }
         requestedBoard.value = null
@@ -150,15 +152,23 @@ fun BoopboxApp(
     Box(
         Modifier
             .fillMaxSize()
-            .drawBehind { drawRect(background); drawFeltTexture(0.55f) }
+            .drawBehind { drawRect(background); drawFeltTexture(look.texture) }
             .watchRest(clock) { parentOpen }
             .parentCorners(onProgress = { cornerProgress = it }) { parentOpen = true },
     ) {
+        SkyLayer(look.sky)
         Column(Modifier.fillMaxSize()) {
-            Crossfade(board, Modifier.weight(1f).fillMaxWidth(), animationSpec = tween(220), label = "board") { shown ->
-                Box(Modifier.fillMaxSize()) { BoardContent(shown) }
+            CompositionLocalProvider(LocalLook provides look) {
+                AnimatedContent(
+                    board,
+                    Modifier.weight(1f).fillMaxWidth(),
+                    transitionSpec = { look.swap.between(boards.indexOf(initialState), boards.indexOf(targetState), boards.size) },
+                    label = "board",
+                ) { shown ->
+                    Box(Modifier.fillMaxSize()) { BoardContent(shown) }
+                }
             }
-            BoardBar(boards, board) { picked ->
+            BoardBar(boards, board, look) { picked ->
                 if (picked != board) {
                     toys.hush()
                     toys.sounds.play("tok")
@@ -263,7 +273,7 @@ private fun RestOverlay(state: Rest) {
 }
 
 @Composable
-private fun BoardBar(boards: List<Board>, selected: Board, onPick: (Board) -> Unit) {
+private fun BoardBar(boards: List<Board>, selected: Board, look: Look, onPick: (Board) -> Unit) {
     val index = boards.indexOf(selected).coerceAtLeast(0)
     fun neighbour(step: Int) = boards[(index + step).mod(boards.size)]
     Row(
@@ -271,17 +281,17 @@ private fun BoardBar(boards: List<Board>, selected: Board, onPick: (Board) -> Un
             .fillMaxWidth()
             .padding(start = 10.dp, end = 10.dp, bottom = 14.dp)
             .clip(RoundedCornerShape(36.dp))
-            .felt(Color(0xFFFFF8EE), 0.45f)
+            .felt(look.bar, look.texture * 0.8f)
             .stitched(Palette.inkSoft.copy(alpha = 0.35f), 36.dp)
             .height(124.dp)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Arrow(left = true, color = neighbour(-1).color, modifier = Modifier.weight(0.75f)) { onPick(neighbour(-1)) }
-        BarItem(neighbour(-1), selected = false, modifier = Modifier.weight(1f)) { onPick(neighbour(-1)) }
-        BarItem(selected, selected = true, modifier = Modifier.weight(1.35f)) { onPick(selected) }
-        BarItem(neighbour(1), selected = false, modifier = Modifier.weight(1f)) { onPick(neighbour(1)) }
-        Arrow(left = false, color = neighbour(1).color, modifier = Modifier.weight(0.75f)) { onPick(neighbour(1)) }
+        Arrow(left = true, color = look.paint(neighbour(-1).color), modifier = Modifier.weight(0.75f)) { onPick(neighbour(-1)) }
+        BarItem(neighbour(-1), look, selected = false, modifier = Modifier.weight(1f)) { onPick(neighbour(-1)) }
+        BarItem(selected, look, selected = true, modifier = Modifier.weight(1.35f)) { onPick(selected) }
+        BarItem(neighbour(1), look, selected = false, modifier = Modifier.weight(1f)) { onPick(neighbour(1)) }
+        Arrow(left = false, color = look.paint(neighbour(1).color), modifier = Modifier.weight(0.75f)) { onPick(neighbour(1)) }
     }
 }
 
@@ -334,7 +344,7 @@ private fun Arrow(left: Boolean, color: Color, modifier: Modifier, onTap: () -> 
 }
 
 @Composable
-private fun BarItem(board: Board, selected: Boolean, modifier: Modifier, onPick: () -> Unit) {
+private fun BarItem(board: Board, look: Look, selected: Boolean, modifier: Modifier, onPick: () -> Unit) {
     val pop = remember { Animatable(1f) }
     LaunchedEffect(board) { pop.snapTo(0.7f); pop.animateTo(1f, Bouncy) }
     Canvas(
@@ -344,10 +354,8 @@ private fun BarItem(board: Board, selected: Boolean, modifier: Modifier, onPick:
             .cleanTap(onPick),
     ) {
         val d = size.minDimension * (if (selected) 0.98f else 0.72f)
-        if (selected) drawFeltCircle(board.color, d * 0.5f, center)
-        val icon = Art[board.icon]
-        if (icon != null) drawSprite(icon, center, d * 0.78f, shadow = false)
-        if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, d * 0.66f, 0f)
+        if (selected) drawFeltCircle(look.paint(board.color), d * 0.5f, center)
+        drawBoardIcon(board, center, d)
     }
 }
 

@@ -44,9 +44,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.boards.Board
-import dev.hoboware.boopbox.boards.Feeling
-import dev.hoboware.boopbox.boards.drawFeelingFace
-import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.boards.boardsFor
+import dev.hoboware.boopbox.boards.drawBoardIcon
+import dev.hoboware.boopbox.boards.shownBoards
+import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.Prefs
@@ -159,6 +160,24 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
             color = Palette.inkSoft,
         )
 
+        Section("Age")
+        Label("Picks the boards. Learning games get harder or easier by themselves.", 14, color = Palette.inkSoft)
+        Gap(8)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Age.entries.forEach { age ->
+                Chip(age.label, prefs.age == age, tag = "age_${age.id}") { prefs.updateAge(age) }
+            }
+        }
+
+        Section("Theme")
+        Label("Colours, moving backdrop and how boards change.", 14, color = Palette.inkSoft)
+        Gap(8)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Look.entries.forEach { look ->
+                Chip(look.label, prefs.look == look.id, tag = "look_${look.id}", swatch = look.paint(Board.COUNT.color)) { prefs.updateLook(look.id) }
+            }
+        }
+
         Section("Loudness")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button("Quieter") { prefs.updateVolume(prefs.volume - 0.1f); toys.sounds.applyCeiling(prefs.volume); toys.sounds.play("chime") }
@@ -210,7 +229,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         }
         if (prefs.boardsPerDay > 0) {
             Gap(6)
-            val today = todaysBoards(Board.entries.filter { it.id !in prefs.hiddenBoards }, prefs.boardsPerDay)
+            val today = todaysBoards(shownBoards(prefs.age, prefs.hiddenBoards), prefs.boardsPerDay)
             Label("Today: " + today.joinToString(", ") { it.label }, 14, color = Palette.inkSoft)
         }
 
@@ -218,7 +237,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         Label("Tap to hide or show.", 14, color = Palette.inkSoft)
         Gap(8)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Board.entries.forEach { board ->
+            boardsFor(prefs.age).forEach { board ->
                 val shown = board.id !in prefs.hiddenBoards
                 Row(
                     Modifier
@@ -229,11 +248,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                         .alpha(if (shown) 1f else 0.45f),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val icon = Art[board.icon]
-                    Canvas(Modifier.size(34.dp)) {
-                        if (icon != null) drawSprite(icon, center, size.minDimension, shadow = false)
-                        if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, size.minDimension * 0.84f, 0f)
-                    }
+                    Canvas(Modifier.size(34.dp)) { drawBoardIcon(board, center, size.minDimension * 1.28f) }
                     Box(Modifier.width(6.dp))
                     Label(board.label, 15)
                 }
@@ -288,15 +303,22 @@ private fun Key(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+private fun Chip(text: String, selected: Boolean, tag: String = text, swatch: Color? = null, onClick: () -> Unit) {
     val buzz = LocalToys.current.buzz
-    Box(
-        Modifier.clip(RoundedCornerShape(20.dp))
+    Row(
+        Modifier.testTag(tag).clip(RoundedCornerShape(20.dp))
             .background(if (selected) Palette.ink else Color.White)
             .border(2.dp, Palette.ink.copy(alpha = 0.15f), RoundedCornerShape(20.dp))
             .clickable { buzz.play(Feel.TAP); onClick() }
             .padding(horizontal = 12.dp, vertical = 10.dp),
-    ) { Label(text, 15, bold = selected, color = if (selected) Color.White else Palette.ink) }
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (swatch != null) {
+            Box(Modifier.size(16.dp).clip(RoundedCornerShape(8.dp)).background(swatch).border(1.dp, Palette.ink.copy(alpha = 0.2f), RoundedCornerShape(8.dp)))
+            Box(Modifier.width(6.dp))
+        }
+        Label(text, 15, bold = selected, color = if (selected) Color.White else Palette.ink)
+    }
 }
 
 @Composable
