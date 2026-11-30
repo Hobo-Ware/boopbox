@@ -62,9 +62,10 @@ All 46 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 
 ## Voice
 
-65 short spoken lines in `app/src/main/assets/voice/`.
+121 short spoken lines in `app/src/main/assets/voice/`.
 
 - Main voice: Willow, an original storybook fairy voice designed from a written description, with no recording of any real person. A short reference clip was made with [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), then every line was read in that voice with [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both by the Qwen team under Apache 2.0, run offline through [qwen-tts](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Description: "A kind storybook fairy character. A soft, airy, musical and sparkling woman's voice, warm and lightly sing-song, calm and magical, like a gentle fairy godmother."
+- Typewriter: letters are read as "A is for apple". A few letters are written the way they sound for the model ("Aitch", "En", "Ess", "Tee", "Double-you", "Why") so it says them clearly.
 - Numbers: Willow says each one as "Okay. One." and only the number is kept, so it ends the way it would in a sentence.
 - Phone callers: the pretend-phone callers say only "Hello! It's ..." and use [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache 2.0, run through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), MIT) with the voice packs `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`, so each animal has its own voice. The animal's own recording plays after.
 - Trimmed, faded, levelled to about -18 LUFS and saved as mono OGG Vorbis with ffmpeg.
