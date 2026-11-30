@@ -64,8 +64,9 @@ All 46 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 
 65 short spoken lines in `app/src/main/assets/voice/`.
 
-- Model: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, Apache 2.0, run offline through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT) with the `kokoro-v1.0.onnx` and `voices-v1.0.bin` release files.
-- Voices: `af_bella` reads every line at speed 0.82 (sad 0.80, sleepy 0.75, good night 0.78). The pretend-phone callers use `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`, and say only "Hello! It's ..."; the animal's own recording plays after. All are Kokoro voice packs under the same Apache 2.0 licence.
+- Main voice: Willow, an original storybook fairy voice designed from a written description, with no recording of any real person. A short reference clip was made with [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), then every line was read in that voice with [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both by the Qwen team under Apache 2.0, run offline through [qwen-tts](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Description: "A kind storybook fairy character. A soft, airy, musical and sparkling woman's voice, warm and lightly sing-song, calm and magical, like a gentle fairy godmother."
+- Numbers: Willow says each one as "Okay. One." and only the number is kept, so it ends the way it would in a sentence.
+- Phone callers: the pretend-phone callers say only "Hello! It's ..." and use [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache 2.0, run through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), MIT) with the voice packs `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`, so each animal has its own voice. The animal's own recording plays after.
 - Trimmed, faded, levelled to about -18 LUFS and saved as mono OGG Vorbis with ffmpeg.
 
 ## Animal sounds
