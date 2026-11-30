@@ -58,11 +58,30 @@ All 42 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 
 ## Voice
 
-77 short spoken lines in `app/src/main/assets/voice/`.
+65 short spoken lines in `app/src/main/assets/voice/`.
 
 - Model: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, Apache 2.0, run offline through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT) with the `kokoro-v1.0.onnx` and `voices-v1.0.bin` release files.
 - Voices: `af_bella` reads every line at speed 0.82 (sad 0.80, sleepy 0.75, good night 0.78). The pretend-phone callers use `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`, and say only "Hello! It's ..."; the animal's own recording plays after. All are Kokoro voice packs under the same Apache 2.0 licence.
 - Trimmed, faded, levelled to about -18 LUFS and saved as mono OGG Vorbis with ffmpeg.
+
+## Animal sounds
+
+12 real animal recordings in `app/src/main/assets/sound/call_*.ogg`, all CC0 (public domain dedication), checked on each source page. Each was cut to one clear call, faded, levelled to about -20 LUFS and saved as mono OGG Vorbis.
+
+| File | What | Author | Source |
+|---|---|---|---|
+| `sound/call_cow.ogg` | Cow moo | JarredGibb | [freesound.org](https://freesound.org/people/JarredGibb/sounds/233133/) |
+| `sound/call_sheep.ogg` | Sheep baa | satoristudios3 | [freesound.org](https://freesound.org/people/satoristudios3/sounds/692900/) |
+| `sound/call_dog.ogg` | One friendly bark | rodrigocswm | [freesound.org](https://freesound.org/people/rodrigocswm/sounds/449490/) |
+| `sound/call_cat.ogg` | Siamese cat meow | freemaster2 | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav) |
+| `sound/call_duck.ogg` | Duck quack, cut from squashy555's CC0 park recording | Mikes-MultiMedia | [freesound.org](https://freesound.org/people/Mikes-MultiMedia/sounds/418509/) |
+| `sound/call_pig.ogg` | Pig oink | JarredGibb | [freesound.org](https://freesound.org/people/JarredGibb/sounds/233171/) |
+| `sound/call_horse.ogg` | Horse whinny | 3bagbrew | [freesound.org](https://freesound.org/people/3bagbrew/sounds/59569/) |
+| `sound/call_owl.ogg` | Tawny owl hoot, cleaned from Marcuspepsi's CC0 recording | sound368 | [freesound.org](https://freesound.org/people/sound368/sounds/864872/) |
+| `sound/call_frog.ogg` | Frog ribbit, edited from Craig Smith's CC0 "R01-47 Frog Ribbits" | egomassive | [freesound.org](https://freesound.org/people/egomassive/sounds/536759/) |
+| `sound/call_chick.ogg` | Chick peeps | TheKingOfGeeks360 | [freesound.org](https://freesound.org/people/TheKingOfGeeks360/sounds/826677/) |
+| `sound/call_lion.ogg` | Lion roar | Bidone | [freesound.org](https://freesound.org/people/Bidone/sounds/69572/) |
+| `sound/call_bee.ogg` | Bee buzz | TheKingOfGeeks360 | [freesound.org](https://freesound.org/people/TheKingOfGeeks360/sounds/846433/) |
 
 ## Sound effects
 
