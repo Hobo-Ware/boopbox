@@ -1,5 +1,11 @@
 package dev.hoboware.boopbox.boards
 
+import dev.hoboware.boopbox.ui.rememberFloaters
+
+import dev.hoboware.boopbox.ui.drawFloaters
+
+import dev.hoboware.boopbox.ui.FloaterKind
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -63,6 +69,7 @@ fun HouseBoard() {
     val light = remember { rooms.map { Animatable(0f) } }
     val hops = remember { rooms.map { Animatable(0f) } }
     var area by remember { mutableStateOf(IntSize.Zero) }
+    val floaters = rememberFloaters()
     Canvas(
         Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 6.dp).onSizeChanged { area = it }.onEachDown { p ->
             val w = area.width.toFloat()
@@ -79,6 +86,8 @@ fun HouseBoard() {
                 toys.buzz.play(Feel.CLICK_ON)
                 toys.sounds.later(260) { toys.buzz.play(Feel.animal(rooms[i].animal)) }
                 scope.hop(hops[i])
+                val r = windowRect(i, w, h)
+                floaters.burst(Offset(r.center.x, r.top + r.height * 0.3f), Color(0xFFF2C14B), FloaterKind.STAR, count = 3)
             } else {
                 toys.sounds.play("switch_off")
                 toys.buzz.play(Feel.CLICK_OFF)
@@ -132,6 +141,7 @@ fun HouseBoard() {
         val door = Rect(w * 0.41f, h * 0.86f, w * 0.59f, h)
         drawFeltRoundRect(Color(0xFF8A5A3B), door.topLeft, Size(door.width, door.height + 20f), door.width * 0.5f, 0.5f)
         drawCircle(Color(0xFFF2C14B), door.width * 0.07f, Offset(door.right - door.width * 0.22f, door.center.y + door.height * 0.1f))
+        drawFloaters(floaters, w * 0.1f)
     }
 }
 

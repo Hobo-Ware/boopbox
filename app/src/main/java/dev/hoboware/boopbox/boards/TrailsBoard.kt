@@ -1,5 +1,13 @@
 package dev.hoboware.boopbox.boards
 
+import dev.hoboware.boopbox.ui.wiggle
+
+import dev.hoboware.boopbox.ui.rememberFloaters
+
+import dev.hoboware.boopbox.ui.drawFloaters
+
+import dev.hoboware.boopbox.ui.FloaterKind
+
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
@@ -215,6 +223,10 @@ private fun BeeMeadow() {
     var bee by remember { mutableStateOf(Offset.Unspecified) }
     var flying by remember { mutableStateOf(false) }
     var t by remember { mutableFloatStateOf(0f) }
+    val floaters = rememberFloaters()
+    val nods = remember { List(3) { Animatable(0f) } }
+    val visited = remember { LongArray(3) }
+    val scope = rememberCoroutineScope()
     val handler = remember {
         object : Fingers {
             var count = 0
@@ -250,6 +262,17 @@ private fun BeeMeadow() {
                 t += dt / 1000f
                 val goal = if (target == Offset.Unspecified) bee else target
                 bee += (goal - bee) * (if (flying) 0.14f else 0.05f)
+                if (flying) {
+                    daisyFractions.forEachIndexed { i, fx ->
+                        val head = daisyAt(i, fx, area.width.toFloat(), area.height.toFloat())
+                        if ((bee - head).getDistance() < area.height * 0.14f && ms - visited[i] > 1200) {
+                            visited[i] = ms
+                            floaters.burst(head, Color(0xFFE88AA0), FloaterKind.HEART, count = 2)
+                            scope.wiggle(nods[i])
+                            toys.sounds.play("plink_${4 + i * 2}", volume = 0.4f)
+                        }
+                    }
+                }
                 settledFor = if (!flying && (goal - bee).getDistance() < 1f) settledFor + dt / 1000f else 0f
             }
         }
@@ -257,8 +280,8 @@ private fun BeeMeadow() {
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(Unit, handler)) {
         val daisy = Art["daisy"]
         if (daisy != null) {
-            listOf(0.18f, 0.5f, 0.82f).forEachIndexed { i, fx ->
-                val sway = sin(t * 1.3f + i) * 2.5f
+            daisyFractions.forEachIndexed { i, fx ->
+                val sway = sin(t * 1.3f + i) * 2.5f + nods[i].value * 14f
                 val p = Offset(size.width * fx, size.height * (0.7f + 0.08f * (i % 2)))
                 rotate(sway, Offset(p.x, size.height)) { drawSprite(daisy, p, size.height * 0.42f) }
             }
@@ -267,5 +290,10 @@ private fun BeeMeadow() {
         if (bee == Offset.Unspecified) return@Canvas
         val bob = if (flying) sin(t * 18f) * 3.dp.toPx() else sin(t * 2f) * 2.dp.toPx()
         drawSprite(image, Offset(bee.x, bee.y + bob), size.height * 0.36f, lift = if (flying) 0.6f else 0.2f)
+        drawFloaters(floaters, size.height * 0.2f)
     }
 }
+
+private val daisyFractions = listOf(0.18f, 0.5f, 0.82f)
+
+private fun daisyAt(i: Int, fx: Float, w: Float, h: Float) = Offset(w * fx, h * (0.7f + 0.08f * (i % 2)) - h * 0.08f)

@@ -1,5 +1,13 @@
 package dev.hoboware.boopbox.boards
 
+import androidx.compose.ui.graphics.Color
+
+import dev.hoboware.boopbox.ui.rememberFloaters
+
+import dev.hoboware.boopbox.ui.drawFloaters
+
+import dev.hoboware.boopbox.ui.FloaterKind
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -60,6 +68,7 @@ fun CountBoard() {
     val top = with(density) { 150.dp.toPx() }
     val kind = countKinds[round % countKinds.size]
     var area by remember { mutableStateOf(IntSize.Zero) }
+    val floaters = rememberFloaters()
 
     Box(Modifier.fillMaxSize()) {
         Canvas(
@@ -69,6 +78,7 @@ fun CountBoard() {
                 when {
                     hit >= 0 -> {
                         scope.wiggle(items[hit].wiggle)
+                        floaters.burst(items[hit].at, Color(0xFFE88AA0), FloaterKind.HEART, count = 1)
                         toys.sounds.say("n${hit + 1}")
                         toys.sounds.play("plink_${hit + 1}", volume = 0.6f)
                         toys.buzz.count(hit + 1)
@@ -79,6 +89,7 @@ fun CountBoard() {
                         items.add(bit)
                         val n = items.size
                         scope.launch { bit.pop.animateTo(1f, Bouncy) }
+                        floaters.burst(spot, Color(0xFFF2C14B), FloaterKind.STAR, count = 2)
                         scope.launch { numberPop.snapTo(1.25f); numberPop.animateTo(1f, Bouncy) }
                         toys.sounds.play("plink_$n", volume = 0.7f)
                         toys.sounds.say("n$n", interrupt = true)
@@ -114,6 +125,7 @@ fun CountBoard() {
                     drawSprite(image, center, box * bit.pop.value, alpha = 1f - f * 0.3f, lift = f)
                 }
             }
+            drawFloaters(floaters, box * 0.4f)
         }
         if (items.isNotEmpty()) {
             BasicText(
