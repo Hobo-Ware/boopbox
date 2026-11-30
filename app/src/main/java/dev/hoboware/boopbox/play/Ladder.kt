@@ -10,10 +10,20 @@ class Ladder(start: Int, val top: Int, private val save: (Int) -> Unit = {}) {
     var level by mutableIntStateOf(start.coerceIn(1, top))
         private set
     private var streak = 0
-    private var misses = 0
+    private var missedRounds = 0
+    private var missedThisRound = false
+
+    fun miss() {
+        missedThisRound = true
+    }
+
+    fun endRound() {
+        if (missedThisRound) wrong() else right()
+    }
 
     fun right() {
-        misses = 0
+        missedThisRound = false
+        missedRounds = 0
         streak++
         if (streak >= UP_AFTER && level < top) {
             level++
@@ -23,11 +33,12 @@ class Ladder(start: Int, val top: Int, private val save: (Int) -> Unit = {}) {
     }
 
     fun wrong() {
+        missedThisRound = false
         streak = 0
-        misses++
-        if (misses >= DOWN_AFTER && level > 1) {
+        missedRounds++
+        if (missedRounds >= DOWN_AFTER && level > 1) {
             level--
-            misses = 0
+            missedRounds = 0
             save(level)
         }
     }

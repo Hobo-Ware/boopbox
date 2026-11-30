@@ -16,6 +16,7 @@ class LookTest {
     @Test
     fun eachDayIsTheSameAllDay() {
         assertEquals(Look.forDay(20_400L), Look.of(Look.EACH_DAY, 20_400L))
-        assertEquals(Look.OCEAN, Look.of("ocean", 20_400L))
+        assertEquals(Look.CLAY, Look.of("clay", 20_400L))
+        assertEquals(Look.FELT, Look.of("ocean", 20_400L))
     }
 }

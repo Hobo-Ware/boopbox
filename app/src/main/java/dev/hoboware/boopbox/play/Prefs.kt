@@ -24,6 +24,8 @@ class Prefs(context: Context) {
         private set
     var look by mutableStateOf(store.getString(KEY_LOOK, DEFAULT_LOOK).orEmpty())
         private set
+    var language by mutableStateOf(store.getString(KEY_LANGUAGE, DEFAULT_LANGUAGE).orEmpty())
+        private set
     var hiddenBoards by mutableStateOf(store.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
 
@@ -67,6 +69,11 @@ class Prefs(context: Context) {
         store.edit().putString(KEY_LOOK, id).apply()
     }
 
+    fun updateLanguage(id: String) {
+        language = id
+        store.edit().putString(KEY_LANGUAGE, id).apply()
+    }
+
     fun level(game: String, age: Age): Int? =
         store.getInt("level_${age.id}_$game", 0).takeIf { it > 0 }
 
@@ -93,5 +100,7 @@ class Prefs(context: Context) {
         private const val KEY_AGE = "age"
         private const val KEY_LOOK = "look"
         const val DEFAULT_LOOK = "felt"
+        private const val KEY_LANGUAGE = "language"
+        const val DEFAULT_LANGUAGE = "en"
     }
 }

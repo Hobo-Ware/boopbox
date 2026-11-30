@@ -86,7 +86,7 @@ fun MoreBoard() {
                     solved -> Unit
                     count > other -> {
                         solved = true
-                        ladder.right()
+                        ladder.endRound()
                         scope.launch { pop[side].snapTo(1.12f); pop[side].animateTo(1f, Bouncy) }
                         toys.sayNumber(count)
                         toys.cheer(afterMs = 700)
@@ -94,7 +94,7 @@ fun MoreBoard() {
                         scope.launch { delay(NEXT_ROUND_MS + 400); round++ }
                     }
                     else -> {
-                        ladder.wrong()
+                        ladder.miss()
                         toys.notQuite()
                         scope.wiggle(wobble[side])
                     }
@@ -193,14 +193,15 @@ fun MissingBoard() {
             modifier = Modifier.padding(bottom = 18.dp),
             onRight = {
                 solved = true
-                ladder.right()
+                ladder.endRound()
                 toys.buzz.play(Feel.HAPPY)
                 toys.sounds.play("chime", volume = 0.6f)
                 floaters.burst(Offset(360f, 300f), Color(0xFFF2C14B), FloaterKind.STAR, count = 3)
             },
             onWrong = {
-                ladder.wrong()
+                ladder.miss()
                 toys.notQuite()
+                Prompt.later(scope, 500) { toys.sayLine("missing_hint") }
             },
         )
     }
@@ -263,7 +264,7 @@ fun PatternBoard() {
             size = 100.dp,
             onRight = {
                 solved = true
-                ladder.right()
+                ladder.endRound()
                 toys.cheer()
                 scope.launch {
                     drop.animateTo(1f, Bouncy)
@@ -273,7 +274,7 @@ fun PatternBoard() {
                 }
             },
             onWrong = {
-                ladder.wrong()
+                ladder.miss()
                 toys.notQuite()
             },
         ) { k ->

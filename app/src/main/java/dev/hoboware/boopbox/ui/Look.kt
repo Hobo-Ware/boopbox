@@ -65,10 +65,10 @@ enum class Look(
     val swap: Swap,
 ) {
     FELT("felt", "Felt", Color.White, 0f, 0.55f, Color(0xFFFFF8EE), Sky.NONE, Swap.FADE),
-    OCEAN("ocean", "Ocean", Color(0xFF7FC3DE), 0.45f, 0.25f, Color(0xFFEAF6FB), Sky.BUBBLES, Swap.SLIDE),
-    SPACE("space", "Space", Color(0xFF6468BC), 0.5f, 0.2f, Color(0xFFE8E6F8), Sky.STARS, Swap.ZOOM),
-    CANDY("candy", "Candy", Color(0xFFF9B8D3), 0.4f, 0f, Color(0xFFFFF0F6), Sky.CONFETTI, Swap.BOUNCE),
-    GARDEN("garden", "Garden", Color(0xFFB5DB9A), 0.4f, 0.4f, Color(0xFFF4FAEC), Sky.PETALS, Swap.SLIDE),
+    CLAY("clay", "Clay", Color(0xFFF9B8D3), 0.25f, 0.45f, Color(0xFFFFF0F6), Sky.CONFETTI, Swap.BOUNCE),
+    WOOD("wood", "Wood", Color(0xFFE7C79A), 0.3f, 0.55f, Color(0xFFFBF3E6), Sky.PETALS, Swap.SLIDE),
+    PAPER("paper", "Paper", Color(0xFF9FD0E4), 0.25f, 0.5f, Color(0xFFEFF7FB), Sky.BUBBLES, Swap.SLIDE),
+    CRAYON("crayon", "Crayon", Color.White, 0.45f, 0.6f, Color.White, Sky.STARS, Swap.ZOOM),
     ;
 
     fun paint(board: Color): Color = lerp(board, tint, mix)

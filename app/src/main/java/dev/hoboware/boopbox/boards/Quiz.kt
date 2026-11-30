@@ -45,6 +45,7 @@ internal const val NEXT_ROUND_MS = 1400L
 private val cheers = listOf("yay_1", "yay_2", "yay_3", "yay_4")
 
 internal fun Toys.cheer(afterMs: Long = 250L) {
+    Prompt.cancelLater()
     sounds.play("chime", volume = 0.6f)
     buzz.play(Feel.HAPPY)
     sounds.say(cheers.random(), interrupt = true, afterMs = afterMs)
@@ -60,7 +61,9 @@ internal fun Toys.sayNumber(n: Int, afterMs: Long = 0L) {
 }
 
 internal fun Toys.sayLine(vararg parts: String?) {
-    sounds.say(*parts.filterNotNull().toTypedArray(), gapMs = 90L, interrupt = true)
+    val spoken = parts.filterNotNull()
+    Prompt.again = { sounds.say(*spoken.toTypedArray(), gapMs = 90L, interrupt = true) }
+    sounds.say(*spoken.toTypedArray(), gapMs = 90L, interrupt = true)
 }
 
 @Composable
@@ -87,12 +90,13 @@ internal fun ChoiceRow(
     onWrong: (Int) -> Unit,
     content: @Composable (Int) -> Unit,
 ) {
+    val latched = remember(options, answer, solved) { booleanArrayOf(false) }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
         options.forEachIndexed { i, value ->
             AnswerBubble(answerColors[i % answerColors.size], size, glow = solved && value == answer, dim = solved && value != answer, onPick = {
                 when {
-                    solved -> false
-                    value == answer -> { onRight(); true }
+                    solved || latched[0] -> false
+                    value == answer -> { latched[0] = true; onRight(); true }
                     else -> { onWrong(value); false }
                 }
             }) { content(value) }

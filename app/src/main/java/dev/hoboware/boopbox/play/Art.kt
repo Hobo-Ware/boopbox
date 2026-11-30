@@ -5,17 +5,32 @@ import android.graphics.BitmapFactory
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object Art {
-    private val images = mutableStateMapOf<String, ImageBitmap>()
+    const val BASE = "felt"
 
-    operator fun get(name: String): ImageBitmap? = images[name]
+    private val base = mutableStateMapOf<String, ImageBitmap>()
+    private val themed = mutableStateMapOf<String, ImageBitmap>()
+    private var theme = BASE
+
+    operator fun get(name: String): ImageBitmap? = themed[name] ?: base[name]
 
     fun load(context: Context) {
-        val files = context.assets.list("img").orEmpty().filter { it.endsWith(".webp") }
-        val loaded = files.associate { file ->
-            file.removeSuffix(".webp") to context.assets.open("img/$file").use { BitmapFactory.decodeStream(it) }.asImageBitmap()
-        }
-        images.putAll(loaded)
+        base.putAll(read(context, "img"))
     }
+
+    suspend fun useTheme(context: Context, id: String) {
+        if (id == theme) return
+        val set = if (id == BASE) emptyMap() else withContext(Dispatchers.IO) { read(context, "img/$id") }
+        themed.clear()
+        themed.putAll(set)
+        theme = id
+    }
+
+    private fun read(context: Context, dir: String): Map<String, ImageBitmap> =
+        context.assets.list(dir).orEmpty().filter { it.endsWith(".webp") }.associate { file ->
+            file.removeSuffix(".webp") to context.assets.open("$dir/$file").use { BitmapFactory.decodeStream(it) }.asImageBitmap()
+        }
 }

@@ -80,17 +80,28 @@ class MathsTest {
     }
 
     @Test
-    fun ladderClimbsAfterThreeAndStepsDownAfterTwoMisses() {
+    fun ladderClimbsAfterThreeAndStepsDownAfterTwoMissedRounds() {
         val saved = mutableListOf<Int>()
         val ladder = Ladder(1, 3) { saved += it }
-        repeat(3) { ladder.right() }
+        repeat(3) { ladder.endRound() }
         assertEquals(2, ladder.level)
-        ladder.wrong()
+        repeat(4) { ladder.miss() }
+        ladder.endRound()
         assertEquals(2, ladder.level)
-        ladder.wrong()
+        ladder.miss()
+        ladder.endRound()
         assertEquals(1, ladder.level)
-        repeat(20) { ladder.right() }
+        repeat(20) { ladder.endRound() }
         assertEquals(3, ladder.level)
         assertEquals(listOf(2, 1, 2, 3), saved)
+    }
+
+    @Test
+    fun aCleanRoundBetweenMissesKeepsTheLevel() {
+        val ladder = Ladder(2, 3)
+        ladder.miss(); ladder.endRound()
+        ladder.endRound()
+        ladder.miss(); ladder.endRound()
+        assertEquals(2, ladder.level)
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.PointerId
@@ -35,7 +36,7 @@ import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.wiggle
 
-private val barColors = listOf(
+internal val barColors = listOf(
     Color(0xFFE2553F), Color(0xFFF08A3C), Color(0xFFF2C14B), Color(0xFF8CC269),
     Color(0xFF4FAE9C), Color(0xFF5B9BD5), Color(0xFF7D79C9), Color(0xFFB36BB3),
 )
@@ -81,35 +82,39 @@ fun MusicBoard() {
         }
     }
     Canvas(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 8.dp).onSizeChanged { area = it }.fingers(area, handler)) {
-        val slot = size.height / barColors.size
-        val railColor = Color(0xFF8A5A3B)
-        drawLine(railColor, Offset(size.width * 0.2f, slot * 0.2f), Offset(size.width * 0.13f, size.height - slot * 0.2f), 14.dp.toPx(), StrokeCap.Round)
-        drawLine(railColor, Offset(size.width * 0.8f, slot * 0.2f), Offset(size.width * 0.87f, size.height - slot * 0.2f), 14.dp.toPx(), StrokeCap.Round)
-        barColors.indices.forEach { i ->
-            val row = barColors.size - 1 - i
-            val widthFraction = 0.62f + 0.3f * (i.toFloat() / (barColors.size - 1)).let { 1f - it }
-            val w = size.width * widthFraction
-            val h = slot * 0.74f
-            val c = Offset(size.width / 2, slot * row + slot / 2)
-            val tl = Offset(c.x - w / 2, c.y - h / 2)
-            rotate(wiggles[i].value * 2.2f, c) {
-                drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.13f), tl + Offset(0f, h * 0.12f), Size(w, h), CornerRadius(h * 0.42f))
-                drawFeltRoundRect(barColors[i], tl, Size(w, h), h * 0.42f, 0.6f)
-                drawRoundRect(Color.White.copy(alpha = 0.35f * glow[i].value.coerceIn(0f, 1f)), tl, Size(w, h), CornerRadius(h * 0.42f))
-                val inset = 5.dp.toPx()
-                drawRoundRect(
-                    Color.White.copy(alpha = 0.55f),
-                    tl + Offset(inset, inset),
-                    Size(w - inset * 2, h - inset * 2),
-                    CornerRadius(h * 0.42f - inset),
-                    style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))),
-                )
-                listOf(tl.x + h * 0.5f, tl.x + w - h * 0.5f).forEach { x ->
-                    drawCircle(Color(0xFFDCC9A8), h * 0.13f, Offset(x, c.y))
-                    drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.25f), h * 0.13f, Offset(x, c.y), style = Stroke(1.dp.toPx()))
-                }
-            }
+        drawXylophone(wiggles.map { it.value }, glow.map { it.value })
+        drawFloaters(floaters, size.height / barColors.size * 1.1f)
+    }
+}
+
+internal fun DrawScope.drawXylophone(wiggles: List<Float>, glow: List<Float>) {
+    val slot = size.height / barColors.size
+    val railColor = Color(0xFF8A5A3B)
+    drawLine(railColor, Offset(size.width * 0.2f, slot * 0.2f), Offset(size.width * 0.13f, size.height - slot * 0.2f), 14.dp.toPx(), StrokeCap.Round)
+    drawLine(railColor, Offset(size.width * 0.8f, slot * 0.2f), Offset(size.width * 0.87f, size.height - slot * 0.2f), 14.dp.toPx(), StrokeCap.Round)
+    barColors.indices.forEach { i ->
+        val row = barColors.size - 1 - i
+        val widthFraction = 0.62f + 0.3f * (i.toFloat() / (barColors.size - 1)).let { 1f - it }
+        val w = size.width * widthFraction
+        val h = slot * 0.74f
+        val c = Offset(size.width / 2, slot * row + slot / 2)
+        val tl = Offset(c.x - w / 2, c.y - h / 2)
+        rotate(wiggles[i] * 2.2f, c) {
+            drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.13f), tl + Offset(0f, h * 0.12f), Size(w, h), CornerRadius(h * 0.42f))
+            drawFeltRoundRect(barColors[i], tl, Size(w, h), h * 0.42f, 0.6f)
+            drawRoundRect(Color.White.copy(alpha = 0.35f * glow[i].coerceIn(0f, 1f)), tl, Size(w, h), CornerRadius(h * 0.42f))
+            val inset = 5.dp.toPx()
+            drawRoundRect(
+                Color.White.copy(alpha = 0.55f),
+                tl + Offset(inset, inset),
+                Size(w - inset * 2, h - inset * 2),
+                CornerRadius(h * 0.42f - inset),
+                style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))),
+            )
+            listOf(tl.x + h * 0.5f, tl.x + w - h * 0.5f).forEach { x ->
+                drawCircle(Color(0xFFDCC9A8), h * 0.13f, Offset(x, c.y))
+                drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.25f), h * 0.13f, Offset(x, c.y), style = Stroke(1.dp.toPx()))
         }
-        drawFloaters(floaters, slot * 1.1f)
+        }
     }
 }

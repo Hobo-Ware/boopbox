@@ -9,10 +9,14 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
 import dev.hoboware.boopbox.R
+import dev.hoboware.boopbox.play.Language
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-val Rounded = FontFamily(Font(R.font.fredoka))
+private val fredoka = FontFamily(Font(R.font.fredoka))
+private val roundedWide = FontFamily(Font(R.font.rounded_wide))
+
+val Rounded: FontFamily get() = if (Language.current.wideFont) roundedWide else fredoka
 
 fun rounded(size: TextUnit, color: androidx.compose.ui.graphics.Color = Palette.ink) =
     TextStyle(fontFamily = Rounded, fontSize = size, color = color)

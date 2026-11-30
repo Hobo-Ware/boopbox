@@ -98,7 +98,7 @@ object Maths {
 }
 
 object Speech {
-    val numbers: Set<Int> = (0..20).toSet() + setOf(25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100)
+    val numbers: Set<Int> = (0..100).toSet()
 
     fun number(n: Int): String? = if (n in numbers) "n$n" else null
 }

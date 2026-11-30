@@ -58,23 +58,169 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 
 | Group | Boards |
 |---|---|
-| Toddler, 1 to 2 | The sixteen original boards below: touch, sound, cause and effect. No right or wrong. |
-| Preschool, 3 to 4 | Counting, animals, feelings, shapes, music, puzzles and the other busy boards, plus Find the pairs, Colour sort, What comes next and Which has more. |
-| School, 5 to 7 | Typing, music, puzzles, gears, finger paint, Find the pairs, What comes next, Which has more, plus three maths games: Adding up, Take away and Missing number. |
+| Toddler, 1 to 2 | The original busy boards below: touch, sound, cause and effect, plus Colour sort. No right or wrong. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Copy my tune, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel, Finger paint. |
+| School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Calculator, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Sink or float, Feelings and calm, Make a tune. |
 
-The ages are our judgement, based on the milestones and studies cited for each game. Move a child up or
-down a group whenever it fits them better.
+We picked each game from what children of that age are expected to learn: the CDC milestones, the US
+Common Core standards and the English EYFS goals. Each game below says which goal it practises. Games that
+older children have outgrown, like the letter-name typewriter and peekaboo, stay with the toddlers. The
+ages are our judgement. Move a child up or down a group whenever it fits them better.
 
-**Levels that follow the child.** Each new game has 3 to 5 levels. Three right answers in a row move it
-up a level. Two misses in a row move it down. The level is saved per game and per age group. There is no
-score and no level number on screen. This follows the idea of keeping tasks just beyond what a child can
-already do alone (Vygotsky's "zone of proximal development"), and research-based learning trajectories
-for early maths that step through ordered levels
-([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
+**Spoken first.** Every question is spoken, so a child who cannot read can still play. A round speaker
+button in the corner says the question again.
 
-## The new games for older children
+**Hints that explain.** A wrong answer wobbles and gets a short spoken hint about that kind of mistake,
+such as "That one starts the same. Listen to the end." A
+[review of apps for young children](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8916741/) rated apps that
+explain wrong answers above apps that only play a sound.
 
-### Find the pairs (3 to 7)
+**Levels that follow the child.** Each game has 2 to 5 levels. Three clean rounds in a row move it up a
+level. Two rounds in a row with a mistake move it down. Tapping the same wrong answer twice counts as one
+mistake. The level is saved per game and per age group. There is no score and no level number on screen.
+This follows the idea of keeping tasks just beyond what a child can already do alone (Vygotsky's "zone of
+proximal development"), and research-based learning trajectories for early maths that step through
+ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
+
+## Preschool games (3 to 4)
+
+The sources for this group:
+- the CDC milestones at [4 years](https://www.cdc.gov/act-early/milestones/4-years.html) and
+  [5 years](https://www.cdc.gov/act-early/milestones/5-years.html),
+- the Common Core counting standards [K.CC](https://www.thecorestandards.org/Math/Content/K/CC/),
+- the English [EYFS early learning goals](https://help-for-early-years-providers.education.gov.uk/),
+- the Victorian literacy toolkit on
+  [phonological awareness](https://www.education.vic.gov.au/school/teachers/teachingresources/discipline/english/literacy/readingviewing/Pages/litfocusphonological.aspx).
+
+### Count with me
+
+Up to 10 things are scattered on the screen. Tap each one to count it aloud. A thing tapped twice is not
+counted again, and the voice says so. Then the child picks how many there were.
+- **May help practise:** one number for each thing, and the last number counted telling how many (K.CC.B.4).
+- **Limit:** K.CC.B.5 asks for up to 10 scattered things at 5 to 6, so we stop at 10.
+
+### Quick dots
+
+Up to 5 dots flash for a moment, then hide. How many were there? Levels show the dots for less time and
+scatter them instead of using dice patterns.
+- **May help practise:** seeing small amounts at a glance (subitising), an EYFS number goal up to 5.
+
+### Number path
+
+A frog hops along a path of numbered squares. Tap the square the frog should reach.
+- **May help practise:** reading numerals and counting along a line. Playing a linear number board game
+  improved number knowledge in preschoolers in one study (Siegler and Ramani 2008; we only read a summary).
+
+### Find the shape
+
+Pick the named shape from three or four. Later levels turn the shapes and add a look-alike: a square next
+to a rectangle, a circle next to an oval. A wrong pick names the shape that was tapped, then says what
+makes the right one different.
+- **May help practise:** naming flat shapes whatever their size or turn.
+- **Limit:** we did not open a standard for shapes at this age. This is our judgement.
+
+### Follow the road
+
+Drive a felt car along a road with a finger. The xylophone plays as the car moves. Leaving the road gets a
+gentle "stay on the road".
+- **May help practise:** pencil-like finger control, the CDC fine motor milestone at 4.
+
+### Copy my tune
+
+The xylophone plays two to five notes. Play them back.
+- **Limit:** we found no study for this. It is listening and memory play.
+
+### Rhyme time, First sounds, Letter sounds
+
+Rhyme time: which picture rhymes with this one? First sounds: which picture starts the same? Letter
+sounds: the letter is shown and the voice says the first sound of an example word ("This letter makes the
+first sound in... sock"), then the child finds a picture that starts the same way. All three come in
+English, Romanian and Russian, with words chosen per language. At the top level a trap appears: a
+picture that starts the same in Rhyme time, or rhymes in First sounds.
+- **May help practise:** hearing rhymes and first sounds (CDC 5-year milestone: recognises rhymes), and
+  linking a letter to its sound.
+- **Limit:** we say example words, not bare sounds, because sounds like "t" or "b" can't be said alone
+  without adding a vowel.
+
+### Who lives here, How do they feel
+
+Match an animal to its home or its baby, and a picture of a moment (a lost balloon, a fallen tower) to a
+feeling. Faces in the pictures are turned away, so the child thinks about what happened, not the face.
+- **May help practise:** words for homes and baby animals, and naming feelings.
+
+### Which has more, What comes next, Find the pairs
+
+See "Older games, kept" below. These moved to Preschool only.
+
+## School games (5 to 7)
+
+The sources for this group: Common Core
+[1.OA](https://www.thecorestandards.org/Math/Content/1/OA/),
+[1.NBT](https://www.thecorestandards.org/Math/Content/1/NBT/),
+[1.MD](https://www.thecorestandards.org/Math/Content/1/MD/),
+[RF.K](https://www.thecorestandards.org/ELA-Literacy/RF/K/) and
+[RF.1](https://www.thecorestandards.org/ELA-Literacy/RF/1/), and the EYFS goals.
+
+### Maths
+
+- **Adding up, Take away, Missing number:** described below.
+- **Sum puzzles:** 8 + ? = 11. A wrong pick is worked out aloud ("8 plus 2 equals 10"), so the child
+  hears why. Practises the missing number in a sum (1.OA.D.8).
+- **Make ten:** a ten frame with some counters. How many more make ten? Practises number bonds to 10
+  (EYFS, 1.OA.C.6).
+- **Tens and ones:** sticks of ten and loose ones. Which number is it? The swapped number (34 for 43) is
+  always one of the wrong choices. Practises place value (1.NBT.B.2).
+- **Number machine:** a number goes in, the machine adds or takes away (+1, then +2 to +5, then +10 or
+  -10), and the child predicts what comes out before pressing the button. Practises adding and taking away
+  and 10 more or 10 less (1.NBT.C.5).
+- **Calculator:** big keys, numbers up to 20, and every key spoken. It is free play for trying sums, not a
+  drill. The research we read warns that calculators can get in the way of learning facts by heart
+  ([Hechinger Report](https://hechingerreport.org/do-calculators-add-up/)), so it never gives questions to
+  answer.
+- **Clock:** read o'clock, then half past, then set the hands. Practises telling time to the hour and half
+  hour (1.MD.B.3).
+- **Bigger or smaller:** pick <, = or > between two numbers, from teens up to two-digit numbers that
+  share their tens. Practises comparing numbers by place value (1.NBT.B.3).
+- **Measure:** put three ribbons in order from short to long, then count how many blocks long one is.
+  Practises ordering and measuring lengths (1.MD.A.1-2).
+
+### Thinking and making
+
+- **Shape puzzles:** fill a silhouette with flat pieces. Tap a piece to turn it. Practises putting shapes
+  together. A large study found spatial training improved maths in children aged 6 to 8 (Judd and
+  Klingberg 2021; we read the institute's summary, not the paper).
+- **Bug coder:** plan a list of arrow steps that takes a ladybug to a leaf, then press play. Rocks get in
+  the way at the top level. Practises planning steps in order.
+- **Make a tune:** record a tune on the xylophone, then play it back. Creative play, no right or wrong.
+- **Sink or float:** guess, then watch. A wrong guess gets a reason ("Things made of metal, stone or glass
+  sink"). **Life cycles:** put four pictures in order, from frogspawn to frog. Both are early science
+  talk; we found no standard for them at this age.
+
+### Reading
+
+- **Sound it out:** read a short word like "fan" and find its picture. Practises decoding simple words
+  (RF.1.3).
+- **Word chains:** change one letter to make the next word: van, fan, pan, pen. Practises changing sounds
+  to make new words (RF.K.2.e).
+- **Word builder:** see a picture, hear its word, and build it from letter tiles in order. Short words
+  first, longer ones as the level rises. Practises spelling simple words by their sounds (L.K.2.d).
+- **Tricky words:** hear a word like "said" and find it. These words don't follow the letter rules and are
+  learned by sight (RF.K.3.c).
+- **Read and match:** read a sentence, tap any word to hear it, and pick the picture. **Stories:** a short
+  story is read aloud line by line, then the child puts the pictures in order. Practises reading with
+  understanding and retelling in order.
+
+### Feelings and calm
+
+A short story about a child is spoken ("Tom is moving to a new house... How does he feel?"). The child
+picks from words such as proud, nervous, disappointed or mixed feelings. Feelings that are easy to mix up
+are never offered together. After an upset feeling, the child picks something that can help, like three
+deep breaths.
+- **Limit:** this is talk about feelings, not therapy. It works best with a grown-up who talks about it.
+
+## Older games, kept
+
+### Find the pairs (3 to 4)
 
 Felt cards lie face down. Tap two to turn them over. A matching pair stays up and the animal calls. A
 mismatch turns back after a second. Levels go from 4 cards to 16.
@@ -86,7 +232,7 @@ mismatch turns back after a second. Levels go from 4 cards to 16.
 - **Limit:** whether memory games train general working memory is debated. Treat it as practice at this
   game.
 
-### Colour sort (3 to 4)
+### Colour sort (1 to 2)
 
 Drag felt balls into baskets of the same colour. The voice names the colour on pickup. A ball dropped
 in the wrong basket rolls back. Levels add a third and a fourth colour.
@@ -96,7 +242,7 @@ in the wrong basket rolls back. Levels add a third and a fourth colour.
   uses sorting by colour or shape to study how children aged 3 to 5 follow and switch rules.
 - **Limit:** this game sorts by one rule only. It does not ask the child to switch rules.
 
-### What comes next (3 to 7)
+### What comes next (3 to 4)
 
 A row of felt things follows a pattern, like strawberry, fish, strawberry, fish. The last spot is empty.
 Pick what comes next from three choices. Levels go from AB to ABC, AAB, ABB and AABB.
@@ -105,7 +251,7 @@ Pick what comes next from three choices. Levels go from AB to ABC, AAB, ABB and 
 - **Sources:** [Rittle-Johnson et al. 2017, "Early math trajectories", Child Development 88:1727-1742](https://doi.org/10.1111/cdev.12662)
   found that patterning knowledge in preschool predicted maths achievement in fifth grade (correlational).
 
-### Which has more (3 to 7)
+### Which has more (3 to 4)
 
 Two plates hold different numbers of things. Tap the plate with more. Early levels have big gaps (1 vs
 5). Later levels get closer, then show numbers instead of pictures.
@@ -146,10 +292,17 @@ then by 5s and 10s up to 100.
 
 ## Themes
 
-The parent menu also picks a theme: Felt, Ocean, Space, Candy or Garden. A theme tints every board,
-adds a slow moving backdrop (bubbles, twinkling stars, confetti or petals), and changes how one board
-moves to the next (fade, slide, zoom or bounce). Nothing in a theme flashes faster than about once
-every two seconds. This is for fun and variety, not learning.
+The parent menu also picks a theme: Felt, Clay, Wood, Paper or Crayon. Each theme redraws every picture
+in its own material, and changes the look of buttons and cards to match. Nothing in a theme flashes
+faster than about once every two seconds. This is for fun and variety, not learning.
+
+## Languages
+
+The parent menu picks the language: English, Romanian or Russian. The letters on the typing board
+and the word games change with it, and so does every spoken line in English. Romanian and Russian
+fall back to the English voice until their own voices land in a later release. The word lists were written for each language, not
+translated word for word, so rhymes and first sounds work in that language. No native speaker has
+checked them yet.
 
 ## The sixteen toddler boards
 
