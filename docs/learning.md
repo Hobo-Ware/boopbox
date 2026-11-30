@@ -46,8 +46,10 @@ treat them as a supplement to a grown-up saying the words.
 What we suggest:
 
 - Play together, at least at first. Say the words with the child, copy what they do, and let them lead.
-- Keep sessions short. The parent session timer ends a session with a sleepy moon and turns the screen
-  off. After 3 minutes idle the screen dims to a night scene.
+- Keep sessions short. When the parent session timer runs out, colours and sounds fade away over a
+  minute. Touch and vibration still work, so nothing locks; the board just gets dull. The older
+  sleepy moon, which turns the screen off, is still in the parent menu. After 3 minutes idle the
+  screen dims to a night scene.
 - Follow up with real things: count real strawberries, hide a real toy under a real blanket.
 - Under 2, WHO and AAP lean towards little or no screen time. If you use boopbox that young, keep it
   brief and shared.
@@ -584,6 +586,14 @@ with less sleep and later sleep onset in children aged 6 to 36 months
 ([Cheung et al. 2017, Scientific Reports 7:46104](https://doi.org/10.1038/srep46104)). It is
 correlational and does not show the screen caused it. ZERO TO THREE advises no screens before bed. Use
 boopbox earlier in the day.
+
+**Fading out instead of locking.** In a study of children aged 1 to 5, a parent's two-minute warning
+before screen time ended went with more upset, not less
+([Hiniker et al. 2016, University of Washington](https://www.washington.edu/news/2016/05/05/two-minute-warnings-make-kids-screen-time-tantrums-worse/)).
+So boopbox gives no countdown and does not snatch the board away. It fades colour and sound over a
+minute and leaves touch working. Grey screens cut adult phone use by about 20 to 40 minutes a day
+([Holte and Ferraro 2023, Mobile Media and Communication](https://journals.sagepub.com/doi/10.1177/20501579231212062)).
+We found no study of fading a screen for toddlers, so this is our own idea and not proven.
 
 ## Not verified
 

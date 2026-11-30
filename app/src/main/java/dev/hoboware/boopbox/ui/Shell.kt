@@ -23,6 +23,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -63,13 +66,14 @@ import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.BoardContent
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
+import dev.hoboware.boopbox.play.Prefs
 import dev.hoboware.boopbox.play.LocalToys
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-enum class Rest { AWAKE, NIGHT, SLEEPY }
+enum class Rest { AWAKE, NIGHT, SLEEPY, FADED }
 
 class RestClock {
     var lastTouch by mutableLongStateOf(SystemClock.elapsedRealtime())
@@ -92,6 +96,7 @@ private const val NIGHT_AFTER_MS = 3 * 60_000L
 private const val SCREEN_OFF_AFTER_NIGHT_MS = 2 * 60_000L
 private const val NEW_SESSION_AFTER_MS = 10 * 60_000L
 private const val SLEEPY_SCREEN_OFF_MS = 20_000L
+private const val FADE_MS = 60_000
 
 @Composable
 fun BoopboxApp(
@@ -140,13 +145,17 @@ fun BoopboxApp(
             val idle = now - clock.lastTouch
             val sessionOver = prefs.sessionMinutes > 0 && now - clock.sessionStart > prefs.sessionMinutes * 60_000L
             when {
-                sessionOver && clock.state != Rest.SLEEPY && !parentOpen -> {
+                sessionOver && prefs.timeUp == Prefs.TIME_UP_MOON && clock.state != Rest.SLEEPY && !parentOpen -> {
                     toys.hush()
                     clock.state = Rest.SLEEPY
                     clock.restingSince = now
                     toys.sounds.say("good_night")
                 }
-                !sessionOver && clock.state == Rest.SLEEPY -> clock.state = Rest.AWAKE
+                sessionOver && prefs.timeUp != Prefs.TIME_UP_MOON && clock.state == Rest.AWAKE && !parentOpen -> {
+                    clock.state = Rest.FADED
+                    clock.restingSince = now
+                }
+                !sessionOver && (clock.state == Rest.SLEEPY || clock.state == Rest.FADED) -> clock.state = Rest.AWAKE
                 clock.state == Rest.AWAKE && idle > NIGHT_AFTER_MS && !parentOpen -> {
                     toys.hush()
                     clock.state = Rest.NIGHT
@@ -156,18 +165,31 @@ fun BoopboxApp(
             val restingFor = now - clock.restingSince
             val nightOver = clock.state == Rest.NIGHT && restingFor > SCREEN_OFF_AFTER_NIGHT_MS && idle > NIGHT_AFTER_MS + SCREEN_OFF_AFTER_NIGHT_MS
             val sleepyOver = clock.state == Rest.SLEEPY && idle > SLEEPY_SCREEN_OFF_MS && restingFor > SLEEPY_SCREEN_OFF_MS
-            if ((nightOver || sleepyOver) && !parentOpen && clock.screenSleptAt < clock.restingSince) {
+            val fadedIdle = clock.state == Rest.FADED && idle > NIGHT_AFTER_MS
+            if ((nightOver || sleepyOver || fadedIdle) && !parentOpen && clock.screenSleptAt < maxOf(clock.restingSince, clock.lastTouch)) {
                 clock.screenSleptAt = now
                 grownup.sleepScreen()
             }
-            grownup.setNight(clock.state != Rest.AWAKE)
+            grownup.setNight(clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY)
             delay(1000)
         }
     }
 
+    val fade by animateFloatAsState(
+        if (clock.state == Rest.FADED) 0f else 1f,
+        tween(if (clock.state == Rest.FADED) FADE_MS else 800, easing = LinearEasing),
+        label = "time up",
+    )
+    LaunchedEffect(fade) {
+        toys.sounds.fade = fade
+        if (fade == 0f) toys.hush()
+    }
+
+    Box(Modifier.fillMaxSize()) {
     Box(
         Modifier
             .fillMaxSize()
+            .fadeToGrey(fade)
             .drawBehind { drawRect(background); drawFeltTexture(look.texture) }
             .watchRest(clock) { parentOpen }
             .parentCorners(onProgress = { cornerProgress = it }) { parentOpen = true },
@@ -199,10 +221,26 @@ fun BoopboxApp(
             }
         }
         CornerHint(cornerProgress)
-        RestOverlay(clock.state)
+        RestOverlay(dark = clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY)
+    }
         if (parentOpen) {
             ParentMenu(grownup) { parentOpen = false; clock.lastTouch = SystemClock.elapsedRealtime() }
         }
+    }
+}
+
+private fun Modifier.fadeToGrey(amount: Float): Modifier = if (amount >= 1f) this else drawWithCache {
+    val paint = androidx.compose.ui.graphics.Paint().apply {
+        colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+            androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(amount) },
+        )
+    }
+    val bounds = androidx.compose.ui.geometry.Rect(Offset.Zero, size)
+    onDrawWithContent {
+        drawIntoCanvas { it.saveLayer(bounds, paint) }
+        drawContent()
+        drawRect(Color.Black.copy(alpha = 0.12f * (1f - amount)))
+        drawIntoCanvas { it.restore() }
     }
 }
 
@@ -222,6 +260,7 @@ private fun Modifier.watchRest(clock: RestClock, parentOpen: () -> Boolean): Mod
                     event.changes.forEach { it.consume() }
                 }
                 Rest.SLEEPY -> event.changes.forEach { it.consume() }
+                Rest.FADED -> Unit
             }
         }
     }
@@ -283,13 +322,13 @@ private fun CornerHint(progress: Float) {
 }
 
 @Composable
-private fun RestOverlay(state: Rest) {
-    val dark by animateFloatAsState(if (state == Rest.AWAKE) 0f else 1f, tween(if (state == Rest.AWAKE) 300 else 2500), label = "rest")
-    if (dark == 0f) return
+private fun RestOverlay(dark: Boolean) {
+    val amount by animateFloatAsState(if (dark) 1f else 0f, tween(if (dark) 2500 else 300), label = "rest")
+    if (amount == 0f) return
     val moon = Art["moon"]
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(Palette.night.copy(alpha = 0.92f * dark))
-        if (moon != null) drawSprite(moon, Offset(size.width / 2, size.height * 0.42f), size.width * 0.55f, alpha = dark, shadow = false)
+        drawRect(Palette.night.copy(alpha = 0.92f * amount))
+        if (moon != null) drawSprite(moon, Offset(size.width / 2, size.height * 0.42f), size.width * 0.55f, alpha = amount, shadow = false)
     }
 }
 

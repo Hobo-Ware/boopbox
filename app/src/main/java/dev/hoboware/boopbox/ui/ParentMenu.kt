@@ -222,12 +222,21 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         }
 
         Section("Play session")
-        Label("When time is up, a sleepy moon appears and the screen turns off.", 14, color = Palette.inkSoft)
+        Label(
+            if (prefs.timeUp == Prefs.TIME_UP_MOON) "When time is up, a sleepy moon appears and the screen turns off."
+            else "When time is up, colours and sounds slowly fade away. Touch and vibration keep working, so nothing locks and it simply gets dull.",
+            14, color = Palette.inkSoft,
+        )
         Gap(8)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(0, 10, 20, 30).forEach { minutes ->
                 Chip(if (minutes == 0) "Off" else "$minutes min", prefs.sessionMinutes == minutes) { prefs.updateSessionMinutes(minutes) }
             }
+        }
+        Gap(10)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Chip("Fade to grey", prefs.timeUp != Prefs.TIME_UP_MOON, tag = "timeup_fade") { prefs.updateTimeUp(Prefs.TIME_UP_FADE) }
+            Chip("Sleepy moon", prefs.timeUp == Prefs.TIME_UP_MOON, tag = "timeup_moon") { prefs.updateTimeUp(Prefs.TIME_UP_MOON) }
         }
 
         Section("Boards each day")
