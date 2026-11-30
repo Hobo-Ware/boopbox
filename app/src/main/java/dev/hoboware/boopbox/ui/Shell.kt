@@ -1,12 +1,14 @@
 package dev.hoboware.boopbox.ui
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.gestures.detectTapGestures
 import android.os.SystemClock
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
@@ -271,8 +273,27 @@ private fun BoardBar(boards: List<Board>, selected: Board, onPick: (Board) -> Un
     }
 }
 
-private fun Modifier.cleanTap(key: Any, onTap: () -> Unit): Modifier =
-    pointerInput(key) { detectTapGestures(onTap = { onTap() }) }
+@Composable
+private fun Modifier.cleanTap(onTap: () -> Unit): Modifier {
+    val latest by rememberUpdatedState(onTap)
+    return pointerInput(Unit) {
+        val slop = 28.dp.toPx()
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            var still = true
+            while (true) {
+                val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                if ((change.position - down.position).getDistance() > slop) still = false
+                if (!change.pressed) {
+                    if (still && change.uptimeMillis - down.uptimeMillis < TAP_MAX_MS) latest()
+                    break
+                }
+            }
+        }
+    }
+}
+
+private const val TAP_MAX_MS = 900L
 
 @Composable
 private fun Arrow(left: Boolean, color: Color, modifier: Modifier, onTap: () -> Unit) {
@@ -282,7 +303,7 @@ private fun Arrow(left: Boolean, color: Color, modifier: Modifier, onTap: () -> 
         modifier
             .fillMaxHeight()
             .graphicsLayer { translationX = press.value * (if (left) -10f else 10f) }
-            .cleanTap(left) {
+            .cleanTap {
                 scope.hop(press)
                 onTap()
             },
@@ -308,7 +329,7 @@ private fun BarItem(board: Board, selected: Boolean, modifier: Modifier, onPick:
         modifier
             .fillMaxHeight()
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = if (selected) 1f else 0.75f }
-            .cleanTap(board) { onPick() },
+            .cleanTap(onPick),
     ) {
         val d = size.minDimension * (if (selected) 0.98f else 0.72f)
         if (selected) drawFeltCircle(board.color, d * 0.5f, center)
