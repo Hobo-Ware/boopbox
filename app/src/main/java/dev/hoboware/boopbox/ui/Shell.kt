@@ -140,7 +140,7 @@ fun BoopboxApp(
             val restingFor = now - clock.restingSince
             val nightOver = clock.state == Rest.NIGHT && restingFor > SCREEN_OFF_AFTER_NIGHT_MS && idle > NIGHT_AFTER_MS + SCREEN_OFF_AFTER_NIGHT_MS
             val sleepyOver = clock.state == Rest.SLEEPY && idle > SLEEPY_SCREEN_OFF_MS && restingFor > SLEEPY_SCREEN_OFF_MS
-            if ((nightOver || sleepyOver) && clock.screenSleptAt < clock.restingSince) {
+            if ((nightOver || sleepyOver) && !parentOpen && clock.screenSleptAt < clock.restingSince) {
                 clock.screenSleptAt = now
                 grownup.sleepScreen()
             }
