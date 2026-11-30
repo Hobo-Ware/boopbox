@@ -13,6 +13,9 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone"),
     TOUCH("touch", "heart", Color(0xFFF7D8DE), "Feel it: hold and stroke"),
     TRAILS("trails", "car", Color(0xFFE2EFD6), "Feel it: drag along"),
+    SWITCHES("switches", "switches", Color(0xFFF1E6D2), "Switches and knobs"),
+    PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle"),
+    GEARS("gears", "gears", Color(0xFFE0ECEA), "Spinning gears"),
     HOUSE("house", "house", Color(0xFFD3DBEF), "Light switch house"),
     BUBBLES("bubbles", "bubble", Color(0xFF9FCBDD), "Bubbles"),
     DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint"),
@@ -31,6 +34,9 @@ fun BoardContent(board: Board) {
         Board.MUSIC -> MusicBoard()
         Board.TOUCH -> TouchBoard()
         Board.TRAILS -> TrailsBoard()
+        Board.SWITCHES -> SwitchBoard()
+        Board.PUZZLE -> PuzzleBoard()
+        Board.GEARS -> GearsBoard()
         Board.HOUSE -> HouseBoard()
         Board.BUBBLES -> BubblesBoard()
         Board.DOODLE -> DoodleBoard()
