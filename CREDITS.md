@@ -61,7 +61,7 @@ All 42 pictures in `app/src/main/assets/img/` were generated locally for boopbox
 77 short spoken lines in `app/src/main/assets/voice/`.
 
 - Model: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, Apache 2.0, run offline through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT) with the `kokoro-v1.0.onnx` and `voices-v1.0.bin` release files.
-- Voices: `af_heart` reads every line, `af_nicole` says the sleepy lines, and the pretend-phone callers use `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`. All are Kokoro voice packs under the same Apache 2.0 licence.
+- Voices: `af_bella` reads every line at speed 0.82 (sad 0.80, sleepy 0.75, good night 0.78). The pretend-phone callers use `am_onyx`, `am_puck`, `bf_isabella`, `af_sky`, `am_michael`, `bm_george`, `bm_lewis` and `bf_emma`, and say only "Hello! It's ..."; the animal's own recording plays after. All are Kokoro voice packs under the same Apache 2.0 licence.
 - Trimmed, faded, levelled to about -18 LUFS and saved as mono OGG Vorbis with ffmpeg.
 
 ## Sound effects
