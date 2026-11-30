@@ -52,7 +52,7 @@ What we suggest:
 - Under 2, WHO and AAP lean towards little or no screen time. If you use boopbox that young, keep it
   brief and shared.
 
-## The thirteen boards
+## The sixteen boards
 
 ### 1. Counting ladybugs
 
@@ -236,6 +236,50 @@ animals, weather, food and faces. The page clears itself after six.
     the studies used adult-led teaching with children around 3 to 6, not free play on a phone.
 - **Limit:** there is no voice naming the letters, on purpose, to keep the board quiet. A grown-up saying
   "that's B, for bear" adds what the app leaves out.
+
+### 14. Switches and knobs
+
+A busy-board panel with four real-feeling controls: a flip switch that lights a lamp, a slider that fills a
+row of coloured lights, a knob that spins a fan faster the further it turns, and three colour buttons (red,
+yellow, blue) that mix the colour of a bulb.
+
+- **May help practise:** cause and effect with controls that each work differently (flip, slide, turn,
+  press), more and less (the slider and knob), and early colour mixing (red and yellow make orange).
+- **Ages:** about 1 to 4. Colour mixing is for the older end.
+- **Sources:**
+  - [Gopnik, Sobel, Schulz and Glymour 2001, "Causal learning mechanisms in very young children", Developmental Psychology 37(5)](https://doi.org/10.1037/0012-1649.37.5.620).
+    Children from about 2 work out which object makes a machine light up from a few tries.
+- **Limit:** real switches and knobs give richer feedback than a flat screen. A buzz stands in for the
+  click.
+
+### 15. Picture puzzle
+
+A felt animal picture cut into pieces. Pieces sit in a tray below a frame that shows a faint copy of the
+picture; dragging a piece near its spot snaps it in. When the picture is whole the animal calls and a new one
+appears. It starts with 2 pieces, then 4, then stays at 6.
+
+- **May help practise:** part and whole, matching edges and shapes, fine motor control while dragging,
+  and persistence. A piece dropped in the wrong place slides back, so there is no way to fail.
+- **Ages:** about 2 to 4.
+- **Sources:**
+  - [Levine, Ratliff, Huttenlocher and Cannon 2012, "Early puzzle play: a predictor of preschoolers' spatial transformation skill", Developmental Psychology 48(2)](https://doi.org/10.1037/a0025913).
+    Children who played with puzzles more between 2 and 4 did better on spatial tasks at 4.5. The study
+    used real puzzles and is correlational.
+- **Limit:** dragging on glass is not the same as fitting real pieces, and the faint picture makes it
+  easier than a real puzzle.
+
+### 16. Spinning gears
+
+Five meshed felt gears with animals riding on them. Spinning any gear turns all of them, each at its own
+speed and direction, and a flick keeps them coasting for a moment.
+
+- **May help practise:** watching a system where one thing moves another, noticing that small gears turn
+  faster and that neighbours turn the opposite way, and controlled circular finger movement.
+- **Ages:** about 2 to 4. Younger children enjoy turning it without the idea of meshing.
+- **Sources:**
+  - [Gopnik et al. 2001](https://doi.org/10.1037/0012-1649.37.5.620), as above, on how young children learn
+    cause and effect from machines.
+- **Limit:** this is our judgement of an engaging system, not a studied activity.
 
 ### The grown-up gate
 
