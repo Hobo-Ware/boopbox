@@ -102,7 +102,7 @@ fun BoopboxApp(
             day = LocalDate.now().toEpochDay()
         }
     }
-    val look = Look.of(prefs.look)
+    val look = Look.of(prefs.look, day)
     val shown = shownBoards(prefs.age, prefs.hiddenBoards)
     val boards = todaysBoards(shown, prefs.boardsPerDay, day)
     var current by rememberSaveable { mutableStateOf(boards.first().id) }

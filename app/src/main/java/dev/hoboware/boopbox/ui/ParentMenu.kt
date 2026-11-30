@@ -176,6 +176,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
             Look.entries.forEach { look ->
                 Chip(look.label, prefs.look == look.id, tag = "look_${look.id}", swatch = look.paint(Board.COUNT.color)) { prefs.updateLook(look.id) }
             }
+            Chip("A new one each day", prefs.look == Look.EACH_DAY, tag = "look_${Look.EACH_DAY}") { prefs.updateLook(Look.EACH_DAY) }
         }
 
         Section("Loudness")
