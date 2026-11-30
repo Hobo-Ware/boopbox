@@ -1,5 +1,14 @@
 package dev.hoboware.boopbox.boards
 
+import dev.hoboware.boopbox.ui.rememberFloaters
+import dev.hoboware.boopbox.ui.drawFloaters
+import dev.hoboware.boopbox.ui.FloaterKind
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -41,8 +50,11 @@ fun AnimalsBoard() {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
                 pair.forEachIndexed { col, animal ->
                     val i = row * 2 + col
+                    val floaters = rememberFloaters()
+                    var cellSize by remember { mutableStateOf(IntSize.Zero) }
                     Box(
-                        Modifier.weight(1f).fillMaxSize().onEachDown {
+                        Modifier.weight(1f).fillMaxSize().onSizeChanged { cellSize = it }.onEachDown {
+                            floaters.burst(Offset(cellSize.width / 2f, cellSize.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
                             scope.hop(hops[i])
                             scope.wiggle(wiggles[i])
                             toys.sounds.play("call_$animal")
@@ -59,6 +71,7 @@ fun AnimalsBoard() {
                                     drawSprite(image, center, size.minDimension * 0.92f, lift = h * 0.9f)
                                 }
                             }
+                            drawFloaters(floaters, size.minDimension * 0.25f)
                         }
                     }
                 }

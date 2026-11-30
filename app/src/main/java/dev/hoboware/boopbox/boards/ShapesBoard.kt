@@ -1,5 +1,8 @@
 package dev.hoboware.boopbox.boards
 
+import dev.hoboware.boopbox.ui.rememberFloaters
+import dev.hoboware.boopbox.ui.drawFloaters
+import dev.hoboware.boopbox.ui.FloaterKind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector2D
 import androidx.compose.animation.core.VectorConverter
@@ -63,6 +66,7 @@ private class Piece(val toy: ShapeToy, val home: Offset, val hole: Offset) {
 fun ShapesBoard() {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()
+    val floaters = rememberFloaters()
     var area by remember { mutableStateOf(IntSize.Zero) }
     val pieces = remember(area) {
         if (area == IntSize.Zero) return@remember emptyList()
@@ -108,6 +112,7 @@ fun ShapesBoard() {
                         piece.placed = true
                         scope.launch { piece.at.animateTo(piece.hole, spring(dampingRatio = 0.6f, stiffness = 700f)) }
                         scope.wiggle(piece.wiggle)
+                        floaters.burst(piece.hole, Color(0xFFF2C14B), FloaterKind.STAR)
                         toys.sounds.play("fit")
                         toys.buzz.play(Feel.SETTLE)
                     }
@@ -150,5 +155,6 @@ fun ShapesBoard() {
                 drawSprite(image, p, box * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
             }
         }
+        drawFloaters(floaters, box * 0.45f)
     }
 }

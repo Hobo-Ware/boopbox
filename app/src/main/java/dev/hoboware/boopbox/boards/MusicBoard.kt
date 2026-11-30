@@ -1,5 +1,8 @@
 package dev.hoboware.boopbox.boards
 
+import dev.hoboware.boopbox.ui.rememberFloaters
+import dev.hoboware.boopbox.ui.drawFloaters
+import dev.hoboware.boopbox.ui.FloaterKind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +47,7 @@ fun MusicBoard() {
     var area by remember { mutableStateOf(IntSize.Zero) }
     val wiggles = remember { barColors.map { Animatable(0f) } }
     val glow = remember { barColors.map { Animatable(0f) } }
+    val floaters = rememberFloaters()
     fun barAt(y: Float): Int {
         if (area.height == 0) return -1
         return (y / area.height * barColors.size).toInt().takeIf { it in barColors.indices }?.let { barColors.size - 1 - it } ?: -1
@@ -51,7 +55,9 @@ fun MusicBoard() {
     val handler = remember(area) {
         object : Fingers {
             val on = HashMap<PointerId, Int>()
-            fun strike(bar: Int) {
+            fun strike(bar: Int, at: Offset) {
+                val slot = area.height / barColors.size.toFloat()
+                floaters.burst(Offset(at.x, slot * (barColors.size - 1 - bar) + slot / 2), barColors[bar], FloaterKind.NOTE, count = 1)
                 toys.sounds.play("xylo_${bar + 1}")
                 scope.wiggle(wiggles[bar])
                 scope.wiggle(glow[bar])
@@ -60,13 +66,13 @@ fun MusicBoard() {
             override fun down(id: PointerId, at: Offset) {
                 val bar = barAt(at.y)
                 on[id] = bar
-                if (bar >= 0) strike(bar) else toys.buzz.play(Feel.SOFT)
+                if (bar >= 0) strike(bar, at) else toys.buzz.play(Feel.SOFT)
             }
             override fun move(id: PointerId, at: Offset) {
                 val bar = barAt(at.y)
                 if (bar != on[id]) {
                     on[id] = bar
-                    if (bar >= 0) strike(bar)
+                    if (bar >= 0) strike(bar, at)
                 }
             }
             override fun up(id: PointerId) {
@@ -104,5 +110,6 @@ fun MusicBoard() {
                 }
             }
         }
+        drawFloaters(floaters, slot * 1.1f)
     }
 }
