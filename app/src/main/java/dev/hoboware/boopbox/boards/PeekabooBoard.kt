@@ -1,5 +1,23 @@
 package dev.hoboware.boopbox.boards
 
+import androidx.compose.ui.unit.IntSize
+
+import androidx.compose.ui.layout.onSizeChanged
+
+import androidx.compose.runtime.mutableStateOf
+
+import androidx.compose.runtime.setValue
+
+import androidx.compose.runtime.getValue
+
+import androidx.compose.ui.graphics.Color
+
+import dev.hoboware.boopbox.ui.rememberFloaters
+
+import dev.hoboware.boopbox.ui.drawFloaters
+
+import dev.hoboware.boopbox.ui.FloaterKind
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -45,8 +63,10 @@ fun PeekabooBoard() {
         verticalArrangement = Arrangement.SpaceEvenly,
     ) {
         hides.forEachIndexed { i, hide ->
+            val floaters = rememberFloaters()
+            var rowSize by remember { mutableStateOf(IntSize.Zero) }
             Box(
-                Modifier.fillMaxWidth().weight(1f).onEachDown {
+                Modifier.fillMaxWidth().weight(1f).onSizeChanged { rowSize = it }.onEachDown {
                     open[i] = !open[i]
                     scope.launch {
                         lift[i].animateTo(if (open[i]) 1f else 0f, spring(dampingRatio = 0.62f, stiffness = 260f))
@@ -56,6 +76,7 @@ fun PeekabooBoard() {
                         toys.sounds.play("call_${hide.animal}", volume = 0.8f)
                         toys.sounds.say("peekaboo", afterMs = toys.sounds.lengthOf("call_${hide.animal}") + 150)
                         scope.wiggle(wiggles[i])
+                        floaters.burst(Offset(rowSize.width / 2f, rowSize.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
                         toys.buzz.play(Feel.animal(hide.animal))
                     } else {
                         toys.sounds.play("whoosh", rate = 0.85f, volume = 0.6f)
@@ -80,6 +101,7 @@ fun PeekabooBoard() {
                     rotate(l * 24f * away, coverAt) {
                         drawSprite(cover, coverAt, box * (1f - 0.42f * l.coerceIn(0f, 1f)), lift = kotlin.math.sin(l.coerceIn(0f, 1f) * Math.PI.toFloat()) * 0.6f)
                     }
+                    drawFloaters(floaters, size.minDimension * 0.22f)
                 }
             }
         }
