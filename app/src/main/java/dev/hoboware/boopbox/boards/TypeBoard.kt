@@ -42,19 +42,26 @@ import dev.hoboware.boopbox.ui.rounded
 import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.launch
 
-private val letterPictures = mapOf(
+internal val letterPictures = mapOf(
     'A' to "🍎", 'B' to "🐻", 'C' to "🐱", 'D' to "🐶", 'E' to "🥚", 'F' to "🐟", 'G' to "🍇",
     'H' to "🏠", 'I' to "🍦", 'J' to "🧃", 'K' to "🔑", 'L' to "🦁", 'M' to "🌙", 'N' to "🪺",
     'O' to "🐙", 'P' to "🐷", 'Q' to "👑", 'R' to "🌈", 'S' to "⭐", 'T' to "🌳", 'U' to "☂️",
     'V' to "🎻", 'W' to "🐳", 'X' to "🎄", 'Y' to "🪀", 'Z' to "🦓",
 )
 
-private val emojis = listOf(
-    "🐶", "🐱", "🐰", "🐻", "🐸", "🦁",
-    "🐷", "🐮", "🐥", "🐟", "🦋", "🐞",
-    "🌈", "⭐", "🌙", "☀️", "🌸", "❄️",
-    "🍎", "🍌", "🍓", "🎈", "🚗", "🚂",
-    "❤️", "😀", "😴", "😮", "🥳", "🎵",
+internal class EmojiKey(val glyph: String, val word: String, val effect: String)
+
+internal val emojis = listOf(
+    EmojiKey("🐶", "dog", "call_dog"), EmojiKey("🐱", "cat", "call_cat"), EmojiKey("🐰", "bunny", "pop_3"),
+    EmojiKey("🐻", "bear", "drum_low"), EmojiKey("🐸", "frog", "call_frog"), EmojiKey("🦁", "lion", "call_lion"),
+    EmojiKey("🐷", "pig", "call_pig"), EmojiKey("🐮", "cow", "call_cow"), EmojiKey("🐥", "chick", "call_chick"),
+    EmojiKey("🐟", "fish", "blow"), EmojiKey("🦋", "butterfly", "swish"), EmojiKey("🐞", "ladybug", "pop_1"),
+    EmojiKey("🌈", "rainbow", "chime"), EmojiKey("⭐", "star", "chime"), EmojiKey("🌙", "moon", "swish"),
+    EmojiKey("☀️", "sun", "chime"), EmojiKey("🌸", "flower", "plink_8"), EmojiKey("❄️", "snowflake", "plink_10"),
+    EmojiKey("🍎", "apple", "pop_2"), EmojiKey("🍌", "banana", "pop_4"), EmojiKey("🍓", "strawberry", "pop_1"),
+    EmojiKey("🎈", "balloon", "pop_4"), EmojiKey("🚗", "car", "zip"), EmojiKey("🚂", "train", "whoosh"),
+    EmojiKey("❤️", "heart", "heart"), EmojiKey("😀", "smile", "chime"), EmojiKey("😴", "sleepy", "swish"),
+    EmojiKey("😮", "wow", "plink_5"), EmojiKey("🥳", "party", "popcorn_1"), EmojiKey("🎵", "music", "xylo_5"),
 )
 
 private val keyColors = listOf(
@@ -108,13 +115,26 @@ fun TypeBoard() {
             Tab("😀", page == 1, Modifier.weight(1f)) { page = 1; toys.buzz.play(Feel.TAP) }
         }
         Spacer(Modifier.height(8.dp))
-        val keys = if (page == 0) letterPictures.keys.map { it.toString() } else emojis
+        val keys = if (page == 0) letterPictures.keys.map { it.toString() } else emojis.map { it.glyph }
         keys.chunked(6).forEachIndexed { row, six ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 six.forEachIndexed { col, key ->
                     val color = keyColors[(row * 6 + col) % keyColors.size]
                     Key(key, color, isLetter = page == 0) {
-                        if (page == 0) type(key, letterPictures[key[0]], color, Feel.TAP) else type(key, null, color, Feel.POP)
+                        if (page == 0) {
+                            type(key, letterPictures[key[0]], color, Feel.TAP)
+                            toys.sounds.say("letter_${key.lowercase()}")
+                        } else {
+                            type(key, null, color, Feel.POP)
+                            val emoji = emojis.first { it.glyph == key }
+                            if (emoji.effect.startsWith("call_")) {
+                                toys.sounds.call(emoji.effect, volume = 0.8f)
+                                toys.sounds.say("emoji_${emoji.word}", interrupt = true, afterMs = toys.sounds.lengthOf(emoji.effect) + 150)
+                            } else {
+                                toys.sounds.play(emoji.effect, volume = 0.6f)
+                                toys.sounds.say("emoji_${emoji.word}", afterMs = 120)
+                            }
+                        }
                     }
                 }
                 repeat(6 - six.size) { Box(Modifier.size(54.dp)) }

@@ -222,8 +222,9 @@ Calls are pretend. The app does not dial real numbers.
 ### 13. Typing
 
 Big felt letter keys in alphabet order. Each press pops the letter onto a page, in the key's colour, with a
-small picture of something that starts with it (A and an apple, B and a bear). A second page has emoji keys:
-animals, weather, food and faces. The page clears itself after six.
+small picture of something that starts with it, and a voice says it: "A is for apple", "B is for bear". A
+second page has emoji keys: animals, weather, food and faces. Each one is named, and the animals make their
+real sound first. The page clears itself after six.
 
 - **May help practise:** pointing and pressing with one finger, noticing that letters are different shapes,
   linking a letter to a familiar picture, and the cause and effect of "I press, it appears". The emoji page
@@ -234,8 +235,8 @@ animals, weather, food and faces. The page clears itself after six.
   - [Piasta and Wagner 2010, "Developing early literacy skills: a meta-analysis of alphabet learning and instruction", Reading Research Quarterly 45(1)](https://doi.org/10.1598/RRQ.45.1.2).
     Alphabet knowledge is one of the strongest early predictors of later reading; teaching it helps, though
     the studies used adult-led teaching with children around 3 to 6, not free play on a phone.
-- **Limit:** there is no voice naming the letters, on purpose, to keep the board quiet. A grown-up saying
-  "that's B, for bear" adds what the app leaves out.
+- **Limit:** the voice gives each letter's name, not its sound. A grown-up pointing and saying the sound
+  ("buh, bear") adds what the app leaves out.
 
 ### 14. Switches and knobs
 
