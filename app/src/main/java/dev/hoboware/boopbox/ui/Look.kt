@@ -74,7 +74,19 @@ enum class Look(
     fun paint(board: Color): Color = lerp(board, tint, mix)
 
     companion object {
-        fun of(id: String) = entries.firstOrNull { it.id == id } ?: FELT
+        const val EACH_DAY = "daily"
+
+        fun of(id: String, day: Long) = if (id == EACH_DAY) forDay(day) else entries.firstOrNull { it.id == id } ?: FELT
+
+        fun forDay(day: Long): Look {
+            val round = Math.floorDiv(day, entries.size.toLong())
+            val order = shuffled(round)
+            val previous = shuffled(round - 1).last()
+            if (order.first() == previous) order.add(1, order.removeAt(0))
+            return order[Math.floorMod(day, entries.size.toLong()).toInt()]
+        }
+
+        private fun shuffled(round: Long) = entries.shuffled(kotlin.random.Random(round)).toMutableList()
     }
 }
 

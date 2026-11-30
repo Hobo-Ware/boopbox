@@ -21,7 +21,8 @@ Preschool (3 to 4) or School (5 to 7). Older groups add games with right
 answers that adjust their level by themselves: find the pairs, colour sort,
 what comes next, which has more, and for 5 to 7, adding, take away and the
 missing number. Five themes (Felt, Ocean, Space, Candy, Garden) change the
-colours, the slow moving backdrop and how boards change. What each board may
+colours, the slow moving backdrop and how boards change, or let it pick a new
+one each day. What each board may
 help a child practise, with sources, is in [docs/learning.md](docs/learning.md).
 
 Everything works offline. The pictures, voices and sounds were made for this
