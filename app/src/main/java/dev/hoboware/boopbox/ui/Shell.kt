@@ -1,5 +1,7 @@
 package dev.hoboware.boopbox.ui
 
+import java.time.LocalDate
+import dev.hoboware.boopbox.play.todaysBoards
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -92,7 +94,15 @@ fun BoopboxApp(
 ) {
     val toys = LocalToys.current
     val prefs = toys.prefs
-    val boards = Board.entries.filter { it.id !in prefs.hiddenBoards }.ifEmpty { listOf(Board.COUNT) }
+    var day by remember { mutableLongStateOf(LocalDate.now().toEpochDay()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            day = LocalDate.now().toEpochDay()
+        }
+    }
+    val shown = Board.entries.filter { it.id !in prefs.hiddenBoards }.ifEmpty { listOf(Board.COUNT) }
+    val boards = todaysBoards(shown, prefs.boardsPerDay, day)
     var current by rememberSaveable { mutableStateOf(boards.first().id) }
     val board = boards.firstOrNull { it.id == current } ?: boards.first()
     val clock = remember { RestClock() }
@@ -101,7 +111,7 @@ fun BoopboxApp(
     var cornerProgress by remember { mutableFloatStateOf(0f) }
     val background by animateColorAsState(board.color, tween(350), label = "board color")
     LaunchedEffect(requestedBoard.value) {
-        requestedBoard.value?.let { id -> if (boards.any { it.id == id }) current = id }
+        requestedBoard.value?.let { id -> if (shown.any { it.id == id }) current = id }
         requestedBoard.value = null
     }
 
