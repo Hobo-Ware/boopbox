@@ -18,6 +18,8 @@ class Prefs(context: Context) {
         private set
     var sessionMinutes by mutableStateOf(store.getInt(KEY_SESSION, 0))
         private set
+    var boardsPerDay by mutableStateOf(store.getInt(KEY_PER_DAY, 0))
+        private set
     var hiddenBoards by mutableStateOf(store.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
 
@@ -46,6 +48,11 @@ class Prefs(context: Context) {
         store.edit().putInt(KEY_SESSION, value).apply()
     }
 
+    fun updateBoardsPerDay(value: Int) {
+        boardsPerDay = value
+        store.edit().putInt(KEY_PER_DAY, value).apply()
+    }
+
     fun toggleBoard(id: String) {
         hiddenBoards = if (id in hiddenBoards) hiddenBoards - id else hiddenBoards + id
         store.edit().putStringSet(KEY_HIDDEN, hiddenBoards).apply()
@@ -61,5 +68,6 @@ class Prefs(context: Context) {
         private const val KEY_VIBRATION = "vibration"
         private const val KEY_SESSION = "session_minutes"
         private const val KEY_HIDDEN = "hidden_boards"
+        private const val KEY_PER_DAY = "boards_per_day"
     }
 }

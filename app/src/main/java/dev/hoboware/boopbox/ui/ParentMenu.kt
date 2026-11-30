@@ -1,5 +1,6 @@
 package dev.hoboware.boopbox.ui
 
+import dev.hoboware.boopbox.play.todaysBoards
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -197,6 +198,20 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
             listOf(0, 10, 20, 30).forEach { minutes ->
                 Chip(if (minutes == 0) "Off" else "$minutes min", prefs.sessionMinutes == minutes) { prefs.updateSessionMinutes(minutes) }
             }
+        }
+
+        Section("Boards each day")
+        Label("A new random mix every day, picked from the boards shown below.", 14, color = Palette.inkSoft)
+        Gap(8)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(0, 3, 5).forEach { count ->
+                Chip(if (count == 0) "All" else "$count a day", prefs.boardsPerDay == count) { prefs.updateBoardsPerDay(count) }
+            }
+        }
+        if (prefs.boardsPerDay > 0) {
+            Gap(6)
+            val today = todaysBoards(Board.entries.filter { it.id !in prefs.hiddenBoards }, prefs.boardsPerDay)
+            Label("Today: " + today.joinToString(", ") { it.label }, 14, color = Palette.inkSoft)
         }
 
         Section("Boards")
