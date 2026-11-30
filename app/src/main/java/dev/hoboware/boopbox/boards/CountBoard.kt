@@ -74,6 +74,14 @@ fun CountBoard() {
         Canvas(
             Modifier.fillMaxSize().onSizeChanged { area = it }.onEachDown { p ->
                 if (leaving) return@onEachDown
+                if (p.y < top) {
+                    if (items.isNotEmpty()) {
+                        scope.launch { numberPop.snapTo(1.25f); numberPop.animateTo(1f, Bouncy) }
+                        toys.sounds.say("n${items.size}")
+                    }
+                    toys.buzz.play(Feel.TAP)
+                    return@onEachDown
+                }
                 val hit = items.indexOfLast { (it.at - p).getDistance() < box * 0.5f }
                 when {
                     hit >= 0 -> {
