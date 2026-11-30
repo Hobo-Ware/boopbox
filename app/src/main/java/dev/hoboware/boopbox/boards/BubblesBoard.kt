@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Feel
@@ -27,7 +28,7 @@ import dev.hoboware.boopbox.ui.fingers
 import kotlin.math.sin
 import kotlin.random.Random
 
-private class Bubble(var x: Float, var y: Float, val r: Float, val rise: Float, val seed: Float, val hue: Float) {
+private class Bubble(var x: Float, var y: Float, val r: Float, val rise: Float, val seed: Float, val hue: Float, val ceiling: Float) {
     var popAt = 0L
     val born = SystemClock.uptimeMillis()
 }
@@ -45,10 +46,12 @@ fun BubblesBoard() {
     val handler = remember {
         object : Fingers {
             val last = HashMap<PointerId, Offset>()
+            var height = 0f
             var blown = 0
             fun blow(at: Offset) {
                 if (bubbles.count { it.popAt == 0L } >= MAX_BUBBLES) return
-                bubbles.add(Bubble(at.x, at.y, minR * (1f + Random.nextFloat() * 0.9f), minR * (1.2f + Random.nextFloat()), Random.nextFloat() * 6f, Random.nextFloat()))
+                val r = minR * (1f + Random.nextFloat() * 0.9f)
+                bubbles.add(Bubble(at.x, at.y, r, minR * (1.2f + Random.nextFloat()), Random.nextFloat() * 6f, Random.nextFloat(), r + Random.nextFloat() * height * 0.45f))
                 if (blown % 3 == 0) toys.sounds.play("blow", volume = 0.5f, rate = 0.9f + Random.nextFloat() * 0.2f)
                 if (blown++ % 2 == 0) toys.buzz.play(Feel.SOFT)
             }
@@ -83,16 +86,32 @@ fun BubblesBoard() {
                 val now = SystemClock.uptimeMillis()
                 bubbles.forEach { b ->
                     if (b.popAt == 0L) {
-                        b.y -= b.rise * dt
+                        b.y = (b.y - b.rise * dt).coerceAtLeast(b.ceiling)
                         b.x += sin((now - b.born) / 600f + b.seed) * b.r * 0.6f * dt
+                        if (b.y <= b.ceiling) b.y += sin((now - b.born) / 900f + b.seed) * b.r * 0.15f * dt
                     }
                 }
-                bubbles.removeAll { (it.popAt != 0L && now - it.popAt > 320) || it.y < -it.r * 2 }
+                bubbles.removeAll { it.popAt != 0L && now - it.popAt > 320 }
                 frame++
             }
         }
     }
-    Canvas(Modifier.fillMaxSize().fingers(Unit, handler)) {
+    Canvas(
+        Modifier
+            .fillMaxSize()
+            .onSizeChanged { box ->
+                handler.height = box.height.toFloat()
+                if (bubbles.isEmpty()) {
+                    repeat(4) { i ->
+                        val r = minR * (1.3f + Random.nextFloat() * 0.6f)
+                        val x = box.width * (0.2f + 0.2f * i)
+                        val y = box.height * (0.25f + Random.nextFloat() * 0.45f)
+                        bubbles.add(Bubble(x, y, r, 0f, Random.nextFloat() * 6f, Random.nextFloat(), y))
+                    }
+                }
+            }
+            .fingers(Unit, handler),
+    ) {
         frame
         val now = SystemClock.uptimeMillis()
         bubbles.forEach { b ->

@@ -143,21 +143,17 @@ Eight coloured bars, multi-touch, with glissando by sliding a finger across.
 
 ### 7. Feel it: hold and stroke (haptic)
 
-A heart beats under the finger. A cat purrs while stroked. Popcorn pops with buzzes. In the echo drum, the
-child taps N times, the drum answers with N beats and counts aloud.
+A heart beats under the finger. A cat purrs while stroked. Popcorn pops on every touch and keeps popping
+while held. The drum booms and ripples where it is hit.
 
-- **May help practise:** linking touch to sound and sight, attending to a rhythm, turn-taking (you tap, it
-  answers), early number sense (N beats, N words).
-- **Ages:** about 1 to 4. The echo drum fits ages 2 to 4 better.
+- **May help practise:** linking touch to sound and sight, attending to a rhythm, and the difference
+  between a tap, a hold and a stroke.
+- **Ages:** about 1 to 4.
 - **Sources:**
   - [Bremner and Spence 2017, "The development of tactile perception", Advances in Child Development and Behavior](https://doi.org/10.1016/bs.acdb.2016.12.002).
-  - [Gratier et al. 2015, Frontiers in Psychology 6:1167](https://doi.org/10.3389/fpsyg.2015.01167).
-    Mothers and infants take turns in vocal exchanges from the first months.
-  - [Harvard Center on the Developing Child, "Serve and return"](https://developingchild.harvard.edu/key-concept/serve-and-return/).
-    Back-and-forth exchanges with caregivers support early communication and social skills.
-- **Limit:** a phone buzz is a weak stand-in for real touch, and a drum that answers is not a person. We
-  found no study of phone haptics for children aged 1 to 4. The echo drum is a small practice version of
-  turn-taking.
+- **Limit:** a phone buzz is a weak stand-in for real touch. We found no study of phone haptics for
+  children aged 1 to 4. An earlier echo drum (tap N times, it answers N beats) was cut because it was hard
+  to understand without explanation.
 
 ### 8. Feel it: drag along (haptic)
 

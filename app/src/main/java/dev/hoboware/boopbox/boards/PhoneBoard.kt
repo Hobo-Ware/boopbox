@@ -1,5 +1,9 @@
 package dev.hoboware.boopbox.boards
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -64,6 +68,7 @@ fun PhoneBoard() {
     val ring = remember { Animatable(0f) }
     val appear = remember { Animatable(0f) }
     val keyWiggles = remember { List(9) { Animatable(0f) } }
+    val dialled = remember { mutableStateListOf<Int>() }
 
     fun hangUp() {
         job?.cancel()
@@ -74,6 +79,7 @@ fun PhoneBoard() {
         }
         toys.buzz.play(Feel.CLICK_OFF)
         call = Call.IDLE
+        dialled.clear()
         scope.launch { appear.animateTo(0f, tween(400)) }
     }
 
@@ -103,6 +109,8 @@ fun PhoneBoard() {
                 if (call == Call.TALKING) {
                     toys.sounds.play("call_$caller", volume = 0.8f)
                     toys.buzz.play(Feel.animal(caller))
+                } else if (call == Call.IDLE) {
+                    dial()
                 } else {
                     toys.buzz.play(Feel.SOFT)
                 }
@@ -123,6 +131,11 @@ fun PhoneBoard() {
                 }
             }
         }
+        Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            dialled.forEach { d ->
+                key(dialled.size, d) { DialledDigit(d) }
+            }
+        }
         (0 until 3).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 (1..3).forEach { col ->
@@ -130,6 +143,10 @@ fun PhoneBoard() {
                     Box(
                         Modifier.size(104.dp).onEachDown {
                             lastDigit = digit
+                            if (call == Call.IDLE) {
+                                if (dialled.size >= MAX_DIALLED) dialled.clear()
+                                dialled.add(digit)
+                            }
                             toys.sounds.play("key_$digit", volume = 0.7f)
                             toys.sounds.say("n$digit")
                             toys.buzz.play(Feel.TAP)
@@ -153,6 +170,19 @@ fun PhoneBoard() {
             CallButton(Color(0xFFE2553F), tilt = 135f) { hangUp() }
         }
     }
+}
+
+private const val MAX_DIALLED = 6
+
+@Composable
+private fun DialledDigit(digit: Int) {
+    val pop = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 400f)) }
+    BasicText(
+        digit.toString(),
+        Modifier.padding(horizontal = 6.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value; translationY = (1f - pop.value) * 30f },
+        style = rounded(46.sp, keyColors[digit - 1]),
+    )
 }
 
 @Composable

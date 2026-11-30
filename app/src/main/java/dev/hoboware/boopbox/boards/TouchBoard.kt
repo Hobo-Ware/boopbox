@@ -50,7 +50,7 @@ fun TouchBoard() {
         }
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Box(Modifier.weight(1f).fillMaxSize()) { PopcornToy() }
-            Box(Modifier.weight(1f).fillMaxSize()) { EchoDrum() }
+            Box(Modifier.weight(1f).fillMaxSize()) { DrumToy() }
         }
     }
 }
@@ -134,35 +134,46 @@ private fun CatToy() {
 
 private class Kernel(val x: Float, val vx: Float, val vy: Float, val born: Long, val spin: Float)
 
+private const val KERNEL_LIFE_MS = 1600L
+
 @Composable
 private fun PopcornToy() {
     val toys = LocalToys.current
-    val hold = remember { Holder() }
     val kernels = remember { mutableStateListOf<Kernel>() }
     var now by remember { mutableLongStateOf(0L) }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val pressed = hold.down.isNotEmpty()
-    LaunchedEffect(pressed) {
-        if (!pressed) return@LaunchedEffect
-        val started = SystemClock.uptimeMillis()
-        while (SystemClock.uptimeMillis() - started < 12_000) {
-            val held = SystemClock.uptimeMillis() - started
-            val gap = (700 - held / 6).coerceAtLeast(160)
-            delay(gap + Random.nextLong(0, 140))
-            toys.sounds.play("popcorn_${Random.nextInt(1, 4)}", rate = Random.nextFloat() * 0.3f + 0.9f)
-            toys.buzz.pulse(28)
-            scope.wiggle(shake)
-            if (kernels.size < 26) {
-                kernels.add(Kernel(Random.nextFloat() - 0.5f, (Random.nextFloat() - 0.5f) * 0.6f, 1.1f + Random.nextFloat() * 0.5f, SystemClock.uptimeMillis(), Random.nextFloat() * 360f))
+    var fingersDown by remember { mutableStateOf(0) }
+    fun pop() {
+        toys.sounds.play("popcorn_${Random.nextInt(1, 4)}", rate = Random.nextFloat() * 0.3f + 0.9f)
+        toys.buzz.pulse(35)
+        scope.wiggle(shake)
+        repeat(2) {
+            if (kernels.size < 30) {
+                kernels.add(Kernel(Random.nextFloat() - 0.5f, (Random.nextFloat() - 0.5f) * 0.7f, 1.2f + Random.nextFloat() * 0.5f, SystemClock.uptimeMillis(), Random.nextFloat() * 360f))
             }
+        }
+    }
+    val hold = remember {
+        object : Fingers {
+            override fun down(id: PointerId, at: Offset) { fingersDown++; pop() }
+            override fun up(id: PointerId) { fingersDown = (fingersDown - 1).coerceAtLeast(0) }
+        }
+    }
+    LaunchedEffect(fingersDown > 0) {
+        if (fingersDown == 0) return@LaunchedEffect
+        delay(450)
+        val started = SystemClock.uptimeMillis()
+        while (SystemClock.uptimeMillis() - started < 10_000) {
+            pop()
+            delay(260L + Random.nextLong(0, 160))
         }
     }
     LaunchedEffect(kernels.size > 0) {
         while (kernels.isNotEmpty()) {
             withFrameMillis { }
             now = SystemClock.uptimeMillis()
-            kernels.removeAll { now - it.born > 1400 }
+            kernels.removeAll { now - it.born > KERNEL_LIFE_MS }
         }
     }
     Canvas(Modifier.fillMaxSize().fingers(Unit, hold)) {
@@ -173,10 +184,11 @@ private fun PopcornToy() {
             val t = (now - k.born) / 1000f
             val x = bucket.x + k.x * box * 0.4f + k.vx * box * t
             val y = bucket.y - box * 0.35f - (k.vy * t - 1.6f * t * t) * box
-            val fade = (1f - t / 1.4f).coerceIn(0f, 1f)
+            val fade = (1f - t * 1000f / KERNEL_LIFE_MS).coerceIn(0f, 1f)
             rotate(k.spin + t * 200f, Offset(x, y)) {
-                drawCircle(Color(0xFFFFF3D6).copy(alpha = fade), box * 0.05f, Offset(x, y))
-                drawCircle(Color(0xFFFFE7A8).copy(alpha = fade), box * 0.035f, Offset(x + box * 0.02f, y - box * 0.015f))
+                drawCircle(Color(0xFFFFF3D6).copy(alpha = fade), box * 0.075f, Offset(x, y))
+                drawCircle(Color(0xFFFFE7A8).copy(alpha = fade), box * 0.05f, Offset(x + box * 0.03f, y - box * 0.02f))
+                drawCircle(Color(0xFFF5D27A).copy(alpha = fade), box * 0.03f, Offset(x - box * 0.025f, y + box * 0.02f))
             }
         }
         rotate(shake.value * 6f, bucket) { drawSprite(image, bucket, box) }
@@ -184,50 +196,36 @@ private fun PopcornToy() {
 }
 
 @Composable
-private fun EchoDrum() {
+private fun DrumToy() {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()
     val bounce = remember { Animatable(0f) }
-    var taps by remember { mutableStateOf(0) }
-    var lastTap by remember { mutableLongStateOf(0L) }
-    var echoing by remember { mutableStateOf(false) }
+    val ripples = remember { mutableStateListOf<Pair<Offset, Animatable<Float, *>>>() }
     val hold = remember {
         object : Fingers {
             override fun down(id: PointerId, at: Offset) {
-                if (echoing) return
-                taps = (taps + 1).coerceAtMost(5)
-                lastTap = SystemClock.uptimeMillis()
-                toys.sounds.play("drum_low")
-                toys.sounds.say("n$taps")
-                toys.buzz.pulse(50)
+                toys.sounds.play("drum_low", rate = 0.95f + Random.nextFloat() * 0.1f)
+                toys.buzz.pulse(70)
                 scope.hop(bounce)
+                val ring = Animatable(0f)
+                ripples.add(at to ring)
+                if (ripples.size > 4) ripples.removeAt(0)
+                scope.launch {
+                    ring.animateTo(1f, tween(750))
+                    ripples.remove(at to ring)
+                }
             }
         }
-    }
-    LaunchedEffect(lastTap) {
-        if (taps == 0) return@LaunchedEffect
-        delay(1400)
-        echoing = true
-        repeat(taps) { i ->
-            toys.sounds.play("drum_low", rate = 1.15f)
-            toys.sounds.say("n${i + 1}")
-            toys.buzz.pulse(50)
-            scope.hop(bounce)
-            delay(560)
-        }
-        taps = 0
-        echoing = false
     }
     Canvas(Modifier.fillMaxSize().fingers(Unit, hold)) {
         val image = Art["drum"] ?: return@Canvas
         val squash = bounce.value
-        scale(1f + squash * 0.06f, 1f - squash * 0.08f, Offset(center.x, size.height * 0.85f)) {
+        scale(1f + squash * 0.08f, 1f - squash * 0.12f, Offset(center.x, size.height * 0.85f)) {
             drawSprite(image, center, size.minDimension * 0.8f)
         }
-        val dot = size.minDimension * 0.045f
-        repeat(taps) { i ->
-            val x = center.x + (i - (taps - 1) / 2f) * dot * 3f
-            drawCircle(if (echoing) Color(0xFFE2553F) else Color(0xFF4A3B32).copy(alpha = 0.7f), dot, Offset(x, size.height * 0.08f + dot))
+        ripples.forEach { (at, ring) ->
+            val r = size.minDimension * (0.08f + ring.value * 0.25f)
+            drawCircle(Color(0xFF2F5FA8).copy(alpha = 0.85f * (1f - ring.value)), r, at, style = androidx.compose.ui.graphics.drawscope.Stroke(size.minDimension * 0.045f))
         }
     }
 }

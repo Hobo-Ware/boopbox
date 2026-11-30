@@ -1,5 +1,21 @@
 package dev.hoboware.boopbox.boards
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
+import dev.hoboware.boopbox.ui.onEachDown
+import dev.hoboware.boopbox.ui.wiggle
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -54,6 +70,7 @@ fun DoodleBoard() {
     val lines = remember { ArrayList<Line>() }
     var version by remember { mutableIntStateOf(0) }
     var nextInk by remember { mutableIntStateOf(0) }
+    var picked by remember { mutableIntStateOf(RAINBOW) }
     val fade = remember { Animatable(1f) }
     val width = with(LocalDensity.current) { 22.dp.toPx() }
 
@@ -99,7 +116,7 @@ fun DoodleBoard() {
             val active = HashMap<PointerId, Line>()
             val travelled = HashMap<PointerId, Float>()
             override fun down(id: PointerId, at: Offset) {
-                val line = Line(inks[nextInk % inks.size], at)
+                val line = Line(if (picked == RAINBOW) inks[nextInk % inks.size] else inks[picked], at)
                 nextInk++
                 active[id] = line
                 lines.add(line)
@@ -126,11 +143,61 @@ fun DoodleBoard() {
             }
         }
     }
-    Canvas(Modifier.fillMaxSize().fingers(Unit, handler)) {
-        version
-        val alpha = fade.value
-        lines.forEach { line ->
-            drawPath(line.path, line.color.copy(alpha = 0.9f * alpha), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    Column(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxWidth().weight(1f).fingers(Unit, handler)) {
+            version
+            val alpha = fade.value
+            lines.forEach { line ->
+                drawPath(line.path, line.color.copy(alpha = 0.9f * alpha), style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 4.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Crayon(null, picked == RAINBOW) { picked = RAINBOW; toys.buzz.play(Feel.TAP); toys.sounds.play("tok", volume = 0.5f) }
+            inks.take(6).forEachIndexed { i, ink ->
+                Crayon(ink, picked == i) { picked = i; toys.buzz.play(Feel.TAP); toys.sounds.play("tok", volume = 0.5f, rate = 0.9f + i * 0.05f) }
+            }
+            Sponge { wipe(); if (lines.isEmpty()) toys.buzz.play(Feel.SOFT) }
+        }
+    }
+}
+
+private const val RAINBOW = -1
+
+@Composable
+private fun Crayon(ink: Color?, selected: Boolean, onPick: () -> Unit) {
+    val grow by animateFloatAsState(if (selected) 1f else 0.72f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "crayon")
+    Canvas(Modifier.size(44.dp).onEachDown { onPick() }) {
+        val r = size.minDimension / 2f * grow
+        if (ink == null) {
+            inks.forEachIndexed { i, c ->
+                drawArc(c, i * 45f - 90f, 45f, true, topLeft = Offset(center.x - r, center.y - r), size = Size(r * 2, r * 2))
+            }
+        } else {
+            drawFeltCircle(ink, r, center)
+        }
+        if (selected) drawCircle(Color.White, r * 0.28f, center)
+    }
+}
+
+@Composable
+private fun Sponge(onWipe: () -> Unit) {
+    val wiggle = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    Canvas(
+        Modifier
+            .size(44.dp)
+            .graphicsLayer { rotationZ = wiggle.value * 14f }
+            .onEachDown { scope.wiggle(wiggle); onWipe() },
+    ) {
+        val w = size.width * 0.86f
+        val h = size.height * 0.62f
+        drawFeltRoundRect(Color(0xFFF4D35E), Offset((size.width - w) / 2f, (size.height - h) / 2f), Size(w, h), h * 0.3f)
+        repeat(4) { k ->
+            drawCircle(Color(0xFFD9B23F), w * 0.06f, Offset(size.width * (0.28f + 0.15f * k), size.height * (0.42f + 0.1f * (k % 2))))
         }
     }
 }
