@@ -116,6 +116,7 @@ fun BoopboxApp(
     }
 
     LaunchedEffect(prefs.sessionMinutes) {
+        clock.sessionStart = SystemClock.elapsedRealtime()
         while (true) {
             val now = SystemClock.elapsedRealtime()
             val idle = now - clock.lastTouch
@@ -150,7 +151,7 @@ fun BoopboxApp(
         Modifier
             .fillMaxSize()
             .drawBehind { drawRect(background); drawFeltTexture(0.55f) }
-            .watchRest(clock)
+            .watchRest(clock) { parentOpen }
             .parentCorners(onProgress = { cornerProgress = it }) { parentOpen = true },
     ) {
         Column(Modifier.fillMaxSize()) {
@@ -174,10 +175,11 @@ fun BoopboxApp(
     }
 }
 
-private fun Modifier.watchRest(clock: RestClock): Modifier = pointerInput(clock) {
+private fun Modifier.watchRest(clock: RestClock, parentOpen: () -> Boolean): Modifier = pointerInput(clock) {
     awaitPointerEventScope {
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (parentOpen()) continue
             val now = SystemClock.elapsedRealtime()
             val newTouch = event.changes.any { it.pressed && !it.previousPressed }
             if (newTouch && now - clock.lastTouch > NEW_SESSION_AFTER_MS) clock.sessionStart = now

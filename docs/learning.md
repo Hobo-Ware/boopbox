@@ -319,7 +319,7 @@ the boards still answer with the sound off. Sounds default to Soft, and a spoken
 last one, so tapping fast does not start a stream of talk. This follows a parent watching their child play,
 not a finding from a study.
 
-**Calm sound.** Voices are gentle (Kokoro TTS). Every voice line is levelled to about -18 LUFS and every
+**Calm sound.** The voice is gentle (Willow, an original fairy voice). Every voice line is levelled to about -18 LUFS and every
 effect to about -22 LUFS, with no peaks above -2 dBTP, so nothing jumps out louder than the rest. The
 parent menu sets a volume ceiling. Children often hold devices close to their ears. The NIDCD
 advises avoiding noisy toys and choosing devices with volume limits
