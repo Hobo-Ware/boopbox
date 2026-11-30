@@ -57,7 +57,7 @@ fun AnimalsBoard() {
                             floaters.burst(Offset(cellSize.width / 2f, cellSize.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
                             scope.hop(hops[i])
                             scope.wiggle(wiggles[i])
-                            toys.sounds.play("call_$animal")
+                            toys.sounds.call("call_$animal")
                             toys.sounds.say("animal_$animal", afterMs = toys.sounds.lengthOf("call_$animal") + 180)
                             toys.buzz.play(Feel.animal(animal))
                         },

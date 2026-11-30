@@ -73,12 +73,13 @@ fun PeekabooBoard() {
                     }
                     if (open[i]) {
                         toys.sounds.play("whoosh", volume = 0.7f)
-                        toys.sounds.play("call_${hide.animal}", volume = 0.8f)
+                        toys.sounds.call("call_${hide.animal}", volume = 0.8f)
                         toys.sounds.say("peekaboo", afterMs = toys.sounds.lengthOf("call_${hide.animal}") + 150)
                         scope.wiggle(wiggles[i])
                         floaters.burst(Offset(rowSize.width / 2f, rowSize.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
                         toys.buzz.play(Feel.animal(hide.animal))
                     } else {
+                        toys.sounds.hush()
                         toys.sounds.play("whoosh", rate = 0.85f, volume = 0.6f)
                         toys.buzz.play(Feel.SLIDE)
                     }

@@ -98,7 +98,7 @@ fun PhoneBoard() {
             call = Call.TALKING
             appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f))
             toys.sounds.say("phone_$caller", interrupt = true)
-            toys.sounds.later(toys.sounds.lengthOf("phone_$caller") + 150) { toys.sounds.play("call_$caller", volume = 0.8f) }
+            toys.sounds.later(toys.sounds.lengthOf("phone_$caller") + 150) { toys.sounds.call("call_$caller", volume = 0.8f) }
             toys.buzz.play(Feel.animal(caller))
         }
     }
@@ -107,7 +107,7 @@ fun PhoneBoard() {
         Box(
             Modifier.fillMaxWidth().weight(1f).onEachDown {
                 if (call == Call.TALKING) {
-                    toys.sounds.play("call_$caller", volume = 0.8f)
+                    toys.sounds.call("call_$caller", volume = 0.8f)
                     toys.buzz.play(Feel.animal(caller))
                 } else if (call == Call.IDLE) {
                     dial()

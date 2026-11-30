@@ -24,6 +24,8 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     private val lengths = HashMap<String, Long>()
     private val main = Handler(Looper.getMainLooper())
     private var voiceStream = 0
+    private var callStream = 0
+    private var lastSaid = emptyList<String>()
     private val loops = HashMap<String, Int>()
 
     fun load() {
@@ -74,9 +76,11 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     fun say(vararg names: String, gapMs: Long = 60L, interrupt: Boolean = false, afterMs: Long = 0L) {
         if (!prefs.voice || prefs.soundLevel == Prefs.SOUND_OFF) return
         val now = android.os.SystemClock.uptimeMillis()
-        if (!interrupt && now < quietUntil) return
+        val repeat = names.toList() == lastSaid
+        if (!interrupt && repeat && now < quietUntil) return
         main.removeCallbacksAndMessages(SAY_TOKEN)
         if (voiceStream != 0) pool.stop(voiceStream)
+        lastSaid = names.toList()
         var delay = afterMs
         for (name in names) {
             main.postAtTime({ voiceStream = start(name, 1f, voiceGain) }, SAY_TOKEN, now + delay)
@@ -86,6 +90,20 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     }
 
     private var quietUntil = 0L
+
+    fun call(name: String, volume: Float = 1f) {
+        hush()
+        val gain = volume * effectGain
+        if (gain > 0f) callStream = start(name, 1f, gain)
+    }
+
+    fun hush() {
+        main.removeCallbacksAndMessages(SAY_TOKEN)
+        if (voiceStream != 0) pool.stop(voiceStream)
+        if (callStream != 0) pool.stop(callStream)
+        voiceStream = 0
+        callStream = 0
+    }
 
     fun later(delayMs: Long, block: () -> Unit) {
         main.postAtTime(block, SAY_TOKEN, android.os.SystemClock.uptimeMillis() + delayMs)
@@ -104,10 +122,10 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     }
 
     fun stopAll() {
-        main.removeCallbacksAndMessages(SAY_TOKEN)
+        hush()
+        lastSaid = emptyList()
         loops.values.forEach(pool::stop)
         loops.clear()
-        if (voiceStream != 0) pool.stop(voiceStream)
         pool.autoPause()
         pool.autoResume()
     }

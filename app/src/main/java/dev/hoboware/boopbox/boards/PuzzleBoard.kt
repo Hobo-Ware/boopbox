@@ -99,7 +99,7 @@ fun PuzzleBoard() {
     fun finish() {
         scope.launch {
             delay(250)
-            toys.sounds.play("call_$animal")
+            toys.sounds.call("call_$animal")
             toys.buzz.play(Feel.animal(animal))
             floaters.burst(frame.center, Color(0xFFE88AA0), FloaterKind.HEART, count = 5)
             scope.hop(cheer)
