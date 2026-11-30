@@ -69,13 +69,16 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
 
     fun lengthOf(name: String) = spokenLengths[name] ?: lengths[name] ?: 0L
 
-    private val effectGain get() = when (prefs.soundLevel) {
+    @Volatile
+    var fade = 1f
+
+    private val effectGain get() = fade * when (prefs.soundLevel) {
         Prefs.SOUND_OFF -> 0f
         Prefs.SOUND_SOFT -> SOFT_EFFECT_GAIN
         else -> 1f
     }
 
-    private val voiceGain get() = if (prefs.soundLevel == Prefs.SOUND_SOFT) SOFT_VOICE_GAIN else 1f
+    private val voiceGain get() = fade * if (prefs.soundLevel == Prefs.SOUND_SOFT) SOFT_VOICE_GAIN else 1f
 
     fun play(name: String, rate: Float = 1f, volume: Float = 1f): Int {
         val gain = volume * effectGain
@@ -89,7 +92,7 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     }
 
     fun say(vararg names: String, gapMs: Long = 60L, interrupt: Boolean = false, afterMs: Long = 0L) {
-        if (!prefs.voice || prefs.soundLevel == Prefs.SOUND_OFF) return
+        if (!prefs.voice || prefs.soundLevel == Prefs.SOUND_OFF || fade < 0.05f) return
         val now = android.os.SystemClock.uptimeMillis()
         val repeat = names.toList() == lastSaid
         if (!interrupt && repeat && now < quietUntil) return
