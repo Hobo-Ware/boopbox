@@ -79,10 +79,11 @@ fun HouseBoard() {
                 p.x in (r.left - w * 0.05f)..(r.right + w * 0.05f) && p.y in (r.top - h * 0.03f)..(r.bottom + h * 0.1f)
             } ?: return@onEachDown
             on[i] = !on[i]
+            toys.sounds.hush()
             scope.launch { light[i].animateTo(if (on[i]) 1f else 0f, tween(if (on[i]) 260 else 600)) }
             if (on[i]) {
                 toys.sounds.play("switch_on")
-                toys.sounds.later(220) { toys.sounds.play("call_${rooms[i].animal}", volume = 0.8f) }
+                toys.sounds.later(220) { toys.sounds.call("call_${rooms[i].animal}", volume = 0.8f) }
                 toys.buzz.play(Feel.CLICK_ON)
                 toys.sounds.later(260) { toys.buzz.play(Feel.animal(rooms[i].animal)) }
                 scope.hop(hops[i])
