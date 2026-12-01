@@ -43,19 +43,27 @@ import kotlin.random.Random
 
 private val settle = spring<Offset>(dampingRatio = 0.55f, stiffness = 420f)
 
-private class Paint(val name: String, val color: Color)
+internal class Paint(val name: String, val color: Color)
 
 private val sortPaints = listOf(
     Paint("red", Color(0xFFE2553F)),
     Paint("blue", Color(0xFF5B9BD5)),
     Paint("yellow", Color(0xFFF6D04D)),
     Paint("green", Color(0xFF6BA96B)),
+    Paint("orange", Color(0xFFF39237)),
+    Paint("purple", Color(0xFF8E63C7)),
 )
+
+internal const val SORT_TOP = 5
+
+internal fun sortPalette(level: Int): List<Paint> = sortPaints.take(if (level <= 3) 4 else 6)
 
 internal fun sortCounts(level: Int): Pair<Int, Int> = when (level) {
     1 -> 2 to 4
     2 -> 3 to 6
-    else -> 4 to 8
+    3 -> 4 to 8
+    4 -> 5 to 10
+    else -> 6 to 12
 }
 
 private class Ball(val paint: Int, val home: Offset) {
@@ -69,11 +77,11 @@ private class Ball(val paint: Int, val home: Offset) {
 fun SortBoard() {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()
-    val ladder = rememberLadder("sort", top = 3) { 1 }
+    val ladder = rememberLadder("sort", top = SORT_TOP) { 1 }
     var round by remember { mutableIntStateOf(0) }
     var area by remember { mutableStateOf(IntSize.Zero) }
     val counts = remember(round) { sortCounts(ladder.level) }
-    val paints = remember(round) { sortPaints.shuffled(Random).take(counts.first) }
+    val paints = remember(round) { sortPalette(ladder.level).shuffled(Random).take(counts.first) }
     val wobbles = remember(round) { List(paints.size) { Animatable(0f) } }
     var misses by remember(round) { mutableIntStateOf(0) }
     val floaters = rememberFloaters()
@@ -125,7 +133,7 @@ fun SortBoard() {
                 override fun up(id: PointerId) {
                     val ball = balls.firstOrNull { it.heldBy == id } ?: return
                     ball.heldBy = null
-                    val target = paints.indices.firstOrNull { basket(it).inflate(radius * 0.6f).contains(ball.at.value) }
+                    val target = paints.indices.filter { basket(it).inflate(radius * 0.6f).contains(ball.at.value) }.minByOrNull { kotlin.math.abs(basket(it).center.x - ball.at.value.x) }
                     when (target) {
                         ball.paint -> {
                             val n = balls.count { it.sorted && it.paint == ball.paint }
@@ -168,7 +176,7 @@ fun SortBoard() {
                 if (!ball.sorted) {
                     drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.12f), radius * 0.9f * lift, ball.at.value + Offset(0f, radius * 0.25f))
                 }
-                drawFeltCircle(paints[ball.paint].color, radius * lift * (if (ball.sorted) 0.62f else 1f), ball.at.value)
+                drawFeltCircle(paints[ball.paint].color, if (ball.sorted) min(radius * 0.62f, basket(0).width * 0.27f) else radius * lift, ball.at.value)
             }
             drawFloaters(floaters, radius * 0.9f)
         }

@@ -245,7 +245,7 @@ mismatch turns back after a second. Levels go from 4 cards to 16.
 ### Colour sort (1 to 2)
 
 Drag felt balls into baskets of the same colour. The voice names the colour on pickup. A ball dropped
-in the wrong basket rolls back. Levels add a third and a fourth colour.
+in the wrong basket rolls back. Levels add colours, up to six.
 
 - **May help practise:** sorting by one feature, colour names, hand control while dragging.
 - **Sources:** [Zelazo 2006, "The Dimensional Change Card Sort", Nature Protocols 1:297-301](https://doi.org/10.1038/nprot.2006.46)
