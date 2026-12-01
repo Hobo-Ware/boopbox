@@ -4,11 +4,14 @@ import dev.hoboware.boopbox.ui.rememberFloaters
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.FloaterKind
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,11 +38,34 @@ import dev.hoboware.boopbox.ui.drawFeltPath
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.wiggle
+import kotlin.math.abs
+import kotlin.random.Random
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 internal val barColors = listOf(
     Color(0xFFE2553F), Color(0xFFF08A3C), Color(0xFFF2C14B), Color(0xFF8CC269),
     Color(0xFF4FAE9C), Color(0xFF5B9BD5), Color(0xFF7D79C9), Color(0xFFB36BB3),
 )
+
+internal class TunePlan(val length: Int, val reach: Int, val hint: Boolean, val lit: Boolean)
+
+internal fun tunePlan(level: Int) = when (level) {
+    1 -> TunePlan(2, 2, hint = true, lit = true)
+    2 -> TunePlan(3, 3, hint = false, lit = true)
+    3 -> TunePlan(4, 5, hint = false, lit = true)
+    else -> TunePlan(4, barColors.lastIndex, hint = false, lit = false)
+}
+
+internal fun echoTune(level: Int, rng: Random): List<Int> {
+    val plan = tunePlan(level)
+    val tune = mutableListOf(rng.nextInt(barColors.size))
+    while (tune.size < plan.length) {
+        tune += barColors.indices.filter { it != tune.last() && abs(it - tune.last()) <= plan.reach }.random(rng)
+    }
+    return tune
+}
 
 @Composable
 fun MusicBoard() {
@@ -49,6 +75,71 @@ fun MusicBoard() {
     val wiggles = remember { barColors.map { Animatable(0f) } }
     val glow = remember { barColors.map { Animatable(0f) } }
     val floaters = rememberFloaters()
+    var tune by remember { mutableStateOf(emptyList<Int>()) }
+    var tuneLevel by remember { mutableIntStateOf(1) }
+    var round by remember { mutableIntStateOf(0) }
+    var heard by remember { mutableIntStateOf(0) }
+    var demoing by remember { mutableStateOf(false) }
+    var demo by remember { mutableStateOf<Job?>(null) }
+    val pulse = remember { Animatable(0f) }
+    val challenges = rememberChallenges("music", top = 4) { level ->
+        tune = echoTune(level, Random)
+        tuneLevel = level
+        round++
+    }
+
+    fun play(intro: String, afterMs: Long) {
+        demoing = true
+        heard = 0
+        demo?.cancel()
+        demo = scope.launch {
+            delay(afterMs)
+            toys.sayLine(intro)
+            delay(1300)
+            val lit = tunePlan(tuneLevel).lit
+            tune.forEach { bar ->
+                toys.sounds.play("xylo_${bar + 1}")
+                if (lit) {
+                    scope.wiggle(wiggles[bar])
+                    scope.wiggle(glow[bar])
+                }
+                delay(650)
+            }
+            delay(250)
+            toys.sayLine("tune_your_turn")
+            Prompt.again = { if (challenges.asking) play("tune_listen", 0L) }
+            demoing = false
+        }
+    }
+
+    LaunchedEffect(round) { if (round > 0) play("tune_listen", 0L) }
+
+    val hintBar = if (challenges.asking && !demoing && tunePlan(tuneLevel).hint) tune.getOrNull(heard) ?: -1 else -1
+    LaunchedEffect(hintBar) {
+        if (hintBar < 0) {
+            pulse.snapTo(0f)
+            return@LaunchedEffect
+        }
+        while (true) {
+            pulse.animateTo(1f, tween(600))
+            pulse.animateTo(0.25f, tween(600))
+        }
+    }
+
+    fun judge(bar: Int) {
+        if (!challenges.asking || demoing) return
+        if (bar == tune.getOrNull(heard)) {
+            heard++
+            if (heard == tune.size) {
+                floaters.burst(Offset(area.width / 2f, area.height / 2f), Color(0xFFF2C14B), FloaterKind.NOTE, count = 5)
+                challenges.right()
+            }
+        } else {
+            challenges.wrong()
+            play("tune_hint", 500L)
+        }
+    }
+
     fun barAt(y: Float): Int {
         if (area.height == 0) return -1
         return (y / area.height * barColors.size).toInt().takeIf { it in barColors.indices }?.let { barColors.size - 1 - it } ?: -1
@@ -67,7 +158,12 @@ fun MusicBoard() {
             override fun down(id: PointerId, at: Offset) {
                 val bar = barAt(at.y)
                 on[id] = bar
-                if (bar >= 0) strike(bar, at) else toys.buzz.play(Feel.SOFT)
+                if (bar >= 0) {
+                    strike(bar, at)
+                    judge(bar)
+                } else {
+                    toys.buzz.play(Feel.SOFT)
+                }
             }
             override fun move(id: PointerId, at: Offset) {
                 val bar = barAt(at.y)
@@ -82,7 +178,7 @@ fun MusicBoard() {
         }
     }
     Canvas(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 8.dp).onSizeChanged { area = it }.fingers(area, handler)) {
-        drawXylophone(wiggles.map { it.value }, glow.map { it.value })
+        drawXylophone(wiggles.map { it.value }, glow.mapIndexed { i, g -> if (i == hintBar) maxOf(g.value, pulse.value) else g.value })
         drawFloaters(floaters, size.height / barColors.size * 1.1f)
     }
 }

@@ -395,6 +395,11 @@ look-alikes side by side, and from then on holes drawn only as outlines that nee
 
 Eight coloured bars, multi-touch, with glissando by sliding a finger across.
 
+After a while the voice says "Listen!" and plays a short tune, the bars lighting as they sound, then "Your
+turn!". The child taps the same bars. A wrong bar plays the tune again. It starts at two notes with the next
+bar glowing, then three notes, then four, and at the top the bars stay dark during the tune so it is by ear
+only. Free play is unchanged the rest of the time.
+
 - **May help practise:** cause and effect (touch makes a sound), listening, rhythm and pitch, using more
   than one finger, early music play.
 - **Ages:** about 1 to 4.
