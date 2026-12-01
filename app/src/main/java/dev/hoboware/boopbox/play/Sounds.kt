@@ -29,10 +29,10 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     private val loops = HashMap<String, Int>()
     private val spoken = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val spokenLengths = java.util.concurrent.ConcurrentHashMap<String, Long>()
-    private var language = Prefs.DEFAULT_LANGUAGE
+    private var language: String? = null
 
     fun load() {
-        for (folder in listOf("sound", "voice")) loadFolder(folder, ids, lengths)
+        loadFolder("sound", ids, lengths)
         useLanguage(prefs.language)
     }
 
@@ -42,8 +42,8 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
         spoken.values.forEach(pool::unload)
         spoken.clear()
         spokenLengths.clear()
-        if (id != Prefs.DEFAULT_LANGUAGE) loadFolder("voice/$id", spoken, spokenLengths)
         language = id
+        loadFolder(if (id == Prefs.DEFAULT_LANGUAGE) "voice" else "voice/$id", spoken, spokenLengths)
     }
 
     private fun loadFolder(folder: String, into: MutableMap<String, Int>, lengthsInto: MutableMap<String, Long>) {
