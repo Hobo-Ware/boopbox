@@ -36,6 +36,7 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     HOUSE("house", "house", Color(0xFFD3DBEF), "Light switch house", setOf(T)),
     BUBBLES("bubbles", "bubble", Color(0xFF9FCBDD), "Bubbles", setOf(T)),
     DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T, P)),
+    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T, P)),
     PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone", setOf(T)),
     QUICK("quick", "dice", Color(0xFFDCE6F7), "Quick dots", setOf(P)),
     PATH("path", "frog", Color(0xFFDFF0D2), "Number path", setOf(P)),
@@ -105,6 +106,7 @@ fun BoardContent(board: Board) {
         Board.HOUSE -> HouseBoard()
         Board.BUBBLES -> BubblesBoard()
         Board.DOODLE -> DoodleBoard()
+        Board.FISHING -> FishBoard()
         Board.PHONE -> PhoneBoard()
         Board.QUICK -> QuickDotsBoard()
         Board.PATH -> NumberPathBoard()
