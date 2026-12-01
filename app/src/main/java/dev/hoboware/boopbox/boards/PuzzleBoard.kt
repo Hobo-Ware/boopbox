@@ -46,13 +46,21 @@ private val puzzleAnimals = listOf(
     "cow" to Color(0xFFDDEBC8), "duck" to Color(0xFFD4E5F3), "pig" to Color(0xFFF7D8DE),
     "sheep" to Color(0xFFE5DCF1), "dog" to Color(0xFFF3E3CD), "horse" to Color(0xFFD5EAD9),
 )
-private val grids = listOf(1 to 2, 2 to 2, 2 to 3)
+private val grids = listOf(1 to 2, 2 to 2, 2 to 3, 3 to 3, 3 to 4)
+
+internal val PUZZLE_STAGES = grids.size
+
+internal fun puzzleGrid(stage: Int) = grids[stage.coerceIn(0, PUZZLE_STAGES - 1)]
+
+internal fun nextPuzzleStage(stage: Int, misses: Int, pieces: Int) =
+    if (misses > pieces) (stage - 1).coerceAtLeast(0) else (stage + 1).coerceAtMost(PUZZLE_STAGES - 1)
 
 private class PuzzlePiece(val row: Int, val col: Int, start: Offset) {
     val at = Animatable(start, Offset.VectorConverter)
     var placed = false
     var heldBy: PointerId? = null
     var grab = Offset.Zero
+    var moved = 0f
 }
 
 @Composable
@@ -61,9 +69,12 @@ fun PuzzleBoard() {
     val scope = rememberCoroutineScope()
     val floaters = rememberFloaters()
     var area by remember { mutableStateOf(IntSize.Zero) }
+    val prefs = toys.prefs
     var round by remember { mutableIntStateOf(0) }
+    var stage by remember { mutableIntStateOf(((prefs.level("puzzle", prefs.age) ?: 1) - 1).coerceIn(0, PUZZLE_STAGES - 1)) }
+    var misses by remember(round) { mutableIntStateOf(0) }
     val (animal, tint) = puzzleAnimals[round % puzzleAnimals.size]
-    val (rows, cols) = grids[round.coerceAtMost(grids.size - 1)]
+    val (rows, cols) = puzzleGrid(stage)
     val cheer = remember { Animatable(0f) }
 
     val frame = remember(area) {
@@ -104,6 +115,8 @@ fun PuzzleBoard() {
             floaters.burst(frame.center, Color(0xFFE88AA0), FloaterKind.HEART, count = 5)
             scope.hop(cheer)
             delay(2600)
+            stage = nextPuzzleStage(stage, misses, rows * cols)
+            prefs.updateLevel("puzzle", prefs.age, stage + 1)
             round++
         }
     }
@@ -118,12 +131,15 @@ fun PuzzleBoard() {
                 }
                 piece.heldBy = id
                 piece.grab = at - piece.at.value
+                piece.moved = 0f
                 toys.buzz.play(Feel.TAP)
                 toys.sounds.play("tok", volume = 0.4f)
             }
             override fun move(id: PointerId, at: Offset) {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
-                scope.launch { piece.at.snapTo(at - piece.grab) }
+                val target = at - piece.grab
+                piece.moved += (target - piece.at.value).getDistance()
+                scope.launch { piece.at.snapTo(target) }
             }
             override fun up(id: PointerId) {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
@@ -137,6 +153,7 @@ fun PuzzleBoard() {
                     toys.buzz.play(Feel.SETTLE)
                     if (pieces.all { it.placed }) finish()
                 } else {
+                    if (piece.moved > area.width * 0.04f) misses++
                     toys.sounds.play("slide", volume = 0.5f)
                     toys.buzz.play(Feel.SOFT)
                 }

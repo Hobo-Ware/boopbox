@@ -521,7 +521,8 @@ yellow, blue) that mix the colour of a bulb.
 
 A felt animal picture cut into pieces. Pieces sit in a tray below a frame that shows a faint copy of the
 picture; dragging a piece near its spot snaps it in. When the picture is whole the animal calls and a new one
-appears. It starts with 2 pieces, then 4, then stays at 6.
+appears. It starts with 2 pieces, then 4, 6, 9 and 12. A picture finished with many wrong drops steps
+back one level, and the level is remembered.
 
 - **May help practise:** part and whole, matching edges and shapes, fine motor control while dragging,
   and persistence. A piece dropped in the wrong place slides back, so there is no way to fail.
