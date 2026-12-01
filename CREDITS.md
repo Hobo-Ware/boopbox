@@ -244,7 +244,7 @@ The Clay, Wood, Paper and Crayon themes redraw every picture above in their own 
 
 ## Voice
 
-663 short spoken lines in `app/src/main/assets/voice/`, all English. Romanian and Russian fall back to them until their own voices land.
+663 short spoken lines in `app/src/main/assets/voice/` in English, 678 in `voice/ro/` in Romanian and 688 in `voice/ru/` in Russian.
 
 - Main voice: Willow, an original storybook fairy voice designed from a written description, with no recording of any real person. A short reference clip was made with [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), then every line, including the pretend-phone callers, was read in that voice with [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both by the Qwen team under Apache 2.0, run offline through [qwen-tts](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Description: "A kind storybook fairy character. A soft, airy, musical and sparkling woman's voice, warm and lightly sing-song, calm and magical, like a gentle fairy godmother."
 - Typewriter: letters are read as "A is for apple". A few letters are written the way they sound for the model ("Aitch", "En", "Ess", "Tee", "Double-you", "Why") so it says them clearly.
@@ -252,6 +252,9 @@ The Clay, Wood, Paper and Crayon themes redraw every picture above in their own 
 - Learning games: prompts such as "What comes next?" and "Which number is missing?", and four cheers ("Well done!", "Great job!", "You did it!", "Hooray!").
 - Trimmed, faded, levelled to about -18 LUFS and saved as mono OGG Vorbis with ffmpeg.
 - Every English line added for the Preschool and School games: Willow again, read by [dots.tts-soar](https://huggingface.co/dots-studio/dots.tts-soar) (Apache 2.0) through the MLX port [dots-tts-mlx](https://github.com/sb1992/dots-tts-mlx) 0.7.0 (Apache 2.0), cloned from a Willow clip made as above. Each line was made with up to nine takes, and the take [faster-whisper](https://github.com/SYSTRAN/faster-whisper) large-v3 heard best was kept. All voices are AI-made, from no recording of any real person.
+- Romanian: [dots.tts-soar](https://huggingface.co/dots-studio/dots.tts-soar) (Apache 2.0) through [dots-tts-mlx](https://github.com/sb1992/dots-tts-mlx) 0.7.0 (Apache 2.0), copying the voice of the native speaker "mihai" from one clip (3000000244) of the CC0 [ro_RO-mihai](https://github.com/OHF-Voice/voice-datasets/releases/download/v1.0.0/ro_RO-mihai.zip) recordings in the Open Home Foundation voice datasets. Picked by ear by the owner from candidate voices.
+- Russian: [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) (Apache 2.0) through [mlx-audio](https://github.com/Blaizzy/mlx-audio) (MIT), copying the voice of the native speaker "denis" from one clip (3000000065) of the CC0 [ru_RU-denis](https://github.com/OHF-Voice/voice-datasets/releases/download/v1.0.0/ru_RU-denis.zip) recordings. Picked by ear by the owner.
+- Romanian and Russian lines had up to five takes plus retakes after a short lead-in word that was then cut off; the take faster-whisper large-v3 heard best, with its first word intact, was kept. Lines that never passed ship their best take.
 
 ## Animal sounds
 

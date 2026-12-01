@@ -27,8 +27,7 @@ question is spoken, wrong answers get a hint, and levels follow the child.
 
 Five themes (Felt, Clay, Wood, Paper, Crayon) redraw every picture in their
 own material, or let it pick a new one each day. Boards and words come in
-English, Romanian or Russian. English is spoken now; Romanian and
-Russian speak English until their own voices land. What each board may
+English, Romanian or Russian, each spoken in its own language. What each board may
 help a child practise, with sources, is in [docs/learning.md](docs/learning.md).
 
 Everything works offline. The pictures, voices and sounds were made for this

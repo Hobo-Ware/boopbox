@@ -309,8 +309,7 @@ faster than about once every two seconds. This is for fun and variety, not learn
 ## Languages
 
 The parent menu picks the language: English, Romanian or Russian. The letters on the typing board
-and the word games change with it, and so does every spoken line in English. Romanian and Russian
-fall back to the English voice until their own voices land in a later release. The word lists were written for each language, not
+and the word games change with it, and so does every spoken line. The word lists were written for each language, not
 translated word for word, so rhymes and first sounds work in that language. No native speaker has
 checked them yet.
 

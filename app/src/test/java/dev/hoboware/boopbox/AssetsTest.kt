@@ -17,7 +17,7 @@ import java.io.File
 
 class AssetsTest {
     private val assets = File("src/main/assets")
-    private val voiced = Language.entries.filter { it.id in setOf("en", "ro") }
+    private val voiced = Language.entries.filter { it.id in setOf("en", "ro", "ru") }
 
     @Test
     fun boardIdsAreUnique() {
