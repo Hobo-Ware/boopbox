@@ -61,7 +61,7 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 | Group | Boards |
 |---|---|
 | Toddler, 1 to 2 | The original busy boards below: touch, sound, cause and effect, plus Colour sort. No right or wrong. |
-| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Copy my tune, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel, Finger paint. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Copy my tune, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel, Go fishing, Finger paint. |
 | School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Calculator, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Sink or float, Feelings and calm, Make a tune. |
 
 We picked each game from what children of that age are expected to learn: the CDC milestones, the US
@@ -100,6 +100,14 @@ Up to 10 things are scattered on the screen. Tap each one to count it aloud. A t
 counted again, and the voice says so. Then the child picks how many there were.
 - **May help practise:** one number for each thing, and the last number counted telling how many (K.CC.B.4).
 - **Limit:** K.CC.B.5 asks for up to 10 scattered things at 5 to 6, so we stop at 10.
+
+### Go fishing
+
+Fish swim in a pond. Sweep the net over a fish and it jumps into the bowl. The voice asks for a number,
+such as "Put three fish in the bowl", counts each fish that lands, and the child taps the tick when done.
+Too few or too many gets a gentle hint, and tapping the bowl lets a fish swim back out.
+- **May help practise:** counting out a given number of things and stopping there (K.CC.B.5).
+- **Limit:** we ask for 1 to 6 fish, below the 20 that K.CC.B.5 names for age 5 to 6.
 
 ### Quick dots
 
@@ -535,6 +543,17 @@ speed and direction, and a flick keeps them coasting for a moment.
   - [Gopnik et al. 2001](https://doi.org/10.1037/0012-1649.37.5.620), as above, on how young children learn
     cause and effect from machines.
 - **Limit:** this is our judgement of an engaging system, not a studied activity.
+
+### 17. Go fishing
+
+Sweep a net over the fish in the pond and each one jumps into a fishbowl while the voice names its colour.
+Tap the bowl and a fish swims back out. When every fish is in the bowl, they all swim back for another go.
+
+- **May help practise:** finger control while dragging, hand-eye coordination, cause and effect, and colour
+  words.
+- **Ages:** about 1.5 to 4.
+- **Sources:** we found no study of this game. The fine motor sources under board 8 apply in general
+  ([Grissmer et al. 2010](https://doi.org/10.1037/a0020104)).
 
 ### The grown-up gate
 

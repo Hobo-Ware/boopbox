@@ -4,7 +4,7 @@ Everything boopbox ships was made for this project or is under an open licence t
 
 ## Pictures
 
-All 211 pictures in `app/src/main/assets/img/` were generated locally for boopbox.
+All 216 pictures in `app/src/main/assets/img/` were generated locally for boopbox. Five of them are recoloured copies of the fish (see Theme pictures).
 
 - Model: [FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs, Apache 2.0, run with [mflux](https://github.com/filipstrand/mflux) (MIT) on Apple silicon. Command: `mflux-generate-flux2 -m flux2-klein-4b --steps 4 --width 768 --height 768 --seed <seed> --prompt "<prompt>"`.
 - Background removal: [rembg](https://github.com/danielgatis/rembg) (MIT) with the [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) general model (MIT).
@@ -40,7 +40,7 @@ All 211 pictures in `app/src/main/assets/img/` were generated locally for boopbo
 | `img/duck.webp` | 3 | a cute yellow toy duckling, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/facebase.webp` | 5 | A plain round flat cushion disc made of soft warm sunflower yellow wool felt with visible fibers and a neat stitched seam around the edge, completely blank smooth surface with nothing on it, no eyes, no mouth, no face, centered, front view, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/felt.webp` | 1 | extreme close-up top-down flat photo of a plain sheet of light grey wool felt fabric, uniform fine fiber texture, completely flat even lighting, no shadows, no objects, no seams |
-| `img/fish.webp` | 11 | a cute little blue toy fish, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
+| `img/fish.webp` | 3 | a cute cartoon toy fish seen from the side facing left, plump oval body clearly shaped like a fish, a big fan-shaped tail fin at the back, a rounded fin on top and a small fin underneath, one big round friendly eye and a happy smile, bright blue all over, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, centered, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/frog.webp` | 3 | a cute toy frog, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/gears.webp` | 3 | Two cute chunky interlocking toy cog gears, one teal and one yellow, simple friendly face with two small black bead eyes on the bigger gear, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
 | `img/heart.webp` | 3 | a plump flat heart cushion in rose pink, handmade from soft wool felt with visible fibers and neat little stitched seams, chunky rounded toy proportions, simple friendly face with two small black bead eyes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, soft warm diffuse studio light, gentle soft contact shadow, cozy children's toy photography, no text |
@@ -231,6 +231,8 @@ The Clay, Wood, Paper and Crayon themes redraw every picture above in their own 
 
 - Prompt: the subject from the table above without the felt words, then "simple friendly face with two small black eyes, " (unless the subject has no face), then the theme's style below.
 - Two seeds were drawn per picture (3 and 11) and the cleaner one kept by eye. Seed 3 unless listed.
+- `fish.webp` in every theme uses the side-on fish subject from the table above, with the words "front view" left out of the style, seed 3. The fish was redrawn on 2026-12-01 because the first one looked like a sweet.
+- `fish_red`, `fish_yellow`, `fish_green`, `fish_pink` and `fish_purple` in every folder are that theme's blue fish with its hue turned by ImageMagick (`magick fish.webp -modulate <brightness>,<saturation>,<hue>`), so each theme keeps its own drawing.
 - Each theme's `felt.webp` is its surface tile: a FLUX.2 klein close-up of plain clay, beech wood, watercolour paper or crayon-shaded paper, turned grey and lightened.
 
 | theme | style | seed 11 picks |
@@ -242,7 +244,7 @@ The Clay, Wood, Paper and Crayon themes redraw every picture above in their own 
 
 ## Voice
 
-654 short spoken lines in `app/src/main/assets/voice/`, all English. Romanian and Russian fall back to them until their own voices land.
+663 short spoken lines in `app/src/main/assets/voice/`, all English. Romanian and Russian fall back to them until their own voices land.
 
 - Main voice: Willow, an original storybook fairy voice designed from a written description, with no recording of any real person. A short reference clip was made with [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), then every line, including the pretend-phone callers, was read in that voice with [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both by the Qwen team under Apache 2.0, run offline through [qwen-tts](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Description: "A kind storybook fairy character. A soft, airy, musical and sparkling woman's voice, warm and lightly sing-song, calm and magical, like a gentle fairy godmother."
 - Typewriter: letters are read as "A is for apple". A few letters are written the way they sound for the model ("Aitch", "En", "Ess", "Tee", "Double-you", "Why") so it says them clearly.
