@@ -1,5 +1,6 @@
 package dev.hoboware.boopbox.boards
 
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +43,14 @@ class Challenges internal constructor(val ladder: Ladder, private val toys: Toys
     }
 }
 
+object PlayClock {
+    @Volatile var lastTouchAt = 0L
+}
+
+internal fun childIsPlaying(now: Long, lastTouchAt: Long) = now - lastTouchAt < PLAYING_WINDOW_MS
+
+private const val PLAYING_WINDOW_MS = 8_000L
+
 internal class ChallengeTiming(val firstAfterMs: Long = 20_000L, val gapMs: Long = 15_000L, val repeatAfterMs: Long = 12_000L, val giveUpAfterMs: Long = 25_000L)
 
 @Composable
@@ -53,6 +62,7 @@ internal fun rememberChallenges(game: String, top: Int, timing: ChallengeTiming 
     LaunchedEffect(challenges) {
         delay(timing.firstAfterMs)
         while (true) {
+            while (!childIsPlaying(SystemClock.elapsedRealtime(), PlayClock.lastTouchAt)) delay(500L)
             challenges.begin()
             currentAsk(ladder.level)
             var waited = 0L
@@ -60,7 +70,7 @@ internal fun rememberChallenges(game: String, top: Int, timing: ChallengeTiming 
             while (challenges.asking && waited < timing.giveUpAfterMs) {
                 delay(250L)
                 waited += 250L
-                if (!repeated && waited >= timing.repeatAfterMs) {
+                if (!repeated && waited >= timing.repeatAfterMs && childIsPlaying(SystemClock.elapsedRealtime(), PlayClock.lastTouchAt)) {
                     repeated = true
                     Prompt.again?.invoke()
                 }

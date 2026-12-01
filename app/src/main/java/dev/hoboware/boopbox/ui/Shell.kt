@@ -16,6 +16,7 @@ import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.hoboware.boopbox.boards.SayAgainButton
+import dev.hoboware.boopbox.boards.PlayClock
 import dev.hoboware.boopbox.boards.Prompt
 import dev.hoboware.boopbox.boards.shownBoards
 import dev.hoboware.boopbox.boards.drawBoardIcon
@@ -253,6 +254,7 @@ private fun Modifier.watchRest(clock: RestClock, parentOpen: () -> Boolean): Mod
             val newTouch = event.changes.any { it.pressed && !it.previousPressed }
             if (newTouch && now - clock.lastTouch > NEW_SESSION_AFTER_MS) clock.sessionStart = now
             clock.lastTouch = now
+            PlayClock.lastTouchAt = now
             when (clock.state) {
                 Rest.AWAKE -> Unit
                 Rest.NIGHT -> {
