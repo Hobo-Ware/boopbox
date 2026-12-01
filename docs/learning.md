@@ -332,7 +332,9 @@ three" and a big numeral shows the count. At 11 they fly away ("all gone").
 
 ### 2. Animal friends
 
-Six farm animals. Tap one and it says its name, then its sound.
+Six farm animals. Tap one and it says its name, then its sound. After a while the voice asks "Where is
+the cow?" (the right animal glows). Later the glow goes, then it asks "Who says this?" and plays a sound.
+At the top level three more animals join (cat, chick, frog). The level is saved per age.
 
 - **May help practise:** naming animals, linking a picture to a word and a sound, cause and effect.
 - **Ages:** about 1 to 3.
