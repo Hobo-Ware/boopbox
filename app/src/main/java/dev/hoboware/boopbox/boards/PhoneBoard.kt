@@ -2,6 +2,7 @@ package dev.hoboware.boopbox.boards
 
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.animation.core.Animatable
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.play.Speech
 import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawFeltPath
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
@@ -48,6 +50,7 @@ import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 private val callers = listOf("cow", "dog", "cat", "duck", "pig", "owl", "frog", "sheep")
 private val keyColors = listOf(
@@ -56,6 +59,15 @@ private val keyColors = listOf(
 )
 
 private enum class Call { IDLE, RINGING, TALKING }
+
+internal fun phoneDigits(level: Int, rng: Random): List<Int> {
+    val length = when (level) { 1, 2 -> 1; 3 -> 2; else -> 3 }
+    val digits = mutableListOf(rng.nextInt(1, 10))
+    while (digits.size < length) digits += (1..9).filter { it != digits.last() }.random(rng)
+    return digits
+}
+
+internal fun phoneGlows(level: Int) = level == 1
 
 @Composable
 fun PhoneBoard() {
@@ -69,6 +81,28 @@ fun PhoneBoard() {
     val appear = remember { Animatable(0f) }
     val keyWiggles = remember { List(9) { Animatable(0f) } }
     val dialled = remember { mutableStateListOf<Int>() }
+    var target by remember { mutableStateOf(emptyList<Int>()) }
+    var targetLevel by remember { mutableIntStateOf(1) }
+    var step by remember { mutableIntStateOf(0) }
+    val pulse = remember { Animatable(0f) }
+    val challenges = rememberChallenges("phone", top = 4) { level ->
+        target = phoneDigits(level, Random)
+        targetLevel = level
+        step = 0
+        dialled.clear()
+        toys.sayLine("press_q", Speech.number(target[0]))
+    }
+    val glowKey = if (challenges.asking && phoneGlows(targetLevel)) target.getOrNull(step) ?: 0 else 0
+    LaunchedEffect(glowKey) {
+        if (glowKey == 0) {
+            pulse.snapTo(0f)
+            return@LaunchedEffect
+        }
+        while (true) {
+            pulse.animateTo(1f, tween(600))
+            pulse.animateTo(0.2f, tween(600))
+        }
+    }
 
     fun hangUp() {
         job?.cancel()
@@ -100,6 +134,25 @@ fun PhoneBoard() {
             toys.sounds.say("phone_$caller", interrupt = true)
             toys.sounds.later(toys.sounds.lengthOf("phone_$caller") + 150) { toys.sounds.call("call_$caller", volume = 0.8f) }
             toys.buzz.play(Feel.animal(caller))
+        }
+    }
+
+    fun judge(digit: Int) {
+        if (!challenges.asking) return
+        if (digit != target.getOrNull(step)) {
+            challenges.wrong()
+            return
+        }
+        step++
+        if (step < target.size) {
+            toys.sounds.play("chime", volume = 0.4f)
+            Prompt.later(scope, 900L) { if (challenges.asking) toys.sayLine("press_q", Speech.number(target[step])) }
+            return
+        }
+        challenges.right()
+        job = scope.launch {
+            delay(1400)
+            dial()
         }
     }
 
@@ -151,11 +204,13 @@ fun PhoneBoard() {
                             toys.sounds.say("n$digit")
                             toys.buzz.play(Feel.TAP)
                             scope.wiggle(keyWiggles[digit - 1])
+                            judge(digit)
                         },
                         contentAlignment = Alignment.Center,
                     ) {
                         Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = keyWiggles[digit - 1].value * 10f }) {
                             val r = size.minDimension * 0.46f
+                            if (glowKey == digit) drawCircle(Color(0xFFFFE07A).copy(alpha = 0.55f + 0.4f * pulse.value), r * 1.08f, center)
                             drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.12f), r, center + Offset(0f, 5f))
                             drawFeltCircle(keyColors[digit - 1], r, center)
                             drawCircle(Color.White.copy(alpha = 0.5f), r - 6.dp.toPx(), center, style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
