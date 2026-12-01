@@ -32,7 +32,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerId
@@ -54,6 +56,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 private val Plate = Color(0xFFFFF6E8)
 private val Warm = Color(0xFFFFD36B)
@@ -140,6 +143,11 @@ private val lightColors = listOf(
     Color(0xFFE2553F), Color(0xFFF08A3C), Color(0xFFF2C14B), Color(0xFF8CC269), Color(0xFF4FAE9C), Color(0xFF5B9BD5),
 )
 
+internal fun lightTarget(level: Int, rng: Random, lit: Int): Int =
+    (1..if (level == 1) 3 else LIGHTS).filter { it != lit }.random(rng)
+
+internal fun lightOutlined(level: Int) = level < 3
+
 @Composable
 private fun LightSlider() {
     val toys = LocalToys.current
@@ -148,6 +156,13 @@ private fun LightSlider() {
     var lit by remember { mutableIntStateOf(0) }
     val pops = remember { List(LIGHTS) { Animatable(0f) } }
     val scope = rememberCoroutineScope()
+    var target by remember { mutableIntStateOf(0) }
+    var outlined by remember { mutableStateOf(false) }
+    val challenges = rememberChallenges("switches", top = 3) { level ->
+        target = lightTarget(level, Random, lit)
+        outlined = lightOutlined(level)
+        toys.sayLine("count_to_$target")
+    }
     fun setFrom(y: Float) {
         if (area.height == 0) return
         val top = area.height * 0.12f
@@ -167,8 +182,14 @@ private fun LightSlider() {
     }
     val handler = remember(area) {
         object : Fingers {
-            override fun down(id: PointerId, at: Offset) { setFrom(at.y); toys.buzz.play(Feel.TAP) }
+            val held = HashSet<PointerId>()
+            override fun down(id: PointerId, at: Offset) { held += id; setFrom(at.y); toys.buzz.play(Feel.TAP) }
             override fun move(id: PointerId, at: Offset) = setFrom(at.y)
+            override fun up(id: PointerId) {
+                held -= id
+                if (held.isNotEmpty() || !challenges.asking) return
+                if (lit == target) challenges.right() else challenges.wrong()
+            }
         }
     }
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(area, handler)) {
@@ -188,6 +209,9 @@ private fun LightSlider() {
             val on = i < lit
             val r = step * 0.36f * (1f + pops[i].value * 0.25f)
             if (on) drawCircle(lightColors[i].copy(alpha = 0.3f), r * 1.6f, c)
+            if (challenges.asking && outlined && i == target - 1) {
+                drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.7f), r * 1.35f, c, style = Stroke(3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))))
+            }
             drawFeltCircle(if (on) lightColors[i] else Color(0xFFE4D6BF), r, c)
         }
     }
