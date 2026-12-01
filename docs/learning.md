@@ -480,6 +480,9 @@ Rainbow strokes follow the finger. Shake the phone to wipe the picture clean.
 A 3x3 keypad and a green call button. A felt animal "answers" and says hello. The red button hangs up.
 Calls are pretend. The app does not dial real numbers.
 
+After a while the voice asks "Press..." and a number. It starts with one digit and its key glowing, then one
+digit with no glow, then two digits in a row and three. A right answer rings the pretend call as the reward.
+
 - **May help practise:** pretend play, copying grown-up behaviour, greetings, vocabulary.
 - **Ages:** about 2 to 4. Pretend play typically grows between 2 and 3.
 - **Sources:**
