@@ -42,12 +42,34 @@ import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rounded
 import dev.hoboware.boopbox.ui.wiggle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 private val countKinds = listOf("ladybug", "strawberry", "daisy", "fish")
+
+internal const val COUNT_LEVELS = 4
+
+private const val SETTLE_MS = 900L
+
+internal fun countTaskRange(level: Int) = when (level) {
+    1 -> 1..3
+    2 -> 2..5
+    3 -> 4..7
+    else -> 6..10
+}
+
+internal fun countTarget(level: Int, previous: Int?, rng: Random): Int = countTaskRange(level).filter { it != previous }.random(rng)
+
+internal fun countJudged(count: Int, target: Int): Boolean? = when {
+    count == target -> true
+    count > target -> false
+    else -> null
+}
 
 private class Counted(val at: Offset) {
     val pop = Animatable(0f)
@@ -69,6 +91,30 @@ fun CountBoard() {
     val kind = countKinds[round % countKinds.size]
     var area by remember { mutableStateOf(IntSize.Zero) }
     val floaters = rememberFloaters()
+    var target by remember { mutableStateOf<Int?>(null) }
+    var lastTarget by remember { mutableStateOf<Int?>(null) }
+    var settle by remember { mutableStateOf<Job?>(null) }
+
+    suspend fun sweepAway() {
+        leaving = true
+        coroutineScope {
+            items.forEachIndexed { i, bit -> launch { delay(i * 60L); bit.fly.animateTo(1f, tween(1100)) } }
+        }
+        items.clear()
+        leaving = false
+    }
+
+    val challenges = rememberChallenges("count", COUNT_LEVELS) { level ->
+        scope.launch {
+            target = null
+            while (leaving) delay(100L)
+            if (items.isNotEmpty()) sweepAway()
+            val n = countTarget(level, lastTarget, Random)
+            lastTarget = n
+            target = n
+            toys.sayLine("count_to_$n")
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         Canvas(
@@ -102,6 +148,23 @@ fun CountBoard() {
                         toys.sounds.play("plink_$n", volume = 0.7f)
                         toys.sounds.say("n$n", interrupt = true)
                         toys.buzz.count(n)
+                        val goal = target
+                        settle?.cancel()
+                        if (challenges.asking && goal != null) {
+                            when (countJudged(n, goal)) {
+                                true -> settle = scope.launch { delay(SETTLE_MS); challenges.right() }
+                                false -> {
+                                    challenges.wrong()
+                                    scope.launch {
+                                        delay(SETTLE_MS)
+                                        sweepAway()
+                                        delay(400L)
+                                        toys.sayLine("count_to_$goal")
+                                    }
+                                }
+                                null -> Unit
+                            }
+                        }
                     }
                     else -> {
                         leaving = true
@@ -134,6 +197,15 @@ fun CountBoard() {
                 }
             }
             drawFloaters(floaters, box * 0.4f)
+        }
+        if (challenges.asking) {
+            target?.let { goal ->
+                BasicText(
+                    goal.toString(),
+                    style = rounded(64.sp, Palette.ink.copy(alpha = 0.3f)),
+                    modifier = Modifier.align(Alignment.TopStart).padding(top = 14.dp, start = 24.dp),
+                )
+            }
         }
         if (items.isNotEmpty()) {
             BasicText(
