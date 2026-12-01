@@ -373,9 +373,10 @@ taps the small faces. A voice names the feeling.
 ### 5. Shapes and colours
 
 The child drags felt shapes (square, heart, star, circle, triangle, blob) into matching holes in a tray.
-Any drop near the right hole snaps in. Wrong drops float back gently. It starts with two shapes that look
-nothing alike, then three, four and all six. After that the holes are scattered out of their rows and a
-shape has to land closer to its hole. A full tray gets stars and a cheer, then the next round.
+Any drop near the right hole snaps in. Wrong drops float back gently. A full tray gets stars and a cheer,
+then a harder round: eight shapes (a diamond and a rectangle join), then holes turned at an angle so the
+child taps a shape to turn it until it fits, then ten shapes (a moon and a hexagon join) with the
+look-alikes side by side, and from then on holes drawn only as outlines that need a closer drop.
 
 - **May help practise:** shape matching, early spatial reasoning, colour words, dragging with one finger.
 - **Ages:** about 2 to 4. With real blocks, children aged 14 to 26 months were learning to turn an object
