@@ -368,6 +368,9 @@ top level two more covers join (a basket with a duck, a sack with a pig). The le
 A big drawn face morphs between six feelings (happy, sad, grumpy, surprised, sleepy, silly) when the child
 taps the small faces. A voice names the feeling.
 
+After a while the voice asks "Who looks happy?". At first the right small face glows, then it does not, and
+last the big face shows a feeling with no words and the child taps the small face that matches.
+
 - **May help practise:** emotion words, noticing faces, linking a face to a word. It is a prompt a grown-up
   can build on ("You look sleepy. Are you sleepy?").
 - **Ages:** about 2 to 4. Children understand and say simple emotion words across roughly 18 months to 6

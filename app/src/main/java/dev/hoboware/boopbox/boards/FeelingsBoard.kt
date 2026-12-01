@@ -1,6 +1,10 @@
 package dev.hoboware.boopbox.boards
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +38,7 @@ import dev.hoboware.boopbox.ui.hop
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 data class Face(
     val smile: Float,
@@ -67,6 +72,17 @@ enum class Feeling(val id: String, val face: Face, val feel: Feel) {
 }
 
 private val inkBrown = Color(0xFF3E2A22)
+
+internal const val FEELING_LEVELS = 3
+
+internal class FeelTask(val level: Int, val target: Feeling)
+
+internal fun feelTarget(level: Int, previous: Feeling?, shown: Feeling, rng: Random): Feeling =
+    Feeling.entries.filter { it != previous && (!feelShowsFace(level) || it != shown) }.random(rng)
+
+internal fun feelGlows(level: Int) = level == 1
+
+internal fun feelShowsFace(level: Int) = level >= 3
 
 fun DrawScope.drawFeelingFace(feeling: Feeling, center: Offset, d: Float, t: Float) =
     drawFace(feeling.face, center, d)
@@ -151,11 +167,31 @@ fun FeelingsBoard() {
     val morph = remember { Animatable(1f) }
     val bounce = remember { Animatable(0f) }
     val wiggles = remember { Feeling.entries.map { Animatable(0f) } }
+    var task by remember { mutableStateOf<FeelTask?>(null) }
+
+    fun morphTo(feeling: Feeling) {
+        from = from.lerp(to.face, morph.value)
+        to = feeling
+        scope.launch { morph.snapTo(0f); morph.animateTo(1f, tween(420)) }
+    }
+
+    val challenges = rememberChallenges("feelings", FEELING_LEVELS) { level ->
+        val target = feelTarget(level, task?.target, to, Random)
+        task = FeelTask(level, target)
+        if (feelShowsFace(level)) {
+            morphTo(target)
+            toys.sayLine("tune_your_turn")
+        } else {
+            toys.sayLine("find_feel_${target.id}")
+        }
+    }
+    val question = if (challenges.asking) task else null
     Column(Modifier.fillMaxSize().padding(10.dp)) {
         Box(
             Modifier.fillMaxWidth().weight(1.25f).onEachDown {
                 scope.hop(bounce)
-                toys.sounds.say("word_${to.id}")
+                val asked = if (challenges.asking) task else null
+                if (asked == null || !feelShowsFace(asked.level)) toys.sounds.say("word_${to.id}")
                 toys.buzz.play(to.feel)
             },
         ) {
@@ -174,15 +210,25 @@ fun FeelingsBoard() {
                     val i = row * 3 + col
                     Box(
                         Modifier.weight(1f).fillMaxSize().onEachDown {
-                            from = from.lerp(to.face, morph.value)
-                            to = feeling
-                            scope.launch { morph.snapTo(0f); morph.animateTo(1f, tween(420)) }
+                            val asked = if (challenges.asking) task else null
+                            if (asked == null || !feelShowsFace(asked.level)) morphTo(feeling)
                             scope.hop(bounce)
                             scope.wiggle(wiggles[i])
                             toys.sounds.say("feel_${feeling.id}", interrupt = true)
                             toys.buzz.play(feeling.feel)
+                            if (asked != null) {
+                                if (feeling == asked.target) {
+                                    challenges.right()
+                                } else {
+                                    challenges.wrong()
+                                    Prompt.later(scope, 1100) {
+                                        toys.sayLine(if (feelShowsFace(asked.level)) "tune_your_turn" else "find_feel_${asked.target.id}")
+                                    }
+                                }
+                            }
                         },
                     ) {
+                        if (question != null && feelGlows(question.level) && question.target == feeling) FeelingGlow()
                         Canvas(Modifier.fillMaxSize()) {
                             val base = Art["facebase"] ?: return@Canvas
                             val d = size.minDimension * 0.88f
@@ -195,5 +241,15 @@ fun FeelingsBoard() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FeelingGlow() {
+    val pulse by rememberInfiniteTransition(label = "feelGlow").animateFloat(
+        0.3f, 0.85f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "feelGlow",
+    )
+    Canvas(Modifier.fillMaxSize()) {
+        drawCircle(Color(0xFFFFE07A).copy(alpha = pulse), size.minDimension * 0.52f, center)
     }
 }
