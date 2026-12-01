@@ -320,6 +320,10 @@ checked them yet.
 Each tap adds a felt ladybug, strawberry, daisy or fish where the child tapped. A voice counts "one, two,
 three" and a big numeral shows the count. At 11 they fly away ("all gone").
 
+After a while the voice asks for a number ("Let's count to three!") and a faint numeral shows the goal for a
+grown-up. Reaching it earns a cheer; going past it clears the board for another try. Goals start at 1 to 3 and
+step up through 2 to 5, 4 to 7 and 6 to 10 as the child gets them right.
+
 - **May help practise:** number words in order, one tap to one number word, the idea that the last number
   said tells how many (cardinality), cause and effect, early number sense.
 - **Ages:** about 2 to 4. Many 2-year-olds recite number words without knowing what they mean.
