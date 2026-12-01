@@ -67,6 +67,23 @@ private const val MAX_FISH = 8
 private const val SWIM_LAP_MS = 9000
 private const val SWIM_REACH = 0.05f
 
+internal class FishLevel(val count: Int, val reach: Float, val lapMs: Int, val catchReach: Float)
+
+internal const val FISH_STAGES = 4
+
+internal fun fishLevel(stage: Int) = when (stage) {
+    0 -> FishLevel(6, SWIM_REACH, SWIM_LAP_MS, 0.6f)
+    1 -> FishLevel(8, SWIM_REACH, SWIM_LAP_MS, 0.6f)
+    2 -> FishLevel(8, SWIM_REACH * 2f, SWIM_LAP_MS * 3 / 4, 0.6f)
+    else -> FishLevel(10, SWIM_REACH * 2f, SWIM_LAP_MS / 2, 0.45f)
+}
+
+internal fun nextFishStage(stage: Int) = (stage + 1).coerceAtMost(FISH_STAGES - 1)
+
+internal class BowlLayout(val cols: Int, val step: Float)
+
+internal fun bowlLayout(total: Int) = if (total <= 8) BowlLayout(4, 0.19f) else BowlLayout(5, 0.155f)
+
 private class Fish(val color: FishColor, val home: Offset, val seed: Float) {
     var inBowl by mutableStateOf(false)
     var inNet by mutableStateOf(false)
@@ -82,10 +99,13 @@ fun FishBoard() {
     val scope = rememberCoroutineScope()
     val counting = toys.prefs.age != Age.TODDLER
     val ladder = rememberLadder("fishing", top = 3) { 1 }
+    val prefs = toys.prefs
     var round by remember { mutableIntStateOf(0) }
+    var stage by remember { mutableIntStateOf(((prefs.level("fishing_toddler", prefs.age) ?: 1) - 1).coerceIn(0, FISH_STAGES - 1)) }
+    val swimming = fishLevel(if (counting) 0 else stage)
     val target = remember(round) { if (counting) fishTarget(ladder.level, Random) else 0 }
     val fish = remember(round) {
-        val count = if (counting) (target + Random.nextInt(2, 4)).coerceAtMost(MAX_FISH) else 6
+        val count = if (counting) (target + Random.nextInt(2, 4)).coerceAtMost(MAX_FISH) else swimming.count
         val colors = FishColor.entries.shuffled()
         scatterSpots(count, Random, minGap = 0.05f).mapIndexed { i, (x, y) ->
             Fish(colors[i % colors.size], Offset(x, y * 0.62f + 0.02f), Random.nextFloat() * 6f)
@@ -100,7 +120,7 @@ fun FishBoard() {
         0f, 6.283f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "bob",
     )
     val swim by waves.animateFloat(
-        0f, 6.283f, infiniteRepeatable(tween(SWIM_LAP_MS, easing = LinearEasing), RepeatMode.Restart), label = "swim",
+        0f, 6.283f, infiniteRepeatable(tween(swimming.lapMs, easing = LinearEasing), RepeatMode.Restart), label = "swim",
     )
 
     LaunchedEffect(round) {
@@ -119,13 +139,14 @@ fun FishBoard() {
     val tick = Offset(w - unit * 0.13f, h - unit * 0.13f)
     val tickR = unit * 0.085f
 
-    fun home(f: Fish) = Offset((f.home.x + sin(swim + f.seed) * SWIM_REACH).coerceIn(0.11f, 0.89f) * w, f.home.y * h)
+    fun home(f: Fish) = Offset((f.home.x + sin(swim + f.seed) * swimming.reach).coerceIn(0.11f, 0.89f) * w, f.home.y * h)
     fun netHead(at: Offset) = Offset(at.x, at.y - fishBox * 0.2f)
     fun carried() = fish.firstOrNull { it.inNet }
     fun slotAt(i: Int): Offset {
-        val col = i % 4
-        val row = i / 4
-        return Offset(bowl.x + (col - 1.5f) * bowlBox * 0.19f, bowl.y + bowlBox * (0.1f + row * 0.16f))
+        val layout = bowlLayout(fish.size)
+        val col = i % layout.cols
+        val row = i / layout.cols
+        return Offset(bowl.x + (col - (layout.cols - 1) / 2f) * bowlBox * layout.step, bowl.y + bowlBox * (0.1f + row * 0.16f))
     }
     fun inBowl() = fish.filter { it.inBowl }
 
@@ -173,6 +194,8 @@ fun FishBoard() {
                 solved = true
                 toys.cheer(afterMs = 500)
                 delay(NEXT_ROUND_MS + 600)
+                stage = nextFishStage(stage)
+                prefs.updateLevel("fishing_toddler", prefs.age, stage + 1)
                 round++
             }
         }
@@ -205,7 +228,7 @@ fun FishBoard() {
                     if ((at - bowl).getDistance() < bowlBox * 0.42f) drop(inNet, netHead(at))
                     return
                 }
-                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - at).getDistance() < fishBox * 0.6f }?.let { scoop(it) }
+                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - at).getDistance() < fishBox * swimming.catchReach }?.let { scoop(it) }
             }
             override fun down(id: PointerId, at: Offset) {
                 if (solved || holder != null) return

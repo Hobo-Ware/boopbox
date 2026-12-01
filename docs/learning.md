@@ -551,7 +551,9 @@ speed and direction, and a flick keeps them coasting for a moment.
 
 Fish swim back and forth in the pond. Scoop one with the net, carry it to the fishbowl and it drops in
 while the voice names its colour. Let go away from the bowl and the fish swims home. Tap the bowl and a
-fish swims back out. When every fish is in the bowl, they all swim back for another go.
+fish swims back out. When every fish is in the bowl, they all swim back for another go. Each full bowl
+steps up: 6 fish, then 8, then 8 that swim wider and faster, then 10 with a smaller catch spot. The level
+is remembered.
 
 - **May help practise:** finger control while dragging, hand-eye coordination, cause and effect, and colour
   words.
