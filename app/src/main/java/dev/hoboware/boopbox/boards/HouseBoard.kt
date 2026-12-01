@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,9 @@ import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.hop
 import dev.hoboware.boopbox.ui.onEachDown
+import kotlin.random.Random
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private data class Room(val animal: String, val asleep: String)
@@ -50,6 +54,11 @@ private val rooms = listOf(
     Room("chick", "chicksleep"),
     Room("pig", "pigsleep"),
 )
+
+internal fun houseSequence(level: Int, previousFirst: Int?, rng: Random): List<Int> {
+    val first = rooms.indices.filter { it != previousFirst }.random(rng)
+    return listOf(first) + rooms.indices.filter { it != first }.shuffled(rng).take(level - 1)
+}
 
 private fun windowRect(i: Int, w: Float, h: Float): Rect {
     val col = i % 2
@@ -70,6 +79,54 @@ fun HouseBoard() {
     val hops = remember { rooms.map { Animatable(0f) } }
     var area by remember { mutableStateOf(IntSize.Zero) }
     val floaters = rememberFloaters()
+    var sequence by remember { mutableStateOf(emptyList<Int>()) }
+    var progress by remember { mutableIntStateOf(0) }
+    var showing by remember { mutableStateOf(false) }
+    var showJob by remember { mutableStateOf<Job?>(null) }
+
+    fun lamp(i: Int, lit: Boolean) {
+        on[i] = lit
+        scope.launch { light[i].animateTo(if (lit) 1f else 0f, tween(if (lit) 260 else 600)) }
+    }
+
+    fun present(intro: String, afterMs: Long = 0L) {
+        showing = true
+        progress = 0
+        showJob?.cancel()
+        showJob = scope.launch {
+            delay(afterMs)
+            if (on.any { it }) {
+                toys.sounds.hush()
+                toys.sounds.play("switch_off")
+                on.indices.filter { on[it] }.forEach { lamp(it, false) }
+                delay(700)
+            }
+            if (sequence.size == 1) {
+                toys.sayLine("who_says", "call_${rooms[sequence[0]].animal}")
+            } else {
+                toys.sayLine(intro)
+                delay(1300)
+                for (window in sequence) {
+                    lamp(window, true)
+                    toys.sounds.play("switch_on")
+                    scope.hop(hops[window])
+                    delay(650)
+                    lamp(window, false)
+                    toys.sounds.play("switch_off")
+                    delay(300)
+                }
+                delay(150)
+                toys.sayLine("tune_your_turn")
+                Prompt.again = { present("tune_listen") }
+            }
+            showing = false
+        }
+    }
+
+    val challenges = rememberChallenges("house", top = 3) { level ->
+        sequence = houseSequence(level, sequence.firstOrNull(), Random)
+        present("tune_listen")
+    }
     Canvas(
         Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 6.dp).onSizeChanged { area = it }.onEachDown { p ->
             val w = area.width.toFloat()
@@ -78,6 +135,7 @@ fun HouseBoard() {
                 val r = windowRect(idx, w, h)
                 p.x in (r.left - w * 0.05f)..(r.right + w * 0.05f) && p.y in (r.top - h * 0.03f)..(r.bottom + h * 0.1f)
             } ?: return@onEachDown
+            if (showing) return@onEachDown
             on[i] = !on[i]
             toys.sounds.hush()
             scope.launch { light[i].animateTo(if (on[i]) 1f else 0f, tween(if (on[i]) 260 else 600)) }
@@ -92,6 +150,16 @@ fun HouseBoard() {
             } else {
                 toys.sounds.play("switch_off")
                 toys.buzz.play(Feel.CLICK_OFF)
+            }
+            if (on[i] && challenges.asking) {
+                if (i == sequence.getOrNull(progress)) {
+                    progress++
+                    if (progress == sequence.size) challenges.right()
+                } else {
+                    challenges.wrong()
+                    progress = 0
+                    if (sequence.size == 1) scope.launch { delay(900); if (on[i]) lamp(i, false) } else present("tune_hint", afterMs = 600L)
+                }
             }
         },
     ) {

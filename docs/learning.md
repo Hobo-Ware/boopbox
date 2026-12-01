@@ -446,7 +446,9 @@ Drag a car over bumpy hills (a buzz per bump), open a zipper (a tick per tooth),
 
 ### 9. Light switch house
 
-Four windows with switches. Flip a light on to wake an animal. Flip it off and it sleeps.
+Four windows with switches. Flip a light on to wake an animal. Flip it off and it sleeps. After a while the
+voice plays an animal sound and asks "Who says this?"; the child lights that window. Later two, then three
+windows light up in turn and the child taps them in the same order. The level is saved per age.
 
 - **May help practise:** cause and effect, on and off, day and night, the idea that actions have
   reliable results.
