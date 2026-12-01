@@ -42,6 +42,7 @@ import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.rememberFloaters
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -63,9 +64,12 @@ internal fun fishTarget(level: Int, rng: Random): Int = when (level) {
 }
 
 private const val MAX_FISH = 8
+private const val SWIM_LAP_MS = 9000
+private const val SWIM_REACH = 0.05f
 
 private class Fish(val color: FishColor, val home: Offset, val seed: Float) {
     var inBowl by mutableStateOf(false)
+    var inNet by mutableStateOf(false)
     var slot by mutableIntStateOf(-1)
     val fly = Animatable(0f)
     var from = Offset.Zero
@@ -91,8 +95,12 @@ fun FishBoard() {
     var area by remember { mutableStateOf(IntSize.Zero) }
     var net by remember { mutableStateOf<Offset?>(null) }
     val floaters = rememberFloaters()
-    val bob by rememberInfiniteTransition(label = "bob").animateFloat(
+    val waves = rememberInfiniteTransition(label = "water")
+    val bob by waves.animateFloat(
         0f, 6.283f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "bob",
+    )
+    val swim by waves.animateFloat(
+        0f, 6.283f, infiniteRepeatable(tween(SWIM_LAP_MS, easing = LinearEasing), RepeatMode.Restart), label = "swim",
     )
 
     LaunchedEffect(round) {
@@ -111,7 +119,9 @@ fun FishBoard() {
     val tick = Offset(w - unit * 0.13f, h - unit * 0.13f)
     val tickR = unit * 0.085f
 
-    fun home(f: Fish) = Offset(f.home.x * w, f.home.y * h)
+    fun home(f: Fish) = Offset((f.home.x + sin(swim + f.seed) * SWIM_REACH).coerceIn(0.11f, 0.89f) * w, f.home.y * h)
+    fun netHead(at: Offset) = Offset(at.x, at.y - fishBox * 0.2f)
+    fun carried() = fish.firstOrNull { it.inNet }
     fun slotAt(i: Int): Offset {
         val col = i % 4
         val row = i / 4
@@ -130,10 +140,25 @@ fun FishBoard() {
         scope.launch { last.fly.snapTo(0f); last.fly.animateTo(1f, tween(650)) }
     }
 
-    fun catch(f: Fish) {
+    fun scoop(f: Fish) {
+        f.inNet = true
+        toys.sounds.play("whoosh", volume = 0.4f, rate = 1.2f)
+        toys.buzz.play(Feel.SOFT)
+    }
+
+    fun letGo(f: Fish, from: Offset) {
+        f.inNet = false
+        f.from = from
+        f.to = home(f)
+        toys.sounds.play("whoosh", volume = 0.4f, rate = 0.8f)
+        scope.launch { f.fly.snapTo(0f); f.fly.animateTo(1f, tween(650)) }
+    }
+
+    fun drop(f: Fish, from: Offset) {
+        f.inNet = false
         f.inBowl = true
         f.slot = (inBowl().map { it.slot }.maxOrNull() ?: -1) + 1
-        f.from = home(f)
+        f.from = from
         f.to = slotAt(f.slot)
         val n = inBowl().size
         toys.sounds.play("blow", volume = 0.55f, rate = 0.9f + Random.nextFloat() * 0.2f)
@@ -172,21 +197,33 @@ fun FishBoard() {
 
     val handler = remember(round, area) {
         object : Fingers {
-            val holding = HashSet<PointerId>()
+            var holder: PointerId? = null
             fun sweep(at: Offset) {
                 net = at
-                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - at).getDistance() < fishBox * 0.6f }?.let { catch(it) }
+                val inNet = carried()
+                if (inNet != null) {
+                    if ((at - bowl).getDistance() < bowlBox * 0.42f) drop(inNet, netHead(at))
+                    return
+                }
+                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - at).getDistance() < fishBox * 0.6f }?.let { scoop(it) }
             }
             override fun down(id: PointerId, at: Offset) {
-                if (solved) return
+                if (solved || holder != null) return
                 when {
                     counting && (at - tick).getDistance() < tickR * 1.3f -> check()
                     (at - bowl).getDistance() < bowlBox * 0.45f -> release()
-                    else -> { holding += id; sweep(at) }
+                    else -> { holder = id; sweep(at) }
                 }
             }
-            override fun move(id: PointerId, at: Offset) { if (id in holding && !solved) sweep(at) }
-            override fun up(id: PointerId) { holding -= id; if (holding.isEmpty()) net = null }
+            override fun move(id: PointerId, at: Offset) { if (id == holder && !solved) sweep(at) }
+            override fun up(id: PointerId) {
+                if (id != holder) return
+                holder = null
+                val at = net
+                net = null
+                val inNet = carried()
+                if (inNet != null && at != null) letGo(inNet, netHead(at))
+            }
         }
     }
 
@@ -194,7 +231,7 @@ fun FishBoard() {
         if (area.width == 0) return@Canvas
         drawRipples(w, h, bowl.y - bowlBox * 0.5f, bob)
         Art["fishbowl"]?.let { drawSprite(it, bowl, bowlBox) }
-        fish.forEach { f ->
+        fish.filter { !it.inNet }.forEach { f ->
             val picture = Art[f.color.picture] ?: Art["fish"] ?: return@forEach
             val t = f.fly.value
             val resting = if (f.inBowl) slotAt(f.slot) else home(f)
@@ -204,14 +241,22 @@ fun FishBoard() {
             } else resting
             val size = if (f.inBowl && !f.fly.isRunning) fishBox * 0.5f else if (f.fly.isRunning) fishBox * (if (f.inBowl) 1f - 0.5f * t else 0.5f + 0.5f * t) else fishBox
             val sway = if (f.fly.isRunning) 0f else sin(bob + f.seed)
-            scale(if (f.seed > 3f) -1f else 1f, 1f, p) {
+            val swimmingRight = !f.inBowl && cos(swim + f.seed) > 0f
+            scale(if (swimmingRight) -1f else 1f, 1f, p) {
                 rotate(sway * 6f + if (f.fly.isRunning) t * 30f else 0f, p) {
                     drawSprite(picture, Offset(p.x, p.y + sway * unit * 0.01f), size, shadow = !f.inBowl)
                 }
             }
         }
         if (counting) drawTick(tick, tickR)
-        net?.let { at -> Art["net"]?.let { drawSprite(it, Offset(at.x, at.y - fishBox * 0.35f), fishBox * 1.2f, shadow = false) } }
+        net?.let { at ->
+            Art["net"]?.let { drawSprite(it, Offset(at.x, at.y - fishBox * 0.45f), fishBox * 1.6f, shadow = false) }
+            carried()?.let { f ->
+                val picture = Art[f.color.picture] ?: Art["fish"] ?: return@let
+                val head = netHead(at)
+                rotate(-60f + sin(bob * 4f) * 12f, head) { drawSprite(picture, head, fishBox * 0.75f, shadow = false) }
+            }
+        }
         drawFloaters(floaters, fishBox * 0.3f)
     }
 }
