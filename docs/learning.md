@@ -346,7 +346,9 @@ At the top level three more animals join (cat, chick, frog). The level is saved 
 
 ### 3. Peekaboo
 
-A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo".
+A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo". After a while the voice plays an animal sound and asks "Who
+says this?"; the child lifts the cover they think hides it. Later the covers swap places first, and at the
+top level two more covers join (a basket with a duck, a sack with a pig). The level is saved per age.
 
 - **May help practise:** object permanence (things still exist when hidden), anticipation, cause and
   effect, finding hidden things.
