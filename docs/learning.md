@@ -513,6 +513,10 @@ A busy-board panel with four real-feeling controls: a flip switch that lights a 
 row of coloured lights, a knob that spins a fan faster the further it turns, and three colour buttons (red,
 yellow, blue) that mix the colour of a bulb.
 
+After a while the voice asks to count to a number and the child slides the lights until that many are lit,
+then lets go. It starts with one to three lights and the target light outlined, then up to six lights, then
+no outline. The other three controls stay free play.
+
 - **May help practise:** cause and effect with controls that each work differently (flip, slide, turn,
   press), more and less (the slider and knob), and early colour mixing (red and yellow make orange).
 - **Ages:** about 1 to 4. Colour mixing is for the older end.
