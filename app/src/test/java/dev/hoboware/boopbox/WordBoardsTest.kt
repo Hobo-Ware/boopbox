@@ -85,7 +85,7 @@ class WordBoardsTest {
         for (language in Language.entries) {
             val lang = language.id
             val voice = if (lang == "en") "voice" else "voice/$lang"
-            val voiced = lang in setOf("en", "ro")
+            val voiced = lang in setOf("en", "ro", "ru")
             val used = Words.rhymes.getValue(lang).flatten() + Words.firstSounds.getValue(lang).values.flatten() +
                 Words.letterSounds.getValue(lang).map { it.second } + (Words.homes + Words.babies).flatMap { listOf(it.first, it.second) }
             used.toSet().forEach { id ->
