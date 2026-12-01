@@ -12,7 +12,7 @@ import kotlin.random.Random
 
 class FishBoardTest {
     private val assets = File("src/main/assets")
-    private val voiced = Language.entries.filter { it.id in setOf("en") }
+    private val voiced = Language.entries.filter { it.id in setOf("en", "ro") }
 
     private fun voiceDir(language: Language) =
         if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")

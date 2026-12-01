@@ -17,7 +17,7 @@ import java.io.File
 
 class AssetsTest {
     private val assets = File("src/main/assets")
-    private val voiced = Language.entries.filter { it.id in setOf("en") }
+    private val voiced = Language.entries.filter { it.id in setOf("en", "ro") }
 
     @Test
     fun boardIdsAreUnique() {
@@ -69,7 +69,7 @@ class AssetsTest {
 
     @Test
     fun everyLanguageSpeaksEveryLine() {
-        val ownWords = listOf("letter_", "lname_", "lsound_", "sw_", "rw_", "sent_", "story_")
+        val ownWords = listOf("letter_", "lname_", "lsound_", "sw_", "rw_", "sent_", "story_", "noun_")
         fun shared(files: Array<String>?) = files.orEmpty().filter { it.endsWith(".ogg") && ownWords.none { p -> it.startsWith(p) } }.toSet()
         val english = shared(File(assets, "voice").list())
         voiced.filter { it != Language.EN }.forEach { language ->
