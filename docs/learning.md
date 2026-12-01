@@ -103,7 +103,7 @@ counted again, and the voice says so. Then the child picks how many there were.
 
 ### Go fishing
 
-Fish swim in a pond. Sweep the net over a fish and it jumps into the bowl. The voice asks for a number,
+Fish swim in a pond. Scoop a fish with the net and carry it to the bowl. The voice asks for a number,
 such as "Put three fish in the bowl", counts each fish that lands, and the child taps the tick when done.
 Too few or too many gets a gentle hint, and tapping the bowl lets a fish swim back out.
 - **May help practise:** counting out a given number of things and stopping there (K.CC.B.5).
@@ -545,8 +545,9 @@ speed and direction, and a flick keeps them coasting for a moment.
 
 ### 17. Go fishing
 
-Sweep a net over the fish in the pond and each one jumps into a fishbowl while the voice names its colour.
-Tap the bowl and a fish swims back out. When every fish is in the bowl, they all swim back for another go.
+Fish swim back and forth in the pond. Scoop one with the net, carry it to the fishbowl and it drops in
+while the voice names its colour. Let go away from the bowl and the fish swims home. Tap the bowl and a
+fish swims back out. When every fish is in the bowl, they all swim back for another go.
 
 - **May help practise:** finger control while dragging, hand-eye coordination, cause and effect, and colour
   words.
