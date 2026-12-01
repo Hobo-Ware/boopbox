@@ -11,6 +11,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,8 +38,10 @@ import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.wiggle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.min
+import kotlin.random.Random
 import kotlin.math.roundToInt
 
 private data class ShapeToy(val shape: String, val color: String)
@@ -51,6 +54,24 @@ private val shapeToys = listOf(
     ShapeToy("heart", "pink"),
     ShapeToy("oval", "purple"),
 )
+
+private val lookAlikes = setOf("circle", "oval")
+
+internal fun shapeCount(round: Int) = listOf(2, 3, 4, 6)[round.coerceAtMost(3)]
+
+internal fun shapeSlots(n: Int): List<Pair<Float, Float>> = when (n) {
+    2 -> listOf(0.3f to 0.5f, 0.7f to 0.5f)
+    3 -> listOf(0.2f to 0.5f, 0.5f to 0.5f, 0.8f to 0.5f)
+    4 -> listOf(0.3f to 0.25f, 0.7f to 0.25f, 0.3f to 0.75f, 0.7f to 0.75f)
+    else -> listOf(0.2f, 0.5f, 0.8f).let { xs -> xs.map { it to 0.25f } + xs.map { it to 0.75f } }
+}
+
+private fun pickToys(n: Int, rng: Random): List<ShapeToy> {
+    while (true) {
+        val pick = shapeToys.shuffled(rng).take(n)
+        if (n >= 4 || pick.count { it.shape in lookAlikes } < 2) return pick
+    }
+}
 
 private class Piece(val toy: ShapeToy, val home: Offset, val hole: Offset) {
     val at = Animatable(home, Offset.VectorConverter)
@@ -68,22 +89,43 @@ fun ShapesBoard() {
     val scope = rememberCoroutineScope()
     val floaters = rememberFloaters()
     var area by remember { mutableStateOf(IntSize.Zero) }
-    val pieces = remember(area) {
+    var round by remember { mutableIntStateOf(0) }
+    var solved by remember(round) { mutableStateOf(false) }
+    val scattered = round >= 4
+    val count = shapeCount(round)
+    val boxShare = when (count) { 2 -> 0.3f; 3 -> 0.26f; 4 -> 0.28f; else -> 0.27f }
+    val pieces = remember(area, round) {
         if (area == IntSize.Zero) return@remember emptyList()
         val w = area.width.toFloat()
         val h = area.height.toFloat()
-        val cols = listOf(0.2f, 0.5f, 0.8f)
-        shapeToys.mapIndexed { i, toy ->
-            val hole = Offset(w * cols[i % 3], h * (0.13f + 0.2f * (i / 3)))
-            val homeOrder = listOf(4, 0, 5, 2, 1, 3)[i]
-            val home = Offset(w * cols[homeOrder % 3], h * (0.64f + 0.22f * (homeOrder / 3)))
-            Piece(toy, home, hole)
+        val slots = shapeSlots(count)
+        val homes = slots.indices.shuffled().let { order -> if (count > 1 && order == slots.indices.toList()) order.reversed() else order }
+        pickToys(count, Random).mapIndexed { i, toy ->
+            val (hx, hy) = slots[i]
+            val jitter = if (scattered) Offset((Random.nextFloat() - 0.5f) * w * 0.08f, (Random.nextFloat() - 0.5f) * h * 0.05f) else Offset.Zero
+            val hole = Offset(w * hx, h * (0.04f + 0.36f * hy)) + jitter
+            val (sx, sy) = slots[homes[i]]
+            Piece(toy, Offset(w * sx, h * (0.56f + 0.34f * sy)), hole)
         }
     }
+
+    fun finish() {
+        solved = true
+        scope.launch {
+            delay(350)
+            toys.sounds.play("chime", volume = 0.7f)
+            pieces.forEach { floaters.burst(it.hole, Color(0xFFF2C14B), FloaterKind.STAR, count = 2) }
+            toys.cheer(afterMs = 500)
+            delay(NEXT_ROUND_MS + 900)
+            round++
+        }
+    }
+
     val handler = remember(pieces) {
         object : Fingers {
             override fun down(id: PointerId, at: Offset) {
-                val box = area.width * 0.27f
+                if (solved) return
+                val box = area.width * boxShare
                 val piece = pieces.filter { it.heldBy == null }.minByOrNull { (it.at.value - at).getDistance() } ?: return
                 if ((piece.at.value - at).getDistance() > box * 0.6f) return
                 piece.heldBy = id
@@ -106,7 +148,7 @@ fun ShapesBoard() {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
                 piece.heldBy = null
                 scope.launch { piece.lift.animateTo(0f, spring(stiffness = 500f)) }
-                val near = (piece.at.value - piece.hole).getDistance() < area.width * 0.16f
+                val near = (piece.at.value - piece.hole).getDistance() < area.width * if (scattered) 0.11f else 0.16f
                 when {
                     near -> {
                         piece.placed = true
@@ -115,6 +157,7 @@ fun ShapesBoard() {
                         floaters.burst(piece.hole, Color(0xFFF2C14B), FloaterKind.STAR)
                         toys.sounds.play("fit")
                         toys.buzz.play(Feel.SETTLE)
+                        if (pieces.all { it.placed }) finish()
                     }
                     piece.moved > area.width * 0.04f -> {
                         scope.launch { piece.at.animateTo(piece.home, spring(dampingRatio = 0.7f, stiffness = 180f)) }
@@ -130,7 +173,7 @@ fun ShapesBoard() {
         }
     }
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(pieces, handler)) {
-        val box = size.width * 0.27f
+        val box = size.width * boxShare
         val trayTop = size.height * 0.02f
         val trayHeight = size.height * 0.44f
         drawFeltRoundRect(Color(0xFF9DBBD8), Offset(size.width * 0.04f, trayTop), Size(size.width * 0.92f, trayHeight), size.width * 0.08f, 0.6f)
