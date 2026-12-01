@@ -84,6 +84,10 @@ This follows the idea of keeping tasks just beyond what a child can already do a
 proximal development"), and research-based learning trajectories for early maths that step through
 ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
 
+**No spoken tasks for toddlers.** The voice asks a task ("Where is the cow?") only in the preschool and school
+age groups. At 1 to 2 a child is still learning the words themselves, so a toddler board only names what the
+child taps. Its other levels (more shapes, more fish) still grow.
+
 ## Preschool games (3 to 4)
 
 The sources for this group:

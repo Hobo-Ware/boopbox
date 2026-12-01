@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Ladder
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.Toys
@@ -51,6 +52,8 @@ internal fun childIsPlaying(now: Long, lastTouchAt: Long) = now - lastTouchAt < 
 
 private const val PLAYING_WINDOW_MS = 8_000L
 
+internal fun asksTasks(age: Age) = age != Age.TODDLER
+
 internal class ChallengeTiming(val firstAfterMs: Long = 20_000L, val gapMs: Long = 15_000L, val repeatAfterMs: Long = 12_000L, val giveUpAfterMs: Long = 25_000L)
 
 @Composable
@@ -60,6 +63,7 @@ internal fun rememberChallenges(game: String, top: Int, timing: ChallengeTiming 
     val challenges = remember(ladder) { Challenges(ladder, toys) }
     val currentAsk by rememberUpdatedState(ask)
     LaunchedEffect(challenges) {
+        if (!asksTasks(toys.prefs.age)) return@LaunchedEffect
         delay(timing.firstAfterMs)
         while (true) {
             while (!childIsPlaying(SystemClock.elapsedRealtime(), PlayClock.lastTouchAt)) delay(500L)
