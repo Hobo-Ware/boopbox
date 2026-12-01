@@ -511,6 +511,9 @@ small picture of something that starts with it, and a voice says it: "A is for a
 second page has emoji keys: animals, weather, food and faces. Each one is named, and the animals make their
 real sound first. The page clears itself after six.
 
+After a while, while the letter page is showing, the voice asks "Where is the B?". At first the key glows,
+then it does not, and last it asks three letters one after another. Only letters with a recorded name are asked.
+
 - **May help practise:** pointing and pressing with one finger, noticing that letters are different shapes,
   linking a letter to a familiar picture, and the cause and effect of "I press, it appears". The emoji page
   is free play with familiar pictures.
