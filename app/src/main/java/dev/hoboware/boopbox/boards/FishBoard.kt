@@ -140,7 +140,7 @@ fun FishBoard() {
     val tickR = unit * 0.085f
 
     fun home(f: Fish) = Offset((f.home.x + sin(swim + f.seed) * swimming.reach).coerceIn(0.11f, 0.89f) * w, f.home.y * h)
-    fun netHead(at: Offset) = Offset(at.x, at.y - fishBox * 0.2f)
+    fun netHead(at: Offset) = Offset(at.x, at.y - fishBox * NET_REACH)
     fun carried() = fish.firstOrNull { it.inNet }
     fun slotAt(i: Int): Offset {
         val layout = bowlLayout(fish.size)
@@ -225,10 +225,10 @@ fun FishBoard() {
                 net = at
                 val inNet = carried()
                 if (inNet != null) {
-                    if ((at - bowl).getDistance() < bowlBox * 0.42f) drop(inNet, netHead(at))
+                    if ((netHead(at) - bowl).getDistance() < bowlBox * 0.42f || (at - bowl).getDistance() < bowlBox * 0.42f) drop(inNet, netHead(at))
                     return
                 }
-                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - at).getDistance() < fishBox * swimming.catchReach }?.let { scoop(it) }
+                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - netHead(at)).getDistance() < fishBox * swimming.catchReach }?.let { scoop(it) }
             }
             override fun down(id: PointerId, at: Offset) {
                 if (solved || holder != null) return
@@ -273,7 +273,10 @@ fun FishBoard() {
         }
         if (counting) drawTick(tick, tickR)
         net?.let { at ->
-            Art["net"]?.let { drawSprite(it, Offset(at.x, at.y - fishBox * 0.45f), fishBox * 1.6f, shadow = false) }
+            Art["net"]?.let {
+                val middle = Offset(at.x, at.y - fishBox * NET_LENGTH / 2f)
+                rotate(180f, middle) { drawSprite(it, middle, fishBox * NET_LENGTH, shadow = false) }
+            }
             carried()?.let { f ->
                 val picture = Art[f.color.picture] ?: Art["fish"] ?: return@let
                 val head = netHead(at)
@@ -311,3 +314,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTick(at: Offset
     }
     drawPath(mark, Color(0xFF2E4A2A), style = Stroke(r * 0.2f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
 }
+
+private const val NET_LENGTH = 1.9f
+private const val NET_REACH = 0.95f
