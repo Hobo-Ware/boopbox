@@ -183,7 +183,7 @@ fun HouseBoard() {
             val corner = CornerRadius(r.width * 0.12f)
             drawRoundRect(Color(0xFF8A5A3B), r.topLeft - Offset(8f, 8f), Size(r.width + 16f, r.height + 16f), CornerRadius(r.width * 0.14f))
             drawRoundRect(
-                Brush.radialGradient(listOf(lerp(night, Color(0xFFFFF4D2), l), lerp(night, day, l)), r.center, r.maxDimension * 0.7f),
+                Brush.radialGradient(listOf(lerp(night, Color(0xFFFFF4D2), l), lerp(night, day, l)), r.center, (r.maxDimension * 0.7f).coerceAtLeast(1f)),
                 r.topLeft, r.size, corner,
             )
             clipRect(r.left, r.top, r.right, r.bottom) {

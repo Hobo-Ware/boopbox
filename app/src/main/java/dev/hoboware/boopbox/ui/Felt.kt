@@ -68,6 +68,7 @@ enum class Finish(val textureScale: Float) {
 private typealias Shape = DrawScope.(brush: Brush, alpha: Float, blend: BlendMode, style: DrawStyle) -> Unit
 
 private fun DrawScope.drawFinished(color: Color, strength: Float, bounds: Rect, shape: Shape) {
+    if (bounds.width <= 0f || bounds.height <= 0f) return
     val finish = Finish.current
     val reach = maxOf(bounds.width, bounds.height)
     val small = 1f - 0.75f * ((reach - 220f) / 600f).coerceIn(0f, 1f)

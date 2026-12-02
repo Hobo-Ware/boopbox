@@ -126,7 +126,7 @@ fun BubblesBoard() {
                 }
             } else {
                 val grow = ((now - b.born) / 220f).coerceIn(0f, 1f)
-                val r = b.r * (0.4f + 0.6f * grow)
+                val r = (b.r * (0.4f + 0.6f * grow)).coerceAtLeast(1f)
                 val tint = Color.hsv(360f * b.hue, 0.35f, 1f)
                 drawCircle(
                     Brush.radialGradient(

@@ -115,7 +115,7 @@ private fun LampSwitch() {
         val lampAt = Offset(center.x, size.height * 0.36f)
         if (glow > 0f) {
             drawCircle(
-                Brush.radialGradient(listOf(Warm.copy(alpha = 0.75f * glow), Warm.copy(alpha = 0f)), lampAt, size.minDimension * 0.5f),
+                Brush.radialGradient(listOf(Warm.copy(alpha = 0.75f * glow), Warm.copy(alpha = 0f)), lampAt, (size.minDimension * 0.5f).coerceAtLeast(1f)),
                 size.minDimension * 0.5f, lampAt,
             )
         }
