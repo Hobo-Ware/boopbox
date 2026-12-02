@@ -80,6 +80,11 @@ internal fun pictureTask(
     return PictureTask(shown, prompt, options, options.indexOf(answer), hint, hints)
 }
 
+private fun otherPictures(level: Int, pool: List<String>, picked: Set<String>, lookalikes: List<String>, rng: Random): List<String> {
+    val trap = if (level >= 3) lookalikes.shuffled(rng).take(1) else emptyList()
+    return trap + pickOthers(pool, picked + trap, (if (level >= 2) 3 else 2) - trap.size, rng)
+}
+
 private fun startsLike(lang: String, word: String) = Words.firstSounds.getValue(lang).values.firstOrNull { word in it }.orEmpty()
 
 private fun rhymesWith(lang: String, word: String) = Words.rhymes.getValue(lang).firstOrNull { word in it }.orEmpty()
@@ -94,8 +99,7 @@ internal fun rhymeTask(lang: String, level: Int, rng: Random): PictureTask {
     val group = chosen.shuffled(rng)
     val pool = groups.filter { it != chosen && !tooClose(chosen, it, near) }.flatten()
     val sameStart = startsLike(lang, group[0]).filter { it in pool }
-    val trap = if (level >= 3) sameStart.shuffled(rng).take(1) else emptyList()
-    val others = trap + pickOthers(pool, group.toSet() + trap, (if (level >= 2) 3 else 2) - trap.size, rng)
+    val others = otherPictures(level, pool, group.toSet(), sameStart, rng)
     val hints = others.filter { it in sameStart }.associate { Cue.Picture(it) as Cue to "rhyme_hint_start" }
     return pictureTask(Cue.Picture(group[0]), listOf("rhyme_q", noun(group[0])), Cue.Picture(group[1]), others.map { Cue.Picture(it) }, "rhyme_hint", rng, hints)
 }
@@ -107,8 +111,7 @@ internal fun firstSoundTask(lang: String, level: Int, rng: Random): PictureTask 
     val words = sounds.getValue(sound).shuffled(rng)
     val pool = sounds.filter { (k, _) -> k != sound && !tooClose(listOf(sound), listOf(k), near) }.values.flatten()
     val sameEnd = rhymesWith(lang, words[0]).filter { it in pool }
-    val trap = if (level >= 3) sameEnd.shuffled(rng).take(1) else emptyList()
-    val others = trap + pickOthers(pool, words.toSet() + trap, (if (level >= 2) 3 else 2) - trap.size, rng)
+    val others = otherPictures(level, pool, words.toSet(), sameEnd, rng)
     val hints = others.filter { it in sameEnd }.associate { Cue.Picture(it) as Cue to "sound_hint_end" }
     return pictureTask(Cue.Picture(words[0]), listOf("first_sound_q", noun(words[0])), Cue.Picture(words[1]), others.map { Cue.Picture(it) }, "sound_hint", rng, hints)
 }
