@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
@@ -44,7 +45,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-internal data class ShapeToy(val shape: String, val color: String, val picture: String = shape, val symmetry: Int = 360)
+internal data class ShapeToy(val shape: String, val color: String, val picture: String = shape, val symmetry: Int = 360, val widthScale: Float = 1f)
 
 internal val classicShapes = listOf(
     ShapeToy("circle", "red", symmetry = 90),
@@ -56,7 +57,7 @@ internal val classicShapes = listOf(
 )
 
 internal val extraShapes = listOf(
-    ShapeToy("diamond", "orange", "shape_diamond", symmetry = 90),
+    ShapeToy("diamond", "orange", "shape_diamond", symmetry = 180, widthScale = 0.7f),
     ShapeToy("rectangle", "brown", "shape_rectangle", symmetry = 180),
     ShapeToy("moon", "white", "shape_moon"),
     ShapeToy("hexagon", "black", "shape_hexagon", symmetry = 180),
@@ -223,11 +224,13 @@ fun ShapesBoard() {
         pieces.forEach { piece ->
             val image = Art[piece.toy.picture] ?: return@forEach
             rotate(piece.holeAngle.toFloat(), piece.hole) {
-                if (level.outlines) {
-                    drawHole(image, piece.hole, box * 1.08f, Color(0xFF3D5A78), 0.75f)
-                    drawHole(image, piece.hole, box * 0.92f, tray, 1f)
-                } else {
-                    drawHole(image, piece.hole, box, Color(0xFF3D5A78), 0.55f)
+                scale(piece.toy.widthScale, 1f, piece.hole) {
+                    if (level.outlines) {
+                        drawHole(image, piece.hole, box * 1.08f, Color(0xFF3D5A78), 0.75f)
+                        drawHole(image, piece.hole, box * 0.92f, tray, 1f)
+                    } else {
+                        drawHole(image, piece.hole, box, Color(0xFF3D5A78), 0.55f)
+                    }
                 }
             }
         }
@@ -235,7 +238,9 @@ fun ShapesBoard() {
             val image = Art[piece.toy.picture] ?: return@forEach
             val p = piece.at.value
             rotate(piece.turn.value + piece.wiggle.value * 12f, p) {
-                drawSprite(image, p, box * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
+                scale(piece.toy.widthScale, 1f, p) {
+                    drawSprite(image, p, box * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
+                }
             }
         }
         drawFloaters(floaters, box * 0.45f)
