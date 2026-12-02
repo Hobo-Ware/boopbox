@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -41,8 +42,10 @@ import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.random.Random
 
 internal data class ShapeToy(val shape: String, val color: String, val picture: String = shape, val symmetry: Int = 360, val widthScale: Float = 1f)
@@ -216,8 +219,7 @@ fun ShapesBoard() {
             rotate(piece.holeAngle.toFloat(), piece.hole) {
                 scale(piece.toy.widthScale, 1f, piece.hole) {
                     if (level.outlines) {
-                        drawHole(image, piece.hole, box * 1.08f, Color(0xFF3D5A78), 0.75f)
-                        drawHole(image, piece.hole, box * 0.92f, tray, 1f)
+                        drawOutlineHole(image, piece.hole, box, Color(0xFF3D5A78).copy(alpha = 0.75f).compositeOver(tray), tray)
                     } else {
                         drawHole(image, piece.hole, box, Color(0xFF3D5A78), 0.55f)
                     }
@@ -235,6 +237,17 @@ fun ShapesBoard() {
         }
         drawFloaters(floaters, box * 0.45f)
     }
+}
+
+private const val OUTLINE_STEPS = 16
+
+private fun DrawScope.drawOutlineHole(image: ImageBitmap, at: Offset, box: Float, ink: Color, fill: Color) {
+    val width = box * 0.045f
+    repeat(OUTLINE_STEPS) { i ->
+        val angle = i * 2.0 * Math.PI / OUTLINE_STEPS
+        drawHole(image, at + Offset((cos(angle) * width).toFloat(), (sin(angle) * width).toFloat()), box * 0.96f, ink, 1f)
+    }
+    drawHole(image, at, box * 0.96f, fill, 1f)
 }
 
 private fun DrawScope.drawHole(image: ImageBitmap, at: Offset, box: Float, tint: Color, alpha: Float) {
