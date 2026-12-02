@@ -6,15 +6,12 @@ Plug it in once, and the phone becomes one thing: big buttons to press, numbers
 that talk, animals that make noises and switches to flip. No calls, no browser,
 no ads, no notifications, no way out for small fingers.
 
-![Five boopbox boards: counting ladybugs, peekaboo, a light switch house, a xylophone and a pretend phone call](docs/screens.webp)
+![Five boopbox boards: counting ladybugs, peekaboo, a felt house with animals in its windows, a xylophone and a pretend phone call](docs/screens.webp)
 
-Seventeen boards made of soft felt toys: counting ladybugs, typing letters and
-emojis, animal friends,
-peekaboo, feelings, shapes and colours, a xylophone, two boards to feel with
-your fingers (a beating heart, a purring cat, a bumpy road, a zipper), a light
-switch house, a panel of switches and knobs, a picture puzzle, spinning gears,
-bubbles, finger paint, fishing with a net and a pretend phone. No points, no prizes,
-no way to fail, nothing that plays by itself.
+Eleven toddler boards made of soft felt toys: counting ladybugs, animal
+friends, peekaboo, feelings, shapes and colours, colour sort, a xylophone, a
+panel of switches and knobs, a picture puzzle, finger paint and a pretend phone.
+No points, no prizes, no way to fail, nothing that plays by itself.
 
 It grows with the child. A grown-up picks an age group: Toddler (1 to 2),
 Preschool (3 to 4) or School (5 to 7). Each group gets its own games, picked
