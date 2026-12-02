@@ -1,10 +1,5 @@
 package dev.hoboware.boopbox.ui
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.getValue
@@ -143,18 +138,4 @@ fun DrawScope.drawSprite(
         alpha = alpha,
         filterQuality = FilterQuality.Medium,
     )
-}
-
-@Composable
-fun Sprite(name: String, modifier: Modifier = Modifier, shadow: Boolean = true) {
-    val image = Art[name]
-    Canvas(modifier) {
-        if (image != null) drawSprite(image, center, min(size.width, size.height) * 0.92f, shadow = shadow)
-    }
-}
-
-@Composable
-fun FeltBox(color: Color, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val feltModifier = remember(color) { Modifier.felt(color) }
-    Box(modifier.then(feltModifier), content = content)
 }

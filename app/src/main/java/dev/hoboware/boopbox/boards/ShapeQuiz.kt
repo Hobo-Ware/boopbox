@@ -37,9 +37,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class FlatShape(val id: String, val corners: Int) {
-    CIRCLE("circle", 0), SQUARE("square", 4), TRIANGLE("triangle", 3),
-    RECTANGLE("rectangle", 4), OVAL("oval", 0), STAR("star", 10), HEART("heart", 0),
+enum class FlatShape(val id: String) {
+    CIRCLE("circle"), SQUARE("square"), TRIANGLE("triangle"),
+    RECTANGLE("rectangle"), OVAL("oval"), STAR("star"), HEART("heart"),
 }
 
 class ShapeCard(val shape: FlatShape, val turn: Float, val stretch: Float, val color: Color)

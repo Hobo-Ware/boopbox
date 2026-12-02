@@ -15,8 +15,6 @@ class Buzz(context: Context, private val prefs: Prefs) {
             context.getSystemService(Vibrator::class.java)
         }
 
-    val available get() = vibrator?.hasVibrator() == true
-
     fun pulse(ms: Long) {
         if (!prefs.vibration) return
         vibrator?.vibrate(VibrationEffect.createOneShot(ms.coerceIn(8, 400), VibrationEffect.DEFAULT_AMPLITUDE))

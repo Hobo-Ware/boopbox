@@ -61,7 +61,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.BoardContent
@@ -438,6 +437,3 @@ fun Modifier.stitched(color: Color, radius: androidx.compose.ui.unit.Dp): Modifi
 
 @Composable
 fun Gap(height: Int) = Spacer(Modifier.height(height.dp))
-
-@Composable
-fun dpToPx(dp: Float): Float = with(LocalDensity.current) { dp.dp.toPx() }
