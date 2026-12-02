@@ -53,6 +53,5 @@ object SchoolWords {
     val feelings: List<String> = listOf("proud", "frustrated", "nervous", "worried", "excited", "disappointed", "calm", "mixed")
     val nearFeelings: List<Pair<String, String>> = listOf("nervous" to "worried", "nervous" to "excited", "frustrated" to "disappointed")
     val calm: List<String> = listOf("breathe", "squeeze", "count", "hug")
-    val sinkFloat: List<Pair<String, Boolean>> = listOf("apple" to true, "banana" to true, "balloon" to true, "leaf" to true, "cork" to true, "feather" to true, "pinecone" to true, "icecube" to true, "coin" to false, "key" to false, "stone" to false, "ring" to false, "anchor" to false, "marble" to false, "nail" to false, "magnet" to false)
     val lifeCycles: Map<String, List<String>> = mapOf("frog" to listOf("frogspawn", "tadpole", "froglet", "frog"), "butterfly" to listOf("butterflyeggs", "caterpillar", "chrysalis", "butterfly"), "plant" to listOf("seed", "sprout", "plant", "daisy"))
 }
