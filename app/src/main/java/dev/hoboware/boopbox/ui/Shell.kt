@@ -79,6 +79,7 @@ class RestClock {
     var state by mutableStateOf(Rest.AWAKE)
     var restingSince = 0L
     var screenSleptAt = 0L
+    var day by mutableLongStateOf(LocalDate.now().toEpochDay())
 }
 
 interface Grownup {
@@ -104,14 +105,8 @@ fun BoopboxApp(
 ) {
     val toys = LocalToys.current
     val prefs = toys.prefs
-    var day by remember { mutableLongStateOf(LocalDate.now().toEpochDay()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60_000)
-            day = LocalDate.now().toEpochDay()
-        }
-    }
-    val look = Look.of(prefs.look, day)
+    val clock = remember { RestClock() }
+    val look = Look.of(prefs.look, clock.day)
     val context = LocalContext.current
     LaunchedEffect(look) {
         Art.useTheme(context, look.id)
@@ -122,11 +117,10 @@ fun BoopboxApp(
         withContext(Dispatchers.IO) { toys.sounds.useLanguage(prefs.language) }
     }
     val shown = shownBoards(prefs.age, prefs.hiddenBoards)
-    val boards = todaysBoards(shown, prefs.boardsPerDay, day)
+    val boards = todaysBoards(shown, prefs.boardsPerDay, clock.day)
     var current by rememberSaveable { mutableStateOf(boards.first().id) }
     val board = boards.firstOrNull { it.id == current } ?: boards.first()
     LaunchedEffect(board) { Prompt.again = null }
-    val clock = remember { RestClock() }
     var parentOpen by remember { mutableStateOf(false) }
     LaunchedEffect(closeParentMenu.value) { parentOpen = false }
     var cornerProgress by remember { mutableFloatStateOf(0f) }
@@ -168,7 +162,9 @@ fun BoopboxApp(
                 clock.screenSleptAt = now
                 grownup.sleepScreen()
             }
-            grownup.setNight(clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY)
+            val resting = clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY
+            toys.sounds.resting = resting
+            grownup.setNight(resting)
             delay(1000)
         }
     }
@@ -249,7 +245,10 @@ private fun Modifier.watchRest(clock: RestClock, parentOpen: () -> Boolean): Mod
             if (parentOpen()) continue
             val now = SystemClock.elapsedRealtime()
             val newTouch = event.changes.any { it.pressed && !it.previousPressed }
-            if (newTouch && now - clock.lastTouch > NEW_SESSION_AFTER_MS) clock.sessionStart = now
+            if (newTouch && now - clock.lastTouch > NEW_SESSION_AFTER_MS) {
+                clock.sessionStart = now
+                clock.day = LocalDate.now().toEpochDay()
+            }
             clock.lastTouch = now
             PlayClock.lastTouchAt = now
             when (clock.state) {
