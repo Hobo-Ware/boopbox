@@ -49,6 +49,7 @@ import dev.hoboware.boopbox.ui.drawFeltPath
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
+import dev.hoboware.boopbox.ui.keptInside
 import dev.hoboware.boopbox.ui.hop
 import kotlin.math.PI
 import kotlin.math.atan
@@ -227,19 +228,20 @@ private fun BeeMeadow() {
     val nods = remember { List(3) { Animatable(0f) } }
     val visited = remember { LongArray(3) }
     val scope = rememberCoroutineScope()
+    fun beeSpot(at: Offset) = at.keptInside(area, area.height * 0.18f)
     val handler = remember {
         object : Fingers {
             var count = 0
             override fun down(id: PointerId, at: Offset) {
                 count++
-                target = at
+                target = beeSpot(at)
                 if (!flying) {
                     flying = true
                     toys.buzz.pattern(longArrayOf(0, 35, 30), repeatFrom = 1)
                     toys.sounds.loop("bee_loop", volume = 0.8f)
                 }
             }
-            override fun move(id: PointerId, at: Offset) { target = at }
+            override fun move(id: PointerId, at: Offset) { target = beeSpot(at) }
             override fun up(id: PointerId) {
                 count = (count - 1).coerceAtLeast(0)
                 if (count == 0) {

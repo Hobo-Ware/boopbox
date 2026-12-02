@@ -6,6 +6,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntSize
 
 fun Modifier.onEachDown(key: Any? = Unit, onDown: (Offset) -> Unit): Modifier = pointerInput(key) {
     awaitPointerEventScope {
@@ -51,3 +52,11 @@ fun Modifier.onAnyDown(onDown: () -> Unit): Modifier = pointerInput(Unit) {
         }
     }
 }
+
+fun Offset.keptInside(area: IntSize, halfWidth: Float, halfHeight: Float = halfWidth): Offset = Offset(
+    within(x, area.width.toFloat(), halfWidth),
+    within(y, area.height.toFloat(), halfHeight),
+)
+
+private fun within(value: Float, length: Float, half: Float) =
+    if (length <= half * 2f) length / 2f else value.coerceIn(half, length - half)

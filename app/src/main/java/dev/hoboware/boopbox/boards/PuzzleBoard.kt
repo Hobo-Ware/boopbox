@@ -35,6 +35,7 @@ import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.fingers
+import dev.hoboware.boopbox.ui.keptInside
 import dev.hoboware.boopbox.ui.hop
 import dev.hoboware.boopbox.ui.rememberFloaters
 import kotlinx.coroutines.delay
@@ -137,7 +138,8 @@ fun PuzzleBoard() {
             }
             override fun move(id: PointerId, at: Offset) {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
-                val target = at - piece.grab
+                val cell = cellRect(piece.row, piece.col)
+                val target = (at - piece.grab).keptInside(area, cell.width / 2, cell.height / 2)
                 piece.moved += (target - piece.at.value).getDistance()
                 scope.launch { piece.at.snapTo(target) }
             }
