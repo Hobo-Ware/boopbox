@@ -230,7 +230,7 @@ fun BoopboxApp(
     }
 }
 
-private fun Modifier.fadeToGrey(amount: Float): Modifier = if (amount >= 1f) this else drawWithCache {
+internal fun Modifier.fadeToGrey(amount: Float): Modifier = if (amount >= 1f) this else drawWithCache {
     val paint = androidx.compose.ui.graphics.Paint().apply {
         colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
             androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(amount) },

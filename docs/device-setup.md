@@ -56,6 +56,6 @@ In order of preference:
 4. Factory reset from the recovery menu (the button combo depends on the model).
 
 To lift the lock for a moment without removing anything, use the parent menu's
-"Open Android settings", or
+Phone part, "Open Android settings", or
 `adb -s <serial> shell am broadcast -a dev.hoboware.boopbox.PAUSE -n dev.hoboware.boopbox/.kiosk.AdbReceiver`.
 Pressing home brings the lock back.
