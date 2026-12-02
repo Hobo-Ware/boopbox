@@ -37,6 +37,7 @@ import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.keptInside
 import dev.hoboware.boopbox.ui.rememberFloaters
 import dev.hoboware.boopbox.ui.wiggle
+import dev.hoboware.boopbox.ui.wobbleOffset
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.min
@@ -168,7 +169,7 @@ fun SortBoard() {
         ) {
             paints.forEachIndexed { k, paint ->
                 val b = basket(k)
-                val shake = wobbles[k].value * 10f * kotlin.math.sin(wobbles[k].value * 18f)
+                val shake = wobbleOffset(wobbles[k].value, 10f, 18f)
                 drawFeltRoundRect(lerp(Color(0xFFE9C58F), paint.color, 0.3f), Offset(b.left + shake, b.top), Size(b.width, b.height), b.width * 0.2f)
                 drawFeltRoundRect(paint.color, Offset(b.left + shake, b.top + b.height * 0.08f), Size(b.width, b.height * 0.24f), b.height * 0.12f)
             }

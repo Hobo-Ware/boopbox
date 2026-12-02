@@ -34,6 +34,7 @@ import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rounded
+import dev.hoboware.boopbox.ui.wobbleOffset
 import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
@@ -120,7 +121,7 @@ private fun AnswerBubble(color: Color, size: Dp, glow: Boolean, dim: Boolean, on
         Modifier
             .size(size)
             .graphicsLayer {
-                translationX = wobble.value * 18f * kotlin.math.sin(wobble.value * 20f)
+                translationX = wobbleOffset(wobble.value, 18f, 20f)
                 scaleX = pop.value
                 scaleY = pop.value
                 alpha = if (dim) 0.45f else 1f

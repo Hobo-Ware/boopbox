@@ -49,6 +49,7 @@ import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rememberFloaters
 import dev.hoboware.boopbox.ui.rounded
 import dev.hoboware.boopbox.ui.wiggle
+import dev.hoboware.boopbox.ui.wobbleOffset
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.sin
@@ -102,7 +103,7 @@ fun MoreBoard() {
         ) {
             listOf(pair.left, pair.right).forEachIndexed { side, count ->
                 val r = plate(side)
-                val shake = wobble[side].value * 16f * sin(wobble[side].value * 20f)
+                val shake = wobbleOffset(wobble[side].value, 16f, 20f)
                 val s = pop[side].value
                 val box = Rect(
                     r.center.x - r.width * s / 2 + shake, r.center.y - r.height * s / 2,

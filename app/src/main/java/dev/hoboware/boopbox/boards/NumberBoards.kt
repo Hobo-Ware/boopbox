@@ -44,6 +44,7 @@ import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rememberFloaters
 import dev.hoboware.boopbox.ui.rounded
+import dev.hoboware.boopbox.ui.wobbleOffset
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -308,7 +309,7 @@ fun CountWithMeBoard() {
                 val image = Art[kind]
                 (0 until total).forEach { i ->
                     val p = at(i, size)
-                    val shake = wobble[i].value * 10f * kotlin.math.sin(wobble[i].value * 18f)
+                    val shake = wobbleOffset(wobble[i].value, 10f, 18f)
                     val done = i in order
                     image?.let { drawSprite(it, Offset(p.x + shake, p.y), c, alpha = if (done) 0.55f else 1f) }
                     if (done) drawFeltCircle(Color(0xFFFFE07A), c * 0.24f, Offset(p.x + c * 0.32f, p.y - c * 0.32f))
