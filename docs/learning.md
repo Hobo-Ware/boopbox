@@ -13,6 +13,11 @@ behind the kind of play it offers. It is for parents and for anyone who wants to
 - Ages are rough. Children vary a lot between 1 and 7. The child sets the pace.
 - Some studies are correlational (two things go together, with no proof that one causes the other). We
   mark those.
+- **Screens and under-2s.** WHO, 2019: "For 1-year-olds, sedentary screen time (such as watching TV or
+  videos, playing computer games) is not recommended." For under 1: "Screen time is not recommended." The
+  AAP family page, 2026: "Infants under 18 months learn best from real-world interactions." Using boopbox
+  with a child of 12 to 24 months goes against both. If you do, keep it short, sit alongside and talk about
+  what the child sees, and treat it as a supplement to real play.
 
 ## What this app is not
 
@@ -60,14 +65,16 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 
 | Group | Boards |
 |---|---|
-| Toddler, 1 to 2 | The original busy boards below: touch, sound, cause and effect, plus Colour sort. No right or wrong. |
-| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Copy my tune, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel, Go fishing, Finger paint. |
-| School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Calculator, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Sink or float, Feelings and calm, Make a tune. |
+| Toddler, 1 to 2 | The eleven busy boards below: naming, sound, hiding and finding, fitting and sorting, and pretend play. No right or wrong. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel, Go fishing. |
+| School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Feelings and calm. |
 
 We picked each game from what children of that age are expected to learn: the CDC milestones, the US
-Common Core standards and the English EYFS goals. Each game below says which goal it practises. Games that
-older children have outgrown, like the letter-name typewriter and peekaboo, stay with the toddlers. The
-ages are our judgement. Move a child up or down a group whenever it fits them better.
+Common Core standards, the English EYFS goals and the Head Start framework. Each game below names the one
+skill it may help practise, and the sources we read for it. A game stays only if a source ties that skill
+to something children of that age do or learn. Games that older children have outgrown, like peekaboo, stay
+with the toddlers. The ages are our judgement. Move a child up or down a group whenever it fits them
+better. Some games were cut for lack of a source; see "Why some games were removed".
 
 **Spoken first.** Every question is spoken, so a child who cannot read can still play. A round speaker
 button in the corner says the question again.
@@ -86,63 +93,90 @@ ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/
 
 **No spoken tasks for toddlers.** The voice asks a task ("Where is the cow?") only in the preschool and school
 age groups. At 1 to 2 a child is still learning the words themselves, so a toddler board only names what the
-child taps. Its other levels (more shapes, more fish) still grow.
+child taps. Its other levels (more shapes, more puzzle pieces, more colours) still grow.
 
 ## Preschool games (3 to 4)
 
 The sources for this group:
-- the CDC milestones at [4 years](https://www.cdc.gov/act-early/milestones/4-years.html) and
+- the CDC milestones at [3 years](https://www.cdc.gov/act-early/milestones/3-years.html),
+  [4 years](https://www.cdc.gov/act-early/milestones/4-years.html) and
   [5 years](https://www.cdc.gov/act-early/milestones/5-years.html),
+- the Head Start [Early Learning Outcomes Framework](https://files.eric.ed.gov/fulltext/ED547179.pdf)
+  (ELOF, 2010 edition, ages 3 to 5),
 - the Common Core counting standards [K.CC](https://www.thecorestandards.org/Math/Content/K/CC/),
 - the English [EYFS early learning goals](https://help-for-early-years-providers.education.gov.uk/),
+- the IES What Works Clearinghouse guide
+  [Teaching Math to Young Children](https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/early_math_pg_111313.pdf)
+  (WWC, children 3 to 6),
+- the [National Early Literacy Panel summary](https://nichd.nih.gov/publications/pubs/Documents/NELPSummary.pdf)
+  (NELP),
 - the Victorian literacy toolkit on
-  [phonological awareness](https://www.education.vic.gov.au/school/teachers/teachingresources/discipline/english/literacy/readingviewing/Pages/litfocusphonological.aspx).
+  [phonological awareness](https://www.vic.gov.au/literacy-teaching-toolkit-early-childhood/learning-foci-emergent-literacy/phonological-awareness).
+
+CDC puts counting to 10, simple rhymes and naming some letters at 5 years, not 3 or 4. So the number and
+sound boards here aim at the top of the 3 to 4 band. The first levels start easy on purpose.
+
+The WWC guide rates its number advice (Recommendation 1) as moderate evidence, and its shape, pattern and
+measurement advice (Recommendation 2) as minimal. No board here has been studied as an app.
 
 ### Count with me
 
 Up to 10 things are scattered on the screen. Tap each one to count it aloud. A thing tapped twice is not
 counted again, and the voice says so. Then the child picks how many there were.
-- **May help practise:** one number for each thing, and the last number counted telling how many (K.CC.B.4).
-- **Limit:** K.CC.B.5 asks for up to 10 scattered things at 5 to 6, so we stop at 10.
+- **May help practise:** one number for each thing, and the last number counted telling how many (K.CC.B.4,
+  ELOF Number Concepts, WWC Recommendation 1).
+- **Limit:** K.CC.B.5 asks for up to 10 scattered things at 5 to 6, so we stop at 10. Level 1 (3 to 5
+  things) is the one that fits 3 to 4 year olds.
 
 ### Go fishing
 
 Fish swim in a pond. Scoop a fish with the net and carry it to the bowl. The voice asks for a number,
 such as "Put three fish in the bowl", counts each fish that lands, and the child taps the tick when done.
 Too few or too many gets a gentle hint, and tapping the bowl lets a fish swim back out.
-- **May help practise:** counting out a given number of things and stopping there (K.CC.B.5).
-- **Limit:** we ask for 1 to 6 fish, below the 20 that K.CC.B.5 names for age 5 to 6.
+- **May help practise:** counting out a given number of things and stopping there (K.CC.B.5, WWC
+  Recommendation 1).
+- **Limit:** we ask for 1 to 6 fish, below the 20 that K.CC.B.5 names for age 5 to 6. Netting a fish is a
+  dragging task, and in children aged 2 to 4 dragging took more effort than tapping (Russo-Johnson et al.
+  2017), so a miss may be about the hand, not the number.
 
 ### Quick dots
 
 Up to 5 dots flash for a moment, then hide. How many were there? Levels show the dots for less time and
 scatter them instead of using dice patterns.
-- **May help practise:** seeing small amounts at a glance (subitising), an EYFS number goal up to 5.
+- **May help practise:** seeing small amounts at a glance (subitising), "up to 5" in the EYFS number goal
+  and named in ELOF Number Concepts. The WWC guide starts with labelling one to three items without counting.
+- **Limit:** we found no study that trains this with a flash app at 3 to 4. Scattered 4 and 5 are above the
+  WWC first step and lean on grouping.
 
 ### Number path
 
 A frog hops along a path of numbered squares. Tap the square the frog should reach.
-- **May help practise:** reading numerals and counting along a line. Playing a linear number board game
-  improved number knowledge in preschoolers in one study (Siegler and Ramani 2008; we only read a summary).
+- **May help practise:** numeral order on a line (which square is 4, and does it come before 7). Four
+  15-minute sessions with a number board game closed a gap in number estimates for low-income preschoolers,
+  and a colour board game did not (Siegler and Ramani 2008, abstract read). The WWC guide reports the same
+  kind of result, with mixed results for number recognition.
+- **Limit:** those studies used a physical board, an adult, and the child moving the token while saying the
+  numbers. Here the frog moves itself after the tap. So the evidence is for the kind of play, not for this
+  app. The 20 square level is kindergarten range.
 
 ### Find the shape
 
 Pick the named shape from three or four. Later levels turn the shapes and add a look-alike: a square next
 to a rectangle, a circle next to an oval. A wrong pick names the shape that was tapped, then says what
 makes the right one different.
-- **May help practise:** naming flat shapes whatever their size or turn.
-- **Limit:** we did not open a standard for shapes at this age. This is our judgement.
+- **May help practise:** naming flat shapes whatever their size or turn (ELOF Geometry, WWC Recommendation 2).
+- **Limit:** the WWC guide rates the evidence behind its shape advice as minimal.
 
 ### Follow the road
 
 Drive a felt car along a road with a finger. The xylophone plays as the car moves. Leaving the road gets a
 gentle "stay on the road".
-- **May help practise:** pencil-like finger control, the CDC fine motor milestone at 4.
-
-### Copy my tune
-
-The xylophone plays two to five notes. Play them back.
-- **Limit:** we found no study for this. It is listening and memory play.
+- **May help practise:** controlled finger strokes along a guide, such as straight lines and a circle. CDC
+  lists "draws a circle, when you show him how" at 3 years, and ELOF Early Writing covers tracing and
+  drawing tools.
+- **Limit:** a finger on glass cannot train a pencil grip, which is the CDC 4-year milestone. We found no
+  study that finger tracing on a touchscreen carries over to pencil handwriting at 3 to 4. Real crayons and
+  paper do the grip work.
 
 ### Rhyme time, First sounds, Letter sounds
 
@@ -151,16 +185,31 @@ sounds: the letter is shown and the voice says the first sound of an example wor
 first sound in... sock"), then the child finds a picture that starts the same way. All three come in
 English, Romanian and Russian, with words chosen per language. At the top level a trap appears: a
 picture that starts the same in Rhyme time, or rhymes in First sounds.
-- **May help practise:** hearing rhymes and first sounds (CDC 5-year milestone: recognises rhymes), and
-  linking a letter to its sound.
+- **Rhyme time may help practise:** hearing that two words rhyme (CDC 5 years: "uses or recognizes simple
+  rhymes"; Victorian toolkit: 30 to 60 months). It is the weakest of the three. NELP found few effective
+  programs used rhyming as the main method.
+- **First sounds may help practise:** hearing that two words share a first sound (ELOF Phonological
+  Awareness). The Victorian toolkit says this starts from about 36 months but suits children close to
+  school, so it is borderline at 3. The trap level mixes in rhyme, which is a different skill, so we do not
+  claim it trains rhyme.
+- **Letter sounds may help practise:** linking a letter to its first sound (ELOF Alphabet Knowledge). NELP
+  found alphabet knowledge one of the strongest predictors of later reading. Teaching alphabet skills had
+  little carry-over to other skills (Piasta and Wagner 2010, abstract read), and NELP found the big effects
+  came from one-on-one or small group teaching, so a grown-up joining in matters.
 - **Limit:** we say example words, not bare sounds, because sounds like "t" or "b" can't be said alone
   without adding a vowel.
 
 ### Who lives here, How do they feel
 
-Match an animal to its home or its baby, and a picture of a moment (a lost balloon, a fallen tower) to a
-feeling. Faces in the pictures are turned away, so the child thinks about what happened, not the face.
-- **May help practise:** words for homes and baby animals, and naming feelings.
+Who lives here: match an animal to its home or its baby, with a spoken hint about why. How do they feel: a
+picture of a moment (a lost balloon, a fallen tower) and a feeling to match. Faces in the pictures are turned
+away, so the child thinks about what happened, not the face.
+- **Who lives here may help practise:** words and facts for animal homes and baby animals (ELOF Language and
+  Science). The support is indirect, and we found no study of a match-the-home game. The voices are
+  recordings, and children learn words best from a person talking back (Weisleder and Fernald 2013).
+- **How do they feel may help practise:** naming a feeling from what happened (ELOF Social and Emotional,
+  "recognizes and labels others' emotions"; EYFS Self-Regulation goal). It supports talk with a grown-up. It
+  does not teach caring, and we found no trial of a picture quiz for this.
 
 ### Which has more, What comes next, Find the pairs
 
@@ -173,56 +222,66 @@ The sources for this group: Common Core
 [1.NBT](https://www.thecorestandards.org/Math/Content/1/NBT/),
 [1.MD](https://www.thecorestandards.org/Math/Content/1/MD/),
 [RF.K](https://www.thecorestandards.org/ELA-Literacy/RF/K/) and
-[RF.1](https://www.thecorestandards.org/ELA-Literacy/RF/1/), and the EYFS goals.
+[RF.1](https://www.thecorestandards.org/ELA-Literacy/RF/1/), the EYFS goals, the WWC math guide above and
+the WWC reading guide "Foundational Skills to Support Reading for Understanding in Kindergarten
+Through 3rd Grade". Each board below names one skill. All of these rest on a standard or guide that names
+the skill, not on proof that this app helps.
 
 ### Maths
 
 - **Adding up, Take away, Missing number:** described below.
 - **Sum puzzles:** 8 + ? = 11. A wrong pick is worked out aloud ("8 plus 2 equals 10"), so the child
-  hears why. Practises the missing number in a sum (1.OA.D.8).
+  hears why. Practises finding the unknown in a sum (1.OA.D.8).
 - **Make ten:** a ten frame with some counters. How many more make ten? Practises number bonds to 10
-  (EYFS, 1.OA.C.6).
+  (K.OA.A.4, EYFS Number).
 - **Tens and ones:** sticks of ten and loose ones. Which number is it? The swapped number (34 for 43) is
   always one of the wrong choices. Practises place value (1.NBT.B.2).
 - **Number machine:** a number goes in, the machine adds or takes away (+1, then +2 to +5, then +10 or
-  -10), and the child predicts what comes out before pressing the button. Practises adding and taking away
-  and 10 more or 10 less (1.NBT.C.5).
-- **Calculator:** big keys, numbers up to 20, and every key spoken. It is free play for trying sums, not a
-  drill. The research we read warns that calculators can get in the way of learning facts by heart
-  ([Hechinger Report](https://hechingerreport.org/do-calculators-add-up/)), so it never gives questions to
-  answer.
+  -10), and the child predicts what comes out before pressing the button. Practises adding or taking away a
+  small number, and 10 more or 10 less, in your head (1.OA.C.5, 1.NBT.C.5). Predicting before pressing is
+  our own idea, and no study we read tests it.
 - **Clock:** read o'clock, then half past, then set the hands. Practises telling time to the hour and half
-  hour (1.MD.B.3).
+  hour (1.MD.B.3). We read no study of how children learn the clock on a screen.
 - **Bigger or smaller:** pick <, = or > between two numbers, from teens up to two-digit numbers that
   share their tens. Practises comparing numbers by place value (1.NBT.B.3).
 - **Measure:** put three ribbons in order from short to long, then count how many blocks long one is.
-  Practises ordering and measuring lengths (1.MD.A.1-2).
+  Practises ordering and measuring lengths (1.MD.A.1-2). The WWC guide rates the evidence on measurement as
+  minimal. A screen counting blocks is a picture of laying real units end to end.
 
 ### Thinking and making
 
-- **Shape puzzles:** fill a silhouette with flat pieces. Tap a piece to turn it. Practises putting shapes
-  together. A large study found spatial training improved maths in children aged 6 to 8 (Judd and
-  Klingberg 2021; we read the institute's summary, not the paper).
+- **Shape puzzles:** fill a silhouette with flat pieces. Tap a piece to turn it. Practises composing a
+  shape from smaller shapes (1.G.A.2). The WWC guide has a similar shapes game and rates its evidence as
+  minimal, mostly from preschool to kindergarten.
 - **Bug coder:** plan a list of arrow steps that takes a ladybug to a leaf, then press play. Rocks get in
-  the way at the top level. Practises planning steps in order.
-- **Make a tune:** record a tune on the xylophone, then play it back. Creative play, no right or wrong.
-- **Sink or float:** guess, then watch. A wrong guess gets a reason ("Things made of metal, stone or glass
-  sink"). **Life cycles:** put four pictures in order, from frogspawn to frog. Both are early science
-  talk; we found no standard for them at this age.
+  the way at the top level. Practises putting steps in order to reach a goal (CSTA 1A-AP-08, 1A-AP-10 and
+  1A-AP-11). In a ScratchJr study of kindergarten to grade 2, success on one sequencing task rose from 5
+  percent of kindergartners to 27 percent of first graders and 67 percent of second graders, with no control
+  group (Strawhacker and Bers 2019). So 5 and 6 year olds may find it hard. We claim sequencing, nothing
+  wider.
+- **Life cycles:** put four pictures in order, from frogspawn to frog. This is knowledge of the natural
+  world, not a thinking skill (EYFS Natural World goal; NGSS 3-LS1-1 is the grade 3 version of life cycles).
 
 ### Reading
 
 - **Sound it out:** read a short word like "fan" and find its picture. Practises decoding simple words
-  (RF.1.3).
-- **Word chains:** change one letter to make the next word: van, fan, pan, pen. Practises changing sounds
-  to make new words (RF.K.2.e).
+  (RF.1.3.b, WWC reading guide Recommendation 3). The evidence is for English. Romanian and Russian spell
+  more regularly, so it is not a direct source for them.
+- **Word chains:** change one letter to make the next word: van, fan, pan, pen. Practises changing one
+  sound to make a new word (RF.K.2.e, an example in the WWC reading guide). It is the weakest of the three
+  reading boards and overlaps with Word builder.
 - **Word builder:** see a picture, hear its word, and build it from letter tiles in order. Short words
-  first, longer ones as the level rises. Practises spelling simple words by their sounds (L.K.2.d).
+  first, longer ones as the level rises. Practises spelling simple words by their sounds (L.K.2.d, WWC
+  reading guide Recommendation 2).
 - **Tricky words:** hear a word like "said" and find it. These words don't follow the letter rules and are
-  learned by sight (RF.K.3.c).
-- **Read and match:** read a sentence, tap any word to hear it, and pick the picture. **Stories:** a short
-  story is read aloud line by line, then the child puts the pictures in order. Practises reading with
-  understanding and retelling in order.
+  learned by sight. Practises reading common irregular words by sight (RF.K.3.c, RF.1.3.g). The standard's
+  word list is English. The Romanian and Russian lists are our own choice.
+- **Read and match:** read a sentence, tap any word to hear it, and pick the picture. Practises reading a
+  sentence for meaning (RF.1.4, WWC reading guide Recommendation 4). One sentence a round is far less
+  connected text than that guide asks for, so this is not fluency practice.
+- **Stories:** a short story is read aloud line by line, then the child puts the pictures in order.
+  Practises retelling a story in order (RL.1.2). Ordering four pictures is a thin version of children
+  telling stories aloud with a grown-up.
 
 ### Feelings and calm
 
@@ -230,7 +289,12 @@ A short story about a child is spoken ("Tom is moving to a new house... How does
 picks from words such as proud, nervous, disappointed or mixed feelings. Feelings that are easy to mix up
 are never offered together. After an upset feeling, the child picks something that can help, like three
 deep breaths.
-- **Limit:** this is talk about feelings, not therapy. It works best with a grown-up who talks about it.
+- **May help practise:** naming a feeling from a short situation (CASEL self-awareness; EYFS
+  Self-Regulation goal).
+- **Limit:** school programs that taught this had better results (Durlak et al. 2011, abstract read), but
+  teachers ran them. They do not show a solo app does anything. The "pick something that helps" step has no
+  source we read, so it is a vocabulary of coping choices and we make no claim about calming. This is talk
+  about feelings, not therapy. It works best with a grown-up who talks about it.
 
 ## Older games, kept
 
@@ -239,29 +303,20 @@ deep breaths.
 Felt cards lie face down. Tap two to turn them over. A matching pair stays up and the animal calls. A
 mismatch turns back after a second. Levels go from 4 cards to 16.
 
-- **May help practise:** working memory (keeping where things are in mind), attention, turn-by-turn
-  checking.
-- **Sources:** [Diamond 2013, "Executive Functions", Annual Review of Psychology 64:135-168](https://doi.org/10.1146/annurev-psych-113011-143750)
-  describes working memory as a core executive function that develops through the preschool years.
-- **Limit:** whether memory games train general working memory is debated. Treat it as practice at this
-  game.
-
-### Colour sort (1 to 2)
-
-Drag felt balls into baskets of the same colour. The voice names the colour on pickup. A ball dropped
-in the wrong basket rolls back. Levels add colours, up to six.
-
-- **May help practise:** sorting by one feature, colour names, hand control while dragging.
-- **Sources:** [Zelazo 2006, "The Dimensional Change Card Sort", Nature Protocols 1:297-301](https://doi.org/10.1038/nprot.2006.46)
-  uses sorting by colour or shape to study how children aged 3 to 5 follow and switch rules.
-- **Limit:** this game sorts by one rule only. It does not ask the child to switch rules.
+- **May help practise:** remembering where a card was, in this game only.
+- **Limit:** none of CDC, ELOF, Common Core or EYFS names a memory game. Reviews of working memory
+  training find short, narrow gains and no convincing far transfer (Melby-Lervag et al. 2016; Sala and
+  Gobet 2017, abstracts read). Diamond 2013 says working memory develops through the preschool years, but
+  that is not a reason to train it. Treat this as practice at this game. The WWC guide has a card game
+  matching numerals to dots that could give it a real target. It is not built.
 
 ### What comes next (3 to 4)
 
 A row of felt things follows a pattern, like strawberry, fish, strawberry, fish. The last spot is empty.
 Pick what comes next from three choices. Levels go from AB to ABC, AAB, ABB and AABB.
 
-- **May help practise:** spotting and continuing repeating patterns, an early step towards algebra.
+- **May help practise:** extending a repeating pattern (ELOF Patterns, WWC Recommendation 2, rated minimal
+  evidence).
 - **Sources:** [Rittle-Johnson et al. 2017, "Early math trajectories", Child Development 88:1727-1742](https://doi.org/10.1111/cdev.12662)
   found that patterning knowledge in preschool predicted maths achievement in fifth grade (correlational).
 
@@ -270,9 +325,12 @@ Pick what comes next from three choices. Levels go from AB to ABC, AAB, ABB and 
 Two plates hold different numbers of things. Tap the plate with more. Early levels have big gaps (1 vs
 5). Later levels get closer, then show numbers instead of pictures.
 
-- **May help practise:** comparing amounts, the words "more" and "fewer", reading numbers.
-- **Sources:** [Halberda, Mazzocco and Feigenson 2008, Nature 455:665-668](https://doi.org/10.1038/nature07246)
-  found that how precisely children compare amounts went with later maths scores (correlational).
+- **May help practise:** comparing two groups, then two numerals (K.CC.C.6, K.CC.C.7, ELOF Number Concepts,
+  WWC Recommendation 1).
+- **Limit:** the top level shows numerals up to 20, past the 1 to 10 in K.CC.C.7. A well-known study of how
+  precisely children compare amounts (Halberda, Mazzocco and Feigenson 2008) tested 14-year-olds and looked
+  back at their maths scores. It is correlational and says nothing about practice at 3 to 4, so we do not
+  rely on it.
 
 ### Adding up (5 to 7)
 
@@ -280,18 +338,17 @@ Two groups of things and a sum like 3 + 2 = ?. Tap any thing to count it aloud. 
 three numbers. Level 1 stays within 5 and level 2 within 10. Level 3 shows the first number as a numeral,
 so the child counts on from it. Level 4 goes up to 20 with numbers only.
 
+- **May help practise:** adding within 20, with counting on from level 3 (1.OA.C.6).
+- **Limit:** levels 1 and 2 let the child count every object, which is the weakest strategy. Levels 3 and 4
+  move towards the facts-from-memory target. Real objects and fingers are still the best first tools.
+
 ### Take away (5 to 7)
 
 A group of things, then some get crossed out, and a sum like 5 − 2 = ?. The same four levels as Adding up.
 
-- **May help practise (both):** adding and taking away small numbers, counting on, linking pictures to
-  written sums.
-- **Sources:**
-  - [Duncan et al. 2007, "School readiness and later achievement", Developmental Psychology 43:1428-1446](https://doi.org/10.1037/0012-1649.43.6.1428)
-    found early maths skills were the strongest predictor of later school achievement among the skills
-    they measured (correlational).
-  - [Clements and Sarama 2011](https://doi.org/10.1126/science.1204537), as above.
-- **Limit:** real objects and fingers are still the best first tools for adding.
+- **May help practise:** subtracting within 20 (1.OA.C.6, 1.OA.B.4).
+- **Sources:** the Common Core standards above, and WWC Recommendation 1 on teaching number in
+  steps. [Clements and Sarama 2011](https://doi.org/10.1126/science.1204537), as above.
 
 ### Missing number (5 to 7)
 
@@ -299,10 +356,10 @@ A felt caterpillar has five numbered segments, and one shows a question mark. Pi
 When it is right, the caterpillar counts along out loud. Levels go from counting to 10, to 20, then by 2s,
 then by 5s and 10s up to 100.
 
-- **May help practise:** number order, counting on and back, skip counting.
-- **Sources:** [Siegler and Ramani 2008, Developmental Science 11:655-661](https://doi.org/10.1111/j.1467-7687.2008.00714.x)
-  found that playing a linear number board game improved preschoolers' number line estimates and
-  number knowledge.
+- **May help practise:** continuing the counting sequence from any number, and skip counting (K.CC.A.2,
+  2.NBT.A.2). Skip counting by 2s is a grade 2 target (2.OA.C.3).
+- **Limit:** the number board game study (Siegler and Ramani 2008) was with preschoolers, so it does not
+  carry these school levels. We ground this board in the counting standards instead.
 
 ## Themes
 
@@ -312,78 +369,76 @@ faster than about once every two seconds. This is for fun and variety, not learn
 
 ## Languages
 
-The parent menu picks the language: English, Romanian or Russian. The letters on the typing board
-and the word games change with it, and so does every spoken line. The word lists were written for each language, not
+The parent menu picks the language: English, Romanian or Russian. The letters in the word
+games change with it, and so does every spoken line. The word lists were written for each language, not
 translated word for word, so rhymes and first sounds work in that language. No native speaker has
 checked them yet.
 
-## The sixteen toddler boards
+## The eleven toddler boards
+
+These boards only name what the child taps. They do not speak tasks for 1 to 2 year olds (see "No spoken
+tasks for toddlers" above).
 
 ### 1. Counting ladybugs
 
 Each tap adds a felt ladybug, strawberry, daisy or fish where the child tapped. A voice counts "one, two,
 three" and a big numeral shows the count. At 11 they fly away ("all gone").
 
-After a while the voice asks for a number ("Let's count to three!") and a faint numeral shows the goal for a
-grown-up. Reaching it earns a cheer; going past it clears the board for another try. Goals start at 1 to 3 and
-step up through 2 to 5, 4 to 7 and 6 to 10 as the child gets them right.
-
-- **May help practise:** number words in order, one tap to one number word, the idea that the last number
-  said tells how many (cardinality), cause and effect, early number sense.
-- **Ages:** about 2 to 4. Many 2-year-olds recite number words without knowing what they mean.
+- **May help practise:** saying number words in order, one tap to one number word.
+- **Ages:** about 2 to 4.
 - **Sources:**
-  - [Wynn 1990, "Children's understanding of counting", Cognition 36:155-193](https://doi.org/10.1016/0010-0277(90)90003-3).
-    Children learned small number words first and understood cardinality at roughly 3.5 years.
-  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/), age checklists for 1 to 5
-    years.
+  - [EYFS Development Matters](https://www.gov.uk/government/publications/development-matters--2), birth
+    to 3: "develop counting-like behaviour, such as making sounds, pointing or saying some numbers in
+    sequence".
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/) list no counting item from
+    9 to 36 months, so we make no claim about understanding numbers.
 - **Limit:** hearing a count is not understanding it. Counting real things is likely more useful.
 
 ### 2. Animal friends
 
-Six farm animals. Tap one and it says its name, then its sound. After a while the voice asks "Where is
-the cow?" (the right animal glows). Later the glow goes, then it asks "Who says this?" and plays a sound.
-At the top level three more animals join (cat, chick, frog). The level is saved per age.
+Six farm animals. Tap one and it says its name, then its sound.
 
-- **May help practise:** naming animals, linking a picture to a word and a sound, cause and effect.
+- **May help practise:** linking a picture to a spoken name and sound.
 - **Ages:** about 1 to 3.
 - **Sources:**
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 15 months "looks at a
+    familiar object when you name it", at 30 months "names things in a book when you point and ask".
+  - Kirkorian, Choi and Pempek 2016, Child Development. In children aged 24 to 36 months, the youngest
+    learned a word from touch video without a live partner only when they had to touch the labelled
+    object. Slightly older toddlers did worse when made to touch.
   - [Weisleder and Fernald 2013, Psychological Science 24:2143-2152](https://doi.org/10.1177/0956797613488145).
-  - [Kuhl, Tsao and Liu 2003, PNAS 100:9096-9101](https://doi.org/10.1073/pnas.1532872100).
-- **Limit:** both studies say vocabulary grows most with a person talking back. Say the animal names and
-  sounds together.
+- **Limit:** the voice is a recording. Speech aimed at the child predicted vocabulary at 24 months, and
+  9-month-olds learned foreign sounds from live speakers but not recordings ([Kuhl, Tsao and Liu 2003, PNAS 100:9096-9101](https://doi.org/10.1073/pnas.1532872100)).
+  Say the animal names and sounds together.
 
 ### 3. Peekaboo
 
-A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo". After a while the voice plays an animal sound and asks "Who
-says this?"; the child lifts the cover they think hides it. Later the covers swap places first, and at the
-top level two more covers join (a basket with a duck, a sack with a pig). The level is saved per age.
+A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo".
 
-- **May help practise:** object permanence (things still exist when hidden), anticipation, cause and
-  effect, finding hidden things.
-- **Ages:** about 1 to 2.5. Peekaboo is an early game, and hide-and-find stays fun for a while.
+- **May help practise:** finding a hidden thing.
+- **Ages:** about 1 to 2. This is an early game that fits the youngest end of the group.
 - **Sources:**
-  - [Baillargeon, Spelke and Wasserman 1985, "Object permanence in five-month-old infants", Cognition 20:191-208](https://doi.org/10.1016/0010-0277(85)90008-3).
-    Looking-time evidence that infants as young as 5 months expect hidden objects to still exist. It
-    builds on Piaget's classic work on object permanence.
-  - [Parrott and Gleitman 1989, "Infants' expectations in play: the joy of peek-a-boo", Cognition and Emotion 3:291-311](https://doi.org/10.1080/02699938908412710).
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 9 months "smiles or
+    laughs when you play peek-a-boo" and "looks for objects when dropped out of sight".
+  - ZERO TO THREE, stages of play at 12 to 24 months: "pull the cover off a toy hidden from view".
 
 ### 4. Feelings
 
 A big drawn face morphs between six feelings (happy, sad, grumpy, surprised, sleepy, silly) when the child
 taps the small faces. A voice names the feeling.
 
-After a while the voice asks "Who looks happy?". At first the right small face glows, then it does not, and
-last the big face shows a feeling with no words and the child taps the small face that matches.
-
-- **May help practise:** emotion words, noticing faces, linking a face to a word. It is a prompt a grown-up
-  can build on ("You look sleepy. Are you sleepy?").
-- **Ages:** about 2 to 4. Children understand and say simple emotion words across roughly 18 months to 6
-  years, and some words arrive later than others.
+- **May help practise:** linking a face to a feeling word. It is a prompt a grown-up can build on ("You
+  look sleepy. Are you sleepy?").
+- **Ages:** about 2 to 4.
 - **Sources:**
-  - [Ridgeway, Waters and Kuczaj 1985, Developmental Psychology 21:901-908](https://doi.org/10.1037/0012-1649.21.5.901).
-    Norms for understanding and saying emotion words from 18 months to 6 years.
-  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/).
-- **Limit:** a drawn face is not a real face. Talk about real moments ("you felt sad when the block fell").
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 24 months "notices when
+    others are hurt or upset" and "looks at your face to see how to react in a new situation".
+  - EYFS Development Matters, birth to 3: children "start to say how they are feeling, using words as
+    well as actions".
+  - [Harvard Center on the Developing Child, serve and return](https://developingchild.harvard.edu/science/key-concepts/serve-and-return/):
+    naming what a child sees, does or feels supports language.
+- **Limit:** a drawn face is not a real face, and the voice is a recording. Talk about real moments ("you
+  felt sad when the block fell").
 
 ### 5. Shapes and colours
 
@@ -411,194 +466,136 @@ look-alikes side by side, and from then on holes drawn only as outlines that nee
 
 Eight coloured bars, multi-touch, with glissando by sliding a finger across.
 
-After a while the voice says "Listen!" and plays a short tune, the bars lighting as they sound, then "Your
-turn!". The child taps the same bars. A wrong bar plays the tune again. It starts at two notes with the next
-bar glowing, then three notes, then four, and at the top the bars stay dark during the tune so it is by ear
-only. Free play is unchanged the rest of the time.
-
-- **May help practise:** cause and effect (touch makes a sound), listening, rhythm and pitch, using more
-  than one finger, early music play.
+- **May help practise:** making sounds with an instrument by touch.
 - **Ages:** about 1 to 4.
 - **Sources:**
+  - EYFS Development Matters, birth to 3: children "explore a range of soundmakers and instruments" and
+    "enjoy singing, music and toys that make sounds". ZERO TO THREE lists musical instruments among toys
+    for 12 to 24 months.
   - [Gerry, Unrau and Trainor 2012, Developmental Science 15:398-407](https://doi.org/10.1111/j.1467-7687.2012.01142.x).
     Infants given 6 months of active, hands-on music classes with a parent developed faster in musical,
     communication and social skills than infants in passive classes.
 - **Limit:** that was live classes with a parent, not an app. A real xylophone and a grown-up who joins in
   is closer to that setup.
 
-### 7. Feel it: hold and stroke (haptic)
+### 7. Finger paint
 
-A heart beats under the finger. A cat purrs while stroked. Popcorn pops on every touch and keeps popping
-while held. The drum booms and ripples where it is hit.
+Rainbow strokes follow the finger. Shake the phone to wipe the picture clean. Wiping by shaking means
+there is nothing to get wrong and nothing to keep.
 
-- **May help practise:** linking touch to sound and sight, attending to a rhythm, and the difference
-  between a tap, a hold and a stroke.
-- **Ages:** about 1 to 4.
+- **May help practise:** making marks (scribbling).
+- **Ages:** about 1.5 to 3.
 - **Sources:**
-  - [Bremner and Spence 2017, "The development of tactile perception", Advances in Child Development and Behavior](https://doi.org/10.1016/bs.acdb.2016.12.002).
-- **Limit:** a phone buzz is a weak stand-in for real touch. We found no study of phone haptics for
-  children aged 1 to 4. An earlier echo drum (tap N times, it answers N beats) was cut because it was hard
-  to understand without explanation.
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 18 months "scribbles".
+  - EYFS Development Matters, birth to 3: children "enjoy drawing freely".
+- **Limit:** a finger on glass is not a crayon, so also offer crayons and paper. We found no study of
+  digital finger painting.
 
-### 8. Feel it: drag along (haptic)
-
-Drag a car over bumpy hills (a buzz per bump), open a zipper (a tick per tooth), guide a bee over flowers.
-
-- **May help practise:** controlled finger movement along a path, hand-eye coordination, linking motion to
-  feedback, cause and effect.
-- **Ages:** about 2 to 4. Tracing a path gets easier with age. Younger children may just enjoy the buzzes.
-- **Sources:**
-  - [Grissmer et al. 2010, Developmental Psychology 46:1008-1017](https://doi.org/10.1037/a0020104).
-    Fine motor skills at school entry were among the stronger predictors of later maths, reading and
-    science scores. Correlational.
-  - [Bedford et al. 2016, Frontiers in Psychology 7:1108](https://doi.org/10.3389/fpsyg.2016.01108).
-    A parent survey linked toddlers' touch screen use to fine motor milestones. Correlational and parent
-    reported. It does not show that touch screens build fine motor skill.
-- **Limit:** fine motor skill is built mostly with real things: spoons, crayons, blocks, buttons, zips.
-
-### 9. Light switch house
-
-Four windows with switches. Flip a light on to wake an animal. Flip it off and it sleeps. After a while the
-voice plays an animal sound and asks "Who says this?"; the child lights that window. Later two, then three
-windows light up in turn and the child taps them in the same order. The level is saved per age.
-
-- **May help practise:** cause and effect, on and off, day and night, the idea that actions have
-  reliable results.
-- **Ages:** about 1.5 to 4.
-- **Sources:**
-  - [Schulz and Bonawitz 2007, "Serious fun", Developmental Psychology 43:1045-1050](https://doi.org/10.1037/0012-1649.43.4.1045).
-    Preschoolers (mean age about 4 years 9 months) explored more when evidence was confusing. It
-    supports free exploration as a way children test cause and effect.
-- **Limit:** the study is about exploring, not light switches.
-
-### 10. Bubbles
-
-Drag to blow bubbles. Tap to pop them.
-
-- **May help practise:** finger control, aiming a tap at a moving target, hand-eye coordination, cause
-  and effect.
-- **Ages:** about 1.5 to 4.
-- **Sources:** we found no study of bubble popping. The fine motor sources under board 8 apply in
-  general ([Grissmer et al. 2010](https://doi.org/10.1037/a0020104)).
-
-### 11. Finger paint
-
-Rainbow strokes follow the finger. Shake the phone to wipe the picture clean.
-
-- **May help practise:** making marks, controlled movement, colour play, expressing an idea. Wiping by
-  shaking means there is nothing to get wrong and nothing to keep.
-- **Ages:** about 1.5 to 4.
-- **Sources:** we found no study of digital finger painting. The
-  [CDC milestone checklists](https://www.cdc.gov/act-early/milestones/) show typical ages for scribbling
-  and drawing, and [Grissmer et al. 2010](https://doi.org/10.1037/a0020104) covers fine motor skill in
-  general.
-
-### 12. Pretend phone
+### 8. Pretend phone
 
 A 3x3 keypad and a green call button. A felt animal "answers" and says hello. The red button hangs up.
 Calls are pretend. The app does not dial real numbers.
 
-After a while the voice asks "Press..." and a number. It starts with one digit and its key glowing, then one
-digit with no glow, then two digits in a row and three. A right answer rings the pretend call as the reward.
-
-- **May help practise:** pretend play, copying grown-up behaviour, greetings, vocabulary.
+- **May help practise:** pretending to use a phone, and greeting.
 - **Ages:** about 2 to 4. Pretend play typically grows between 2 and 3.
 - **Sources:**
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 15 months "tries to use
+    things the right way, like a phone, cup, or book", and at 30 months "uses things to pretend".
   - [ZERO TO THREE, "Stages of Play from 24-36 Months: The World of Imagination"](https://www.zerotothree.org/resource/stages-of-play-from-24-36-months-the-world-of-imagination/).
   - [Lillard et al. 2013, Psychological Bulletin 139:1-34](https://doi.org/10.1037/a0029321). A review
     that concludes existing evidence does not support strong causal claims that pretend play is uniquely
     important for development. It is enjoyable in its own right, and one of many routes.
+- **Limit:** we claim imitation and greeting only. The keypad digits are not a number lesson.
 
-### 13. Typing
-
-Big felt letter keys in alphabet order. Each press pops the letter onto a page, in the key's colour, with a
-small picture of something that starts with it, and a voice says it: "A is for apple", "B is for bear". A
-second page has emoji keys: animals, weather, food and faces. Each one is named, and the animals make their
-real sound first. The page clears itself after six.
-
-After a while, while the letter page is showing, the voice asks "Where is the B?". At first the key glows,
-then it does not, and last it asks three letters one after another. Only letters with a recorded name are asked.
-
-- **May help practise:** pointing and pressing with one finger, noticing that letters are different shapes,
-  linking a letter to a familiar picture, and the cause and effect of "I press, it appears". The emoji page
-  is free play with familiar pictures.
-- **Ages:** about 2 to 4 for the letters. Younger children enjoy the pop and buzz without the letters
-  meaning anything yet, which is fine.
-- **Sources:**
-  - [Piasta and Wagner 2010, "Developing early literacy skills: a meta-analysis of alphabet learning and instruction", Reading Research Quarterly 45(1)](https://doi.org/10.1598/RRQ.45.1.2).
-    Alphabet knowledge is one of the strongest early predictors of later reading; teaching it helps, though
-    the studies used adult-led teaching with children around 3 to 6, not free play on a phone.
-- **Limit:** the voice gives each letter's name, not its sound. A grown-up pointing and saying the sound
-  ("buh, bear") adds what the app leaves out.
-
-### 14. Switches and knobs
+### 9. Switches and knobs
 
 A busy-board panel with four real-feeling controls: a flip switch that lights a lamp, a slider that fills a
 row of coloured lights, a knob that spins a fan faster the further it turns, and three colour buttons (red,
 yellow, blue) that mix the colour of a bulb.
 
-After a while the voice asks to count to a number and the child slides the lights until that many are lit,
-then lets go. It starts with one to three lights and the target light outlined, then up to six lights, then
-no outline. The other three controls stay free play.
-
-- **May help practise:** cause and effect with controls that each work differently (flip, slide, turn,
-  press), more and less (the slider and knob), and early colour mixing (red and yellow make orange).
-- **Ages:** about 1 to 4. Colour mixing is for the older end.
+- **May help practise:** operating a switch, knob, slider or button.
+- **Ages:** about 1 to 4.
 - **Sources:**
-  - [Gopnik, Sobel, Schulz and Glymour 2001, "Causal learning mechanisms in very young children", Developmental Psychology 37(5)](https://doi.org/10.1037/0012-1649.37.5.620).
-    Children from about 2 work out which object makes a machine light up from a few tries.
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 24 months "tries to use
+    switches, knobs, or buttons on a toy".
+  - ZERO TO THREE lists a busy box with a "button to push, switch, and dial to turn" among toys for 12 to
+    24 months.
 - **Limit:** real switches and knobs give richer feedback than a flat screen. A buzz stands in for the
   click.
 
-### 15. Picture puzzle
+### 10. Picture puzzle
 
 A felt animal picture cut into pieces. Pieces sit in a tray below a frame that shows a faint copy of the
 picture; dragging a piece near its spot snaps it in. When the picture is whole the animal calls and a new one
 appears. It starts with 2 pieces, then 4, 6, 9 and 12. A picture finished with many wrong drops steps
-back one level, and the level is remembered.
+back one level, and the level is remembered. A piece dropped in the wrong place slides back, so there is no
+way to fail.
 
-- **May help practise:** part and whole, matching edges and shapes, fine motor control while dragging,
-  and persistence. A piece dropped in the wrong place slides back, so there is no way to fail.
+- **May help practise:** fitting parts into a whole picture.
 - **Ages:** about 2 to 4.
 - **Sources:**
+  - EYFS Development Matters, birth to 3: children "complete inset puzzles". ZERO TO THREE lists chunky
+    wooden puzzles among toys for 12 to 24 months.
   - [Levine, Ratliff, Huttenlocher and Cannon 2012, "Early puzzle play: a predictor of preschoolers' spatial transformation skill", Developmental Psychology 48(2)](https://doi.org/10.1037/a0025913).
     Children who played with puzzles more between 2 and 4 did better on spatial tasks at 4.5. The study
     used real puzzles and is correlational.
 - **Limit:** dragging on glass is not the same as fitting real pieces, and the faint picture makes it
   easier than a real puzzle.
 
-### 16. Spinning gears
+### 11. Colour sort
 
-Five meshed felt gears with animals riding on them. Spinning any gear turns all of them, each at its own
-speed and direction, and a flick keeps them coasting for a moment.
+Drag felt balls into baskets of the same colour. The voice names the colour on pickup. A ball dropped
+in the wrong basket rolls back. Levels add colours, up to six.
 
-- **May help practise:** watching a system where one thing moves another, noticing that small gears turn
-  faster and that neighbours turn the opposite way, and controlled circular finger movement.
-- **Ages:** about 2 to 4. Younger children enjoy turning it without the idea of meshing.
+- **May help practise:** sorting by one colour, and hearing colour names.
+- **Ages:** about 1 to 2.
 - **Sources:**
-  - [Gopnik et al. 2001](https://doi.org/10.1037/0012-1649.37.5.620), as above, on how young children learn
-    cause and effect from machines.
-- **Limit:** this is our judgement of an engaging system, not a studied activity.
-
-### 17. Go fishing
-
-Fish swim back and forth in the pond. Scoop one with the net, carry it to the fishbowl and it drops in
-while the voice names its colour. Let go away from the bowl and the fish swims home. Tap the bowl and a
-fish swims back out. When every fish is in the bowl, they all swim back for another go. Each full bowl
-steps up: 6 fish, then 8, then 8 that swim wider and faster, then 10 with a smaller catch spot. The level
-is remembered.
-
-- **May help practise:** finger control while dragging, hand-eye coordination, cause and effect, and colour
-  words.
-- **Ages:** about 1.5 to 4.
-- **Sources:** we found no study of this game. The fine motor sources under board 8 apply in general
-  ([Grissmer et al. 2010](https://doi.org/10.1037/a0020104)).
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 30 months "shows he
+    knows at least one color".
+  - ZERO TO THREE, developing thinking skills at 12 to 24 months: "sorts objects by color, shape, size or
+    function".
+- **Limit:** this game sorts by one rule only. We found no source for six colours at this age, but levels
+  only get harder.
 
 ### The grown-up gate
 
 The parent menu opens only after holding both top corners for 3 seconds, then typing four numbers written
 as words. One wrong number sends the gate back to play, and the menu closes by itself after a minute
 without a touch. It is a safety feature, not a developmental one. It keeps small hands out of settings.
+
+## Why some games were removed
+
+We cut a game when we could find no source tying the one skill it trains to something children of that age
+do or learn. A cut does not mean a game was bad for a child. It means we cannot claim it helps.
+
+- **Typing:** no source ties letter names to any goal before 3 years. CDC lists no letter item through 36
+  months and EYFS birth to 3 has none. The emoji page repeated Animal friends.
+- **Feel it: hold and stroke:** a sensory toy with no naming or goal. The one source was about real touch
+  in infancy, and we found no study of phone buzzes for toddlers.
+- **Feel it: drag along:** a close call. Following a path with one finger is a pre-writing skill, but
+  Colour sort, Shapes, Picture puzzle and Finger paint already train dragging, and the fine motor studies
+  are correlational.
+- **Spinning gears:** cause and effect with no naming or goal. The study we cited (Gopnik et al. 2001) is
+  about working out which objects make a machine light up, not about gears.
+- **Light switch house:** the same skill as Switches and knobs, which has a CDC milestone. The study we
+  cited (Schulz and Bonawitz 2007) was of children about 4 years 9 months old.
+- **Bubbles:** no source. Dragging and tapping at moving targets is already covered by other boards.
+- **Go fishing at Toddler:** the same colour naming and dragging as Colour sort, with no matching goal. It
+  stays at Preschool as a counting game.
+- **Finger paint at Preschool:** CDC and ELOF targets at 3 to 4 (drawing a circle, holding a crayon in the
+  fingers) need a crayon, not a finger on glass. It stays at Toddler for scribbling.
+- **Copy my tune:** we found no study for it, and it trains short sequence memory, which Find the pairs
+  already practises. ELOF supports free play with instruments and beat, not copying notes.
+- **Calculator:** it asks nothing and checks nothing. We found no source showing a gain at 5 to 7, and
+  guidance for early grades limits calculators to experimenting. A study of third graders found calculators
+  did not help children who knew some facts and hurt those who were weak at them (Rittle-Johnson and
+  Kmicikewycz, reported by Vanderbilt News 2008). Number machine already makes the child think first.
+- **Make a tune:** free xylophone, record and replay, with no task. A meta-analysis of 54 studies found no
+  far transfer from music training once study design is controlled (Sala and Gobet 2020). Music is fine
+  for its own sake, but not as a learning claim.
+- **Sink or float:** a two-way guess with a loose tie to a science standard that does not name sinking. The
+  hint "things made of metal, stone or glass sink" is a rule of thumb that a steel boat breaks. Real water
+  and real objects teach this better.
 
 ## Design choices and why
 
@@ -655,11 +652,12 @@ We found no study of fading a screen for toddlers, so this is our own idea and n
 
 ## Not verified
 
-- We could not open the full AAP 2026 policy statement, only its family page and news release.
-- We found no study of phone haptics, bubble popping or digital finger painting for children aged 1 to 4.
-- The CDC milestone page is cited for age checklists in general, not for a specific item.
-- For the sources on the new games, we checked authors, titles, journals and pages against Crossref.
-  We read the Rittle-Johnson et al. abstract. The other findings are summarised from memory of the
-  papers, because the publisher pages were paywalled.
+- We could not open the full AAP 2026 policy statement, only its family page and news release. We could not
+  read the age-specific lines of the 2016 AAP statement.
+- We found no study of digital finger painting, or of phone buzzes for children aged 1 to 4.
+- The CDC page for 12 months returned an error, so it was not read. The CDC items quoted above come from the
+  other age pages.
+- Most journal papers were read as abstracts only, because the full texts were paywalled.
+- None of the boards has been studied as an app. The sources support kinds of play, not boopbox.
 
 If a citation is wrong or out of date, please open an issue.
