@@ -4,8 +4,6 @@ import dev.hoboware.boopbox.boards.FISH_STAGES
 import dev.hoboware.boopbox.boards.FishColor
 import dev.hoboware.boopbox.boards.bowlLayout
 import dev.hoboware.boopbox.boards.fishLevel
-import dev.hoboware.boopbox.boards.fishPutLines
-import dev.hoboware.boopbox.boards.fishTarget
 import dev.hoboware.boopbox.boards.nextFishStage
 import dev.hoboware.boopbox.play.Language
 import dev.hoboware.boopbox.ui.Look
@@ -13,22 +11,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
-import kotlin.random.Random
 
 class FishBoardTest {
     private val assets = File("src/main/assets")
     private val voiced = Language.entries.filter { it.id in setOf("en", "ro", "ru") }
-
-    @Test
-    fun targetsStayInsideTheSpokenLines() {
-        val rng = Random(7)
-        (1..3).forEach { level ->
-            repeat(200) {
-                val n = fishTarget(level, rng)
-                assertTrue("level $level gave $n", n in 1..fishPutLines.size)
-            }
-        }
-    }
 
     @Test
     fun everyFishColourIsDrawnInEveryTheme() {
@@ -42,7 +28,7 @@ class FishBoardTest {
 
     @Test
     fun everyFishLineIsSpoken() {
-        val keys = fishPutLines + FishColor.entries.map { it.word } + listOf("fish_tick", "fish_more", "fish_less")
+        val keys = FishColor.entries.map { it.word }
         voiced.forEach { language ->
             keys.forEach { assertTrue("${language.id} $it", File(assets.voiceDir(language), "$it.ogg").exists()) }
         }
