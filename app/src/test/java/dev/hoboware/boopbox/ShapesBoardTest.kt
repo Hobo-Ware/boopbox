@@ -3,7 +3,7 @@ package dev.hoboware.boopbox
 import dev.hoboware.boopbox.boards.classicShapes
 import dev.hoboware.boopbox.boards.extraShapes
 import dev.hoboware.boopbox.boards.SHAPE_STAGES
-import dev.hoboware.boopbox.boards.fits
+import dev.hoboware.boopbox.boards.turnToFit
 import dev.hoboware.boopbox.boards.nextShapeStage
 import dev.hoboware.boopbox.boards.shapeRound
 import dev.hoboware.boopbox.boards.shapeSlots
@@ -51,15 +51,16 @@ class ShapesBoardTest {
     }
 
     @Test
-    fun turnedPiecesFitOnlyAtTheirAngle() {
+    fun aTurnedPieceSpinsTheShortWayIntoItsHole() {
         val square = allShapes.first { it.shape == "square" }
         val oval = allShapes.first { it.shape == "oval" }
         val heart = allShapes.first { it.shape == "heart" }
-        assertTrue(fits(square, 90, 0))
-        assertTrue(fits(oval, 180, 0))
-        assertFalse(fits(oval, 90, 0))
-        assertFalse(fits(heart, 180, 0))
-        assertTrue(fits(heart, 270, 270))
+        assertEquals(0, turnToFit(square, 90, 0))
+        assertEquals(0, turnToFit(oval, 180, 0))
+        assertEquals(90, Math.abs(turnToFit(oval, 90, 0)))
+        assertEquals(-90, turnToFit(heart, 90, 0))
+        assertEquals(90, turnToFit(heart, 270, 0))
+        assertEquals(0, turnToFit(heart, 270, 270))
     }
 
     @Test
@@ -90,7 +91,7 @@ class ShapesBoardTest {
     fun theDiamondIsNotATurnedSquare() {
         val diamond = allShapes.single { it.shape == "diamond" }
         assertTrue(diamond.widthScale < 0.8f)
-        assertFalse(fits(diamond, 0, 90))
-        assertTrue(fits(diamond, 180, 0))
+        assertEquals(90, Math.abs(turnToFit(diamond, 0, 90)))
+        assertEquals(0, turnToFit(diamond, 180, 0))
     }
 }

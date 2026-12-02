@@ -91,14 +91,16 @@ internal fun shapeSlots(n: Int): List<Pair<Float, Float>> {
     }
 }
 
-internal fun fits(toy: ShapeToy, pieceAngle: Int, holeAngle: Int) = Math.floorMod(pieceAngle - holeAngle, toy.symmetry) == 0
+internal fun turnToFit(toy: ShapeToy, pieceAngle: Int, holeAngle: Int): Int {
+    val turn = Math.floorMod(holeAngle - pieceAngle, toy.symmetry)
+    return if (turn * 2 > toy.symmetry) turn - toy.symmetry else turn
+}
 
-private class Piece(val toy: ShapeToy, val home: Offset, val hole: Offset, val holeAngle: Int) {
+private class Piece(val toy: ShapeToy, val home: Offset, val hole: Offset, val holeAngle: Int, val angle: Int) {
     val at = Animatable(home, Offset.VectorConverter)
     val lift = Animatable(0f)
     val wiggle = Animatable(0f)
-    val turn = Animatable(0f)
-    var angle = 0
+    val turn = Animatable(angle.toFloat())
     var placed by mutableStateOf(false)
     var heldBy: PointerId? = null
     var grabOffset = Offset.Zero
@@ -131,8 +133,9 @@ fun ShapesBoard() {
             val jitter = if (level.outlines) Offset((Random.nextFloat() - 0.5f) * w * 0.06f, (Random.nextFloat() - 0.5f) * h * 0.03f) else Offset.Zero
             val hole = Offset(w * (0.04f + 0.92f * hx), h * (0.04f + 0.4f * hy)) + jitter
             val (sx, sy) = slots[homes[i]]
-            val holeAngle = if (toy in turnable) listOf(90, 180, 270).filter { !fits(toy, 0, it) }.randomOrNull() ?: 0 else 0
-            Piece(toy, Offset(w * (0.04f + 0.92f * sx), h * (0.52f + 0.4f * sy)), hole, holeAngle)
+            val holeAngle = if (toy in turnable) listOf(90, 180, 270).filter { turnToFit(toy, 0, it) != 0 }.randomOrNull() ?: 0 else 0
+            val angle = if (toy in turnable) listOf(0, 90, 180, 270).filter { turnToFit(toy, it, holeAngle) != 0 }.randomOrNull() ?: 0 else 0
+            Piece(toy, Offset(w * (0.04f + 0.92f * sx), h * (0.52f + 0.4f * sy)), hole, holeAngle, angle)
         }
     }
 
@@ -148,13 +151,6 @@ fun ShapesBoard() {
             prefs.updateLevel("shapes", prefs.age, stage + 1)
             round++
         }
-    }
-
-    fun turn(piece: Piece) {
-        piece.angle = (piece.angle + 90) % 360
-        scope.launch { piece.turn.animateTo(piece.turn.value + 90f, spring(dampingRatio = 0.6f, stiffness = 500f)) }
-        toys.sounds.play("tok", volume = 0.6f)
-        toys.buzz.play(Feel.TAP)
     }
 
     val handler = remember(pieces) {
@@ -186,21 +182,16 @@ fun ShapesBoard() {
                 val box = area.width * boxShare
                 val near = (piece.at.value - piece.hole).getDistance() < box * if (level.outlines) 0.4f else 0.6f
                 when {
-                    near && fits(piece.toy, piece.angle, piece.holeAngle) -> {
+                    near -> {
                         piece.placed = true
                         scope.launch { piece.at.animateTo(piece.hole, spring(dampingRatio = 0.6f, stiffness = 700f)) }
+                        val spin = turnToFit(piece.toy, piece.angle, piece.holeAngle)
+                        scope.launch { piece.turn.animateTo(piece.angle + spin.toFloat(), spring(dampingRatio = 0.6f, stiffness = 500f)) }
                         scope.wiggle(piece.wiggle)
                         floaters.burst(piece.hole, Color(0xFFF2C14B), FloaterKind.STAR)
                         toys.sounds.play("fit")
                         toys.buzz.play(Feel.SETTLE)
                         if (pieces.all { it.placed }) finish()
-                    }
-                    near -> {
-                        misses++
-                        scope.wiggle(piece.wiggle)
-                        toys.sounds.play("bump", volume = 0.6f)
-                        toys.buzz.play(Feel.SOFT)
-                        scope.launch { delay(250); piece.at.animateTo(piece.home, spring(dampingRatio = 0.7f, stiffness = 180f)) }
                     }
                     piece.moved > area.width * 0.04f -> {
                         misses++
@@ -208,7 +199,6 @@ fun ShapesBoard() {
                         toys.sounds.play("slide", volume = 0.7f)
                         toys.buzz.play(Feel.SLIDE)
                     }
-                    level.turned -> turn(piece)
                     else -> {
                         scope.wiggle(piece.wiggle)
                         toys.buzz.play(Feel.SOFT)

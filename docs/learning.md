@@ -389,8 +389,9 @@ last the big face shows a feeling with no words and the child taps the small fac
 
 The child drags felt shapes (square, heart, star, circle, triangle, blob) into matching holes in a tray.
 Any drop near the right hole snaps in. Wrong drops float back gently. A full tray gets stars and a cheer,
-then a harder round: eight shapes (a diamond and a rectangle join), then holes turned at an angle so the
-child taps a shape to turn it until it fits, then ten shapes (a moon and a hexagon join) with the
+then a harder round: eight shapes (a diamond and a rectangle join), then holes and shapes turned at
+different angles, so the child has to spot the shape whatever its turn (a right drop turns itself in, no
+tapping needed), then ten shapes (a moon and a hexagon join) with the
 look-alikes side by side, and from then on holes drawn only as outlines that need a closer drop.
 
 - **May help practise:** shape matching, early spatial reasoning, colour words, dragging with one finger.
