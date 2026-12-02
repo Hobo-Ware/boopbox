@@ -461,7 +461,12 @@ fun CalculatorBoard() {
         when (key) {
             is CalcKey.Digit -> toys.sayNumber(calc.b ?: calc.a ?: 0)
             is CalcKey.Op -> toys.sounds.say(if (key.plus) "plus" else "take_away", interrupt = true)
-            CalcKey.Equals -> toys.sayLine(Speech.number(calc.a!!), if (calc.plus == true) "plus" else "take_away", Speech.number(calc.b!!), "equals", Speech.number(calc.result!!))
+            CalcKey.Equals -> {
+                val left = calc.a ?: return
+                val right = calc.b ?: return
+                val result = calc.result ?: return
+                toys.sayLine(Speech.number(left), if (calc.plus == true) "plus" else "take_away", Speech.number(right), "equals", Speech.number(result))
+            }
             CalcKey.Clear -> toys.sounds.play("pop_1", volume = 0.5f)
         }
     }
