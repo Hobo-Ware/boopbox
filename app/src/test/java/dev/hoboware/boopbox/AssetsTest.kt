@@ -5,7 +5,6 @@ import dev.hoboware.boopbox.boards.boardsFor
 import dev.hoboware.boopbox.boards.countables
 import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Speech
-import dev.hoboware.boopbox.boards.emojis
 import dev.hoboware.boopbox.play.Language
 import dev.hoboware.boopbox.play.SchoolWords
 import dev.hoboware.boopbox.play.Words
@@ -27,15 +26,6 @@ class AssetsTest {
     @Test
     fun everyBoardIconShips() {
         Board.entries.forEach { assertTrue(it.icon, File(assets, "img/${it.icon}.webp").exists()) }
-    }
-
-    @Test
-    fun everyTypewriterKeyHasItsSounds() {
-        Language.EN.letters.forEach { assertTrue("letter ${it.key}", File(assets, "voice/letter_${it.key}.ogg").exists()) }
-        emojis.forEach {
-            assertTrue(it.word, File(assets, "voice/emoji_${it.word}.ogg").exists())
-            assertTrue(it.effect, File(assets, "sound/${it.effect}.ogg").exists())
-        }
     }
 
     @Test
@@ -82,8 +72,7 @@ class AssetsTest {
         voiced.forEach { language ->
             val dir = assets.voiceDir(language)
             val lang = language.id
-            val keys = language.letters.map { "letter_${it.key}" } +
-                SchoolWords.words.getValue(lang).keys.map { "sw_$it" } +
+            val keys = SchoolWords.words.getValue(lang).keys.map { "sw_$it" } +
                 SchoolWords.readKeys.getValue(lang).values +
                 SchoolWords.sentences.getValue(lang).indices.map { "sent_$it" } +
                 SchoolWords.stories.getValue(lang).flatMap { st -> st.lines.indices.map { "story_${st.id}_$it" } } +

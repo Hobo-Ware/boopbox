@@ -1,7 +1,5 @@
 package dev.hoboware.boopbox
 
-import dev.hoboware.boopbox.boards.Calc
-import dev.hoboware.boopbox.boards.CalcKey
 import dev.hoboware.boopbox.boards.ClockTime
 import dev.hoboware.boopbox.boards.clockChoices
 import dev.hoboware.boopbox.boards.hourHandAngle
@@ -64,25 +62,6 @@ class SchoolBoardsTest {
             assertTrue(m.output >= 0)
             assertTrue(m.output <= if (level >= 4) 90 else 20)
         }
-    }
-
-    @Test
-    fun calculatorAddsTakesAwayAndRefusesNegatives() {
-        val c = Calc()
-        listOf(CalcKey.Digit(7), CalcKey.Op(true), CalcKey.Digit(5), CalcKey.Equals).forEach { assertTrue(c.press(it)) }
-        assertEquals(12, c.result)
-        assertEquals("7 + 5 = 12", c.display())
-        assertTrue(c.press(CalcKey.Op(false)))
-        assertTrue(c.press(CalcKey.Digit(2)))
-        assertTrue(c.press(CalcKey.Equals))
-        assertEquals(10, c.result)
-        c.clear()
-        listOf(CalcKey.Digit(3), CalcKey.Op(false), CalcKey.Digit(5)).forEach { c.press(it) }
-        assertFalse(c.press(CalcKey.Equals))
-        c.clear()
-        c.press(CalcKey.Digit(2))
-        assertFalse(c.press(CalcKey.Digit(5)))
-        assertEquals("2", c.display())
     }
 }
 

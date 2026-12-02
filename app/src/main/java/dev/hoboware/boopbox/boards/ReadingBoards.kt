@@ -355,69 +355,6 @@ fun StoryBoard() {
 }
 
 @Composable
-fun SinkFloatBoard() {
-    val toys = LocalToys.current
-    val scope = rememberCoroutineScope()
-    var round by remember { mutableIntStateOf(0) }
-    val item = remember(round) { SchoolWords.sinkFloat.random(Random) }
-    var guess by remember(round) { mutableStateOf<Boolean?>(null) }
-    val drop = remember(round) { androidx.compose.animation.core.Animatable(0f) }
-
-    LaunchedEffect(round) { delay(350); toys.sayLine(noun(item.first), "sink_q") }
-
-    fun pick(floats: Boolean) {
-        if (guess != null) return
-        guess = floats
-        toys.buzz.play(Feel.TAP)
-        scope.launch {
-            drop.animateTo(if (item.second) 0.5f else 1f, androidx.compose.animation.core.tween(if (item.second) 700 else 1300))
-            toys.sounds.say(if (item.second) "floats" else "sinks", interrupt = true)
-            if (floats == item.second) {
-                toys.cheer(afterMs = 1100)
-            } else {
-                toys.notQuite()
-                delay(1300)
-                toys.sayLine(if (item.second) "sink_hint_light" else "sink_hint_metal")
-                delay(3200)
-            }
-            delay(NEXT_ROUND_MS + 1000)
-            round++
-        }
-    }
-
-    val picture = Art[item.first]
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.weight(1f).fillMaxWidth().padding(top = 56.dp)) {
-            val tankTop = size.height * 0.42f
-            drawFeltRoundRect(Color(0xFF8CC5E8), Offset(size.width * 0.1f, tankTop), androidx.compose.ui.geometry.Size(size.width * 0.8f, size.height - tankTop), size.width * 0.06f)
-            val s = minOf(size.width * 0.32f, size.height * 0.3f)
-            val y = s / 2 + (size.height - s / 2 - s / 2) * drop.value
-            val floatY = tankTop
-            val at = if (item.second && drop.value >= 0.5f) floatY else y
-            picture?.let { drawSprite(it, Offset(size.width / 2, at), s) }
-        }
-        Row(Modifier.fillMaxWidth().padding(bottom = 18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            SinkKey("floats", floats = true, dim = guess == false) { pick(true) }
-            SinkKey("sinks", floats = false, dim = guess == true) { pick(false) }
-        }
-    }
-}
-
-@Composable
-private fun SinkKey(line: String, floats: Boolean, dim: Boolean, onTap: () -> Unit) {
-    val toys = LocalToys.current
-    Box(Modifier.size(120.dp).testTag("sink_$line").onEachDown { onTap() }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawFeltRoundRect(if (dim) Color(0xFFE6DCCB) else Color(0xFFFFFAF2), Offset.Zero, size, size.minDimension * 0.24f)
-            val w = size.width
-            drawFeltRoundRect(Color(0xFF8CC5E8), Offset(w * 0.15f, w * 0.45f), androidx.compose.ui.geometry.Size(w * 0.7f, w * 0.42f), w * 0.08f)
-            val y = if (floats) w * 0.4f else w * 0.76f
-            drawFeltCircle(Color(0xFFE2553F), w * 0.1f, Offset(w / 2, y))
-        }
-    }
-}
-
-@Composable
 fun SchoolFeelingsBoard() {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()

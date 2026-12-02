@@ -22,21 +22,15 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     ADD("add", "abacus", Color(0xFFF6E0CF), "Adding up", setOf(S)),
     TAKE("take", "apple", Color(0xFFF4D9D9), "Take away", setOf(S)),
     MISSING("missing", "caterpillar", Color(0xFFE1EFD0), "Missing number", setOf(S)),
-    TYPE("type", "typewriter", Color(0xFFD3EAE6), "Typing", setOf(T)),
     ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends", setOf(T)),
     PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo", setOf(T)),
     FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings", setOf(T)),
     SHAPES("shapes", "star", Color(0xFFD4E5F3), "Shapes and colours", setOf(T)),
     MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone", setOf(T)),
-    TOUCH("touch", "heart", Color(0xFFF7D8DE), "Feel it: hold and stroke", setOf(T)),
-    TRAILS("trails", "car", Color(0xFFE2EFD6), "Feel it: drag along", setOf(T)),
     SWITCHES("switches", "switches", Color(0xFFF1E6D2), "Switches and knobs", setOf(T)),
     PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle", setOf(T)),
-    GEARS("gears", "gears", Color(0xFFE0ECEA), "Spinning gears", setOf(T)),
-    HOUSE("house", "house", Color(0xFFD3DBEF), "Light switch house", setOf(T)),
-    BUBBLES("bubbles", "bubble", Color(0xFF9FCBDD), "Bubbles", setOf(T)),
-    DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T, P)),
-    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T, P)),
+    DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T)),
+    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(P)),
     PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone", setOf(T)),
     QUICK("quick", "dice", Color(0xFFDCE6F7), "Quick dots", setOf(P)),
     PATH("path", "frog", Color(0xFFDFF0D2), "Number path", setOf(P)),
@@ -51,11 +45,9 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     TENSONES("tensones", "abacus", Color(0xFFDCEBF5), "Tens and ones", setOf(S)),
     CLOCK("clock", "clock", Color(0xFFE5DCF1), "Clock", setOf(S)),
     MACHINE("machine", "gears", Color(0xFFE0ECEA), "Number machine", setOf(S)),
-    CALCULATOR("calculator", "calculator", Color(0xFFE8F3E0), "Calculator", setOf(S)),
     MEASURE("measure", "scale", Color(0xFFF7E3C6), "Measure", setOf(S)),
     BUG("bug", "ladybug", Color(0xFFDFF0D2), "Bug coder", setOf(S)),
     TANGRAM("tangram", "puzzle", Color(0xFFF6E3CC), "Shape puzzles", setOf(S)),
-    COMPOSER("composer", "xylophone", Color(0xFFE5DCF1), "Make a tune", setOf(S)),
     MISSINGSUM("missingsum", "apple", Color(0xFFF4D9D9), "Sum puzzles", setOf(S)),
     SOUNDOUT("soundout", "letterblocks", Color(0xFFF6E3CC), "Sound it out", setOf(S)),
     CHAIN("chain", "pen", Color(0xFFE1EFD0), "Word chains", setOf(S)),
@@ -63,11 +55,9 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     TRICKY("tricky", "magnifier", Color(0xFFF4D9D9), "Tricky words", setOf(S)),
     STORY("story", "book", Color(0xFFF7E3C6), "Stories", setOf(S)),
     LIFECYCLE("lifecycle", "butterfly", Color(0xFFDFF0D2), "Life cycles", setOf(S)),
-    SINKFLOAT("sinkfloat", "boat", Color(0xFFDCEBF5), "Sink or float", setOf(S)),
     FEELSCHOOL("feelschool", "calm_hug", Color(0xFFF6E0CF), "Feelings and calm", setOf(S)),
     BUILDER("builder", "letterblocks", Color(0xFFE5DCF1), "Word builder", setOf(S)),
     COMPARE("compare", "seesaw", Color(0xFFE0ECEA), "Bigger or smaller", setOf(S)),
-    TUNE("tune", "drum", Color(0xFFEDE0F3), "Copy my tune", setOf(P)),
 }
 
 fun boardsFor(age: Age): List<Board> = Board.entries.filter { age in it.ages }
@@ -92,25 +82,18 @@ fun BoardContent(board: Board) {
         Board.ADD -> AddBoard()
         Board.TAKE -> TakeBoard()
         Board.MISSING -> MissingBoard()
-        Board.TYPE -> TypeBoard()
         Board.ANIMALS -> AnimalsBoard()
         Board.PEEKABOO -> PeekabooBoard()
         Board.FEELINGS -> FeelingsBoard()
         Board.SHAPES -> ShapesBoard()
         Board.MUSIC -> MusicBoard()
-        Board.TOUCH -> TouchBoard()
-        Board.TRAILS -> TrailsBoard()
         Board.SWITCHES -> SwitchBoard()
         Board.PUZZLE -> PuzzleBoard()
-        Board.GEARS -> GearsBoard()
-        Board.HOUSE -> HouseBoard()
-        Board.BUBBLES -> BubblesBoard()
         Board.DOODLE -> DoodleBoard()
         Board.FISHING -> FishBoard()
         Board.PHONE -> PhoneBoard()
         Board.QUICK -> QuickDotsBoard()
         Board.PATH -> NumberPathBoard()
-        Board.TUNE -> TuneBoard()
         Board.BUILDER -> WordBuilderBoard()
         Board.COMPARE -> CompareBoard()
         Board.SOUNDOUT -> SoundItOutBoard()
@@ -119,10 +102,8 @@ fun BoardContent(board: Board) {
         Board.TRICKY -> TrickyWordsBoard()
         Board.STORY -> StoryBoard()
         Board.LIFECYCLE -> LifeCycleBoard()
-        Board.SINKFLOAT -> SinkFloatBoard()
         Board.FEELSCHOOL -> SchoolFeelingsBoard()
         Board.MISSINGSUM -> MissingSumBoard()
-        Board.COMPOSER -> ComposerBoard()
         Board.MEASURE -> MeasureBoard()
         Board.BUG -> BugCoderBoard()
         Board.TANGRAM -> TangramBoard()
@@ -130,7 +111,6 @@ fun BoardContent(board: Board) {
         Board.TENSONES -> TensOnesBoard()
         Board.CLOCK -> ClockBoard()
         Board.MACHINE -> NumberMachineBoard()
-        Board.CALCULATOR -> CalculatorBoard()
         Board.RHYME -> RhymeBoard()
         Board.FIRSTSOUND -> FirstSoundBoard()
         Board.LETTERSOUND -> LetterSoundBoard()
