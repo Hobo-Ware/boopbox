@@ -106,7 +106,7 @@ fun AnimalsBoard() {
                             val image = Art[animal] ?: return@Canvas
                             val h = hops[i].value
                             if (animal == glowing) {
-                                val radius = size.minDimension * (0.5f + 0.05f * pulse.value)
+                                val radius = (size.minDimension * (0.5f + 0.05f * pulse.value)).coerceAtLeast(1f)
                                 drawCircle(
                                     Brush.radialGradient(listOf(Color(0xFFFFE07A).copy(alpha = 0.5f + 0.3f * pulse.value), Color.Transparent), center, radius),
                                     radius,
