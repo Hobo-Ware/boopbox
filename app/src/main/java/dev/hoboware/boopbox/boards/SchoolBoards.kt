@@ -62,7 +62,7 @@ private fun Pad(text: String, color: Color, modifier: Modifier = Modifier, size:
             .onEachDown { onTap(); scope.launch { pop.snapTo(0.88f); pop.animateTo(1f, Bouncy) } },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.fillMaxSize().padding((size.value * (1f - pop.value) / 2).dp)) {
+        Canvas(Modifier.fillMaxSize().padding((size.value * (1f - pop.value) / 2).coerceAtLeast(0f).dp)) {
             drawFeltRoundRect(color, Offset.Zero, this.size, this.size.minDimension * 0.26f)
         }
         BasicText(text, style = rounded((size.value * 0.4f).sp, Palette.ink))
