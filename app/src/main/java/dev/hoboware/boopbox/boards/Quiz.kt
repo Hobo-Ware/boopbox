@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Feel
+import dev.hoboware.boopbox.play.Ladder
 import dev.hoboware.boopbox.play.Speech
 import dev.hoboware.boopbox.play.Toys
 import dev.hoboware.boopbox.ui.Bouncy
@@ -54,6 +55,11 @@ internal fun Toys.cheer(afterMs: Long = 250L) {
 internal fun Toys.notQuite() {
     sounds.play("bump", volume = 0.5f)
     buzz.play(Feel.SOFT)
+}
+
+internal fun Toys.missed(ladder: Ladder) {
+    ladder.miss()
+    notQuite()
 }
 
 internal fun Toys.sayNumber(n: Int, afterMs: Long = 0L) {

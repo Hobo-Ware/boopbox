@@ -112,8 +112,7 @@ fun TuneBoard() {
                     scope.launch { delay(NEXT_ROUND_MS + 600); round++ }
                 }
             } else {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 play("tune_hint", 500L)
             }
         },

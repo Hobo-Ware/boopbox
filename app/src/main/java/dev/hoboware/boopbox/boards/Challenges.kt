@@ -34,8 +34,7 @@ class Challenges internal constructor(val ladder: Ladder, private val toys: Toys
 
     fun wrong() {
         if (!asking) return
-        ladder.miss()
-        toys.notQuite()
+        toys.missed(ladder)
     }
 
     internal fun drop() {

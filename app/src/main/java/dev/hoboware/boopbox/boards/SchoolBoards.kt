@@ -127,8 +127,7 @@ fun MakeTenBoard() {
                 scope.launch { delay(NEXT_ROUND_MS + 2400); round++ }
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 reveal = true
                 Prompt.later(scope, 400) { toys.sayLine("ten_hint") }
             },
@@ -192,8 +191,7 @@ fun TensOnesBoard() {
                 scope.launch { delay(NEXT_ROUND_MS + 400); round++ }
             },
             onWrong = { picked ->
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 400) { toys.sayLine(if (picked / 10 != n / 10) "tens_hint_stick" else "ones_hint") }
             },
         )
@@ -298,8 +296,7 @@ fun ClockBoard() {
                 Pad("✓", Color(0xFFA8D58A), size = 92.dp, tag = "clock_check") {
                     if (solved) return@Pad
                     if (shown == target) win() else {
-                        ladder.miss()
-                        toys.notQuite()
+                        toys.missed(ladder)
                         toys.sayLine(clockHint(target, shown), "clock_set_q", target.key)
                     }
                 }
@@ -311,8 +308,7 @@ fun ClockBoard() {
                 size = 100.dp,
                 onRight = { win() },
                 onWrong = { i ->
-                    ladder.miss()
-                    toys.notQuite()
+                    toys.missed(ladder)
                     toys.sayLine(clockHint(target, options[i]))
                 },
             ) { i -> BasicText(options[i].text, style = rounded(30.sp, Palette.ink)) }
@@ -540,8 +536,7 @@ fun MissingSumBoard() {
                 scope.launch { delay(NEXT_ROUND_MS + 2400); round++ }
             },
             onWrong = { picked ->
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 val got = if (sum.plus) sum.a + picked else sum.a - picked
                 Prompt.later(scope, 400) {
                     if (got in 0..100) toys.sayLine(Speech.number(sum.a), if (sum.plus) "plus" else "take_away", Speech.number(picked), "equals", Speech.number(got), "sum_hint")
@@ -597,8 +592,7 @@ fun CompareBoard() {
                 scope.launch { delay(NEXT_ROUND_MS + 2200); round++ }
             },
             onWrong = { picked ->
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 400) { toys.sayLine(Speech.number(a), words[picked], Speech.number(b), if (a / 10 == 1 && b / 10 == 1) "compare_hint_ones" else "compare_hint") }
             },
         ) { i -> BasicText(signs[i], style = rounded(44.sp, Palette.ink)) }

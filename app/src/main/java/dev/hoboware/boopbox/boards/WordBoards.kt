@@ -210,8 +210,7 @@ fun PictureQuizBoard(game: String, make: (level: Int) -> PictureTask) {
                 scope.launch { delay(NEXT_ROUND_MS + 500); round++ }
             },
             onWrong = { picked ->
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 task.options[picked].word()?.let { toys.sounds.say(it, interrupt = true) }
                 Prompt.later(scope, 1100) { toys.sayLine(task.hintFor(picked), *task.prompt.toTypedArray()) }
             },

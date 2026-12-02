@@ -94,8 +94,7 @@ fun MoreBoard() {
                         scope.launch { delay(NEXT_ROUND_MS + 400); round++ }
                     }
                     else -> {
-                        ladder.miss()
-                        toys.notQuite()
+                        toys.missed(ladder)
                         scope.wiggle(wobble[side])
                     }
                 }
@@ -199,8 +198,7 @@ fun MissingBoard() {
                 floaters.burst(Offset(360f, 300f), Color(0xFFF2C14B), FloaterKind.STAR, count = 3)
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 500) { toys.sayLine("missing_hint") }
             },
         )
@@ -274,8 +272,7 @@ fun PatternBoard() {
                 }
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
             },
         ) { k ->
             Canvas(Modifier.size(74.dp)) { Art[kinds[k]]?.let { drawSprite(it, center, size.minDimension, shadow = false) } }

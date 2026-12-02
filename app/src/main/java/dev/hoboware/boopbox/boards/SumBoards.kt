@@ -175,8 +175,7 @@ private fun SumBoard(sign: Sign) {
                 scope.launch { delay(NEXT_ROUND_MS + 600); round++ }
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 500) { toys.sayLine(if (sign == Sign.PLUS) "sum_hint_count_on" else "take_hint") }
             },
         )

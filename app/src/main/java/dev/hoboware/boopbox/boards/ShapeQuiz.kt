@@ -131,8 +131,7 @@ fun FindShapeBoard() {
                                     toys.cheer()
                                     scope.launch { delay(NEXT_ROUND_MS + 300); round++ }
                                 } else {
-                                    ladder.miss()
-                                    toys.notQuite()
+                                    toys.missed(ladder)
                                     toys.sounds.say("shape_${card.shape.id}", interrupt = true)
                                     Prompt.later(scope, 900) { toys.sayLine("shape_hint_${task.first.id}", "shape_q", "shape_${task.first.id}") }
                                 }

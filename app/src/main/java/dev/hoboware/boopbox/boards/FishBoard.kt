@@ -213,8 +213,8 @@ fun FishBoard() {
                 floaters.burst(bowl, Color(0xFFF2C14B), FloaterKind.STAR, count = 5)
                 scope.launch { delay(NEXT_ROUND_MS + 400); round++ }
             }
-            n < target -> { ladder.miss(); toys.notQuite(); Prompt.later(scope, 300) { toys.sayLine("fish_more") } }
-            else -> { ladder.miss(); toys.notQuite(); Prompt.later(scope, 300) { toys.sayLine("fish_less") } }
+            n < target -> { toys.missed(ladder); Prompt.later(scope, 300) { toys.sayLine("fish_more") } }
+            else -> { toys.missed(ladder); Prompt.later(scope, 300) { toys.sayLine("fish_less") } }
         }
     }
 

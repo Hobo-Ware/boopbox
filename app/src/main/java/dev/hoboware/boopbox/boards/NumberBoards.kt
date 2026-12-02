@@ -145,8 +145,7 @@ fun QuickDotsBoard() {
                 }
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 400) { toys.sayLine(if (task.first >= 4) "quick_hint_groups" else "quick_hint"); ask() }
             },
         )
@@ -219,8 +218,7 @@ fun NumberPathBoard() {
                     round++
                 }
             } else {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 toys.sayNumber(cell + 1)
                 Prompt.later(scope, 700) {
                     toys.sayLine(if (cell > target - 1) "path_hint_far" else "path_hint_short", "path_q", Speech.number(target))
@@ -345,8 +343,7 @@ fun CountWithMeBoard() {
                     scope.launch { delay(NEXT_ROUND_MS + 400); round++ }
                 },
                 onWrong = {
-                    ladder.miss()
-                    toys.notQuite()
+                    toys.missed(ladder)
                     Prompt.later(scope, 400) { toys.sayLine("count_hint_last", Speech.number(total)) }
                 },
             )

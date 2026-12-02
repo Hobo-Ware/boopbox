@@ -188,8 +188,7 @@ fun WordChainBoard() {
                 }
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 500) { toys.sayLine("chain_hint") }
             },
         ) { i -> BasicText(options[i], style = rounded(40.sp, Palette.ink)) }
@@ -249,8 +248,7 @@ fun ReadMatchBoard() {
                 scope.launch { delay(NEXT_ROUND_MS + 2400); round++ }
             },
             onWrong = {
-                ladder.miss()
-                toys.notQuite()
+                toys.missed(ladder)
                 Prompt.later(scope, 500) { toys.sayLine("read_hint") }
             },
         ) { i -> CueView(Cue.Picture(options[i]), Modifier.fillMaxSize().padding(6.dp), card = false) }
@@ -536,8 +534,7 @@ fun WordBuilderBoard() {
                                 scope.launch { delay(NEXT_ROUND_MS + 700); round++ }
                             }
                         } else {
-                            ladder.miss()
-                            toys.notQuite()
+                            toys.missed(ladder)
                             val hint = if (letters in target.drop(placed)) "build_hint_order" else "build_hint_wrong"
                             Prompt.later(scope, 400) { toys.sayLine(hint, "sw_$id") }
                         }
