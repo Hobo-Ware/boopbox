@@ -268,7 +268,23 @@ internal val tanPuzzles = listOf(
     TanPuzzle("bighouse", listOf(0 to 0, 1 to 270, 1 to 0)),
 )
 
-private fun Path.tanShape(kind: Int, c: Offset, s: Float, turn: Int) {
+internal fun tanSlotAt(p: Offset, outlines: List<List<Offset>>, slack: Float): Int? {
+    outlines.indices.firstOrNull { inside(outlines[it], p) }?.let { return it }
+    val around = listOf(Offset(slack, 0f), Offset(-slack, 0f), Offset(0f, slack), Offset(0f, -slack))
+    return outlines.indices.firstOrNull { i -> around.any { inside(outlines[i], p + it) } }
+}
+
+private fun inside(polygon: List<Offset>, p: Offset): Boolean {
+    var hit = false
+    polygon.indices.forEach { i ->
+        val a = polygon[i]
+        val b = polygon[(i + 1) % polygon.size]
+        if ((a.y > p.y) != (b.y > p.y) && p.x < a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x)) hit = !hit
+    }
+    return hit
+}
+
+internal fun tanPoints(kind: Int, c: Offset, s: Float, turn: Int): List<Offset> {
     val pts = when (kind) {
         0 -> listOf(-1f to -1f, 1f to -1f, 1f to 1f, -1f to 1f)
         1 -> listOf(-1f to 1f, 1f to 1f, -1f to -1f)
@@ -276,11 +292,15 @@ private fun Path.tanShape(kind: Int, c: Offset, s: Float, turn: Int) {
         else -> listOf(-0.35f to -1f, 0.35f to -1f, 0.35f to 1f, -0.35f to 1f)
     }
     val rad = Math.toRadians(turn.toDouble())
-    pts.mapIndexed { i, (x, y) ->
+    return pts.map { (x, y) ->
         val rx = (x * kotlin.math.cos(rad) - y * kotlin.math.sin(rad)).toFloat()
         val ry = (x * kotlin.math.sin(rad) + y * kotlin.math.cos(rad)).toFloat()
-        if (i == 0) moveTo(c.x + rx * s, c.y + ry * s) else lineTo(c.x + rx * s, c.y + ry * s)
+        Offset(c.x + rx * s, c.y + ry * s)
     }
+}
+
+private fun Path.tanShape(kind: Int, c: Offset, s: Float, turn: Int) {
+    tanPoints(kind, c, s, turn).forEachIndexed { i, pt -> if (i == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y) }
     close()
 }
 
@@ -327,10 +347,9 @@ fun TangramBoard() {
                     return@onEachDown
                 }
                 if (picked < 0) return@onEachDown
-                val near = puzzle.pieces.indices.filter { i -> !filled[i] && (slotCenter(i, size) - p).getDistance() < s * 1.4f }
-                if (near.isEmpty()) return@onEachDown
-                val slot = near.filter { tanFits(puzzle.pieces[picked].first, turns[picked], puzzle.pieces[it]) }.minByOrNull { (slotCenter(it, size) - p).getDistance() }
-                    ?: near.minBy { (slotCenter(it, size) - p).getDistance() }
+                val outlines = puzzle.pieces.mapIndexed { i, (kind, turn) -> tanPoints(kind, slotCenter(i, size), s, turn) }
+                val slot = tanSlotAt(p, outlines, s * 0.2f) ?: return@onEachDown
+                if (filled[slot]) return@onEachDown
                 if (tanFits(puzzle.pieces[picked].first, turns[picked], puzzle.pieces[slot])) {
                     filled[slot] = true
                     used[picked] = true
