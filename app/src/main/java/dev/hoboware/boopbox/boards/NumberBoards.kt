@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
@@ -204,7 +205,7 @@ fun NumberPathBoard() {
     Box(
         Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 18.dp).onSizeChanged { area = it }.onEachDown(round) { p ->
             if (solved) return@onEachDown
-            val size = Size(area.width.toFloat(), area.height.toFloat())
+            val size = area.toSize()
             val cell = (0 until count).firstOrNull { pathCell(it, count, size).contains(p) } ?: return@onEachDown
             toys.buzz.play(Feel.TAP)
             if (cell == target - 1) {
@@ -238,7 +239,7 @@ fun NumberPathBoard() {
             Art["frog"]?.let { drawSprite(it, Offset(r.center.x, r.center.y - hop.value * r.height * 0.5f), r.width * 0.8f) }
             drawFloaters(floaters, size.minDimension * 0.12f)
         }
-        val sizeNow = Size(area.width.toFloat(), area.height.toFloat())
+        val sizeNow = area.toSize()
         if (area.width > 0) {
             (0 until count).forEach { i ->
                 if (i == frog) return@forEach
@@ -286,7 +287,7 @@ fun CountWithMeBoard() {
             Canvas(
                 Modifier.fillMaxSize().onSizeChanged { area = it }.onEachDown(round) { p ->
                     if (asking) return@onEachDown
-                    val size = Size(area.width.toFloat(), area.height.toFloat())
+                    val size = area.toSize()
                     val hit = (0 until total).minByOrNull { (at(it, size) - p).getDistance() }
                         ?.takeIf { (at(it, size) - p).getDistance() < cell(size) * 0.7f } ?: return@onEachDown
                     if (hit in order) {
@@ -317,7 +318,7 @@ fun CountWithMeBoard() {
                 drawFloaters(floaters, c * 0.5f)
             }
             if (area.width > 0) {
-                val size = Size(area.width.toFloat(), area.height.toFloat())
+                val size = area.toSize()
                 val density = LocalDensity.current
                 order.forEachIndexed { n, i ->
                     val p = at(i, size)
