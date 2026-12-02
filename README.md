@@ -43,9 +43,11 @@ boopbox doesn't replace Android. It runs on top of it as a locked-down kiosk:
 - it asks for no internet permission, so it can't send anything anywhere
 
 Grown-ups get out through a hidden parent menu: hold both top corners for 3
-seconds, then type the four numbers it shows as words. From there you can
-change the age group, theme, loudness, vibration, a play timer and which boards show, open Android
-settings for a moment, or give the phone back for good.
+seconds, then type the four numbers it shows as words. Settings sit in six parts (Child, Boards,
+Look, Sound and touch, Play time, Phone), each showing what is set now. You can see a theme on a
+sample picture, watch what happens when play time is up, try any board before showing it, hear a
+language and play a sample sound. From the Phone part you can open Android settings for a moment,
+or give the phone back for good.
 
 ## Install
 
