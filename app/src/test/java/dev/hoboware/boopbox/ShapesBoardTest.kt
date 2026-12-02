@@ -85,4 +85,12 @@ class ShapesBoardTest {
         assertEquals(2, nextShapeStage(3, misses = 11, count = 10))
         assertEquals(0, nextShapeStage(0, misses = 20, count = 6))
     }
+
+    @Test
+    fun theDiamondIsNotATurnedSquare() {
+        val diamond = allShapes.single { it.shape == "diamond" }
+        assertTrue(diamond.widthScale < 0.8f)
+        assertFalse(fits(diamond, 0, 90))
+        assertTrue(fits(diamond, 180, 0))
+    }
 }
