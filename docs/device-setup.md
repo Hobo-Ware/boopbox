@@ -30,6 +30,13 @@ model, so record what worked in `docs/device.md`.
 - **Adaptive brightness:** your choice. A fixed medium level is calmer.
 - **Airplane mode: on**, once the offline voice is confirmed to work.
 - **Auto rotate: off.**
+- **Navigation: 3-button.** Gesture navigation turns a swipe in from the left
+  or right edge into "back", which steals drags near the edges. With 3 buttons
+  there is no edge swipe. Home and recents are hidden in kiosk mode, and the app
+  ignores back. A swipe up from the bottom shows only the back button, and a
+  swipe down from the top shows nothing because the status bar is off.
+  `adb -s <serial> shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton`
+  (undo with `...navbar.gestural`). Settings: System, Gestures, System navigation.
 
 ## Part 3: hand the phone to boopbox
 
