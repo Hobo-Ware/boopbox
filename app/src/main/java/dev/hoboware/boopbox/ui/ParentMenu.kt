@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -194,7 +195,15 @@ private fun soundHint(level: Int) = when (level) {
     else -> "A sound for every tap."
 }
 
+@Composable
+private fun ChipRow(content: @Composable RowScope.() -> Unit) =
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+
 @OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChipFlow(content: @Composable RowScope.() -> Unit) =
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+
 @Composable
 private fun Settings(grownup: Grownup, onClose: () -> Unit) {
     val toys = LocalToys.current
@@ -234,7 +243,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                     when (part) {
                         Part.CHILD -> {
                             Option("Age", ageHint(prefs.age)) {
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipFlow {
                                     Age.entries.forEach { age ->
                                         Chip(age.label, prefs.age == age, tag = "age_${age.id}") { prefs.updateAge(age) }
                                     }
@@ -245,7 +254,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 Label("${all.size} boards for this age.", 13, color = Palette.inkSoft)
                             }
                             Option("Language", "The voice, letters and words. Tap a language to hear it.") {
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipFlow {
                                     Language.entries.forEach { language ->
                                         Chip(language.label, prefs.language == language.id, tag = "language_${language.id}") {
                                             prefs.updateLanguage(language.id)
@@ -265,7 +274,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 else "A new mix every day, picked from the shown boards. Today: " +
                                     todaysBoards(shown, prefs.boardsPerDay).joinToString(", ") { it.label } + ".",
                             ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipRow {
                                     listOf(0, 3, 5).forEach { count ->
                                         Chip(if (count == 0) "All" else "$count a day", prefs.boardsPerDay == count) { prefs.updateBoardsPerDay(count) }
                                     }
@@ -283,7 +292,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                             Option("Theme", "Pictures, colours, the moving backdrop and how boards change. The preview shows the one in use.") {
                                 SampleScene(look)
                                 Gap(10)
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipFlow {
                                     Look.entries.forEach { each ->
                                         Chip(each.label, prefs.look == each.id, tag = "look_${each.id}", swatch = each.paint(Board.COUNT.color)) { prefs.updateLook(each.id) }
                                     }
@@ -302,20 +311,20 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 }
                             }
                             Option("Sounds", soundHint(prefs.soundLevel)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipRow {
                                     Chip("Off", prefs.soundLevel == Prefs.SOUND_OFF) { prefs.updateSoundLevel(Prefs.SOUND_OFF); toys.sounds.stopAll() }
                                     Chip("Soft", prefs.soundLevel == Prefs.SOUND_SOFT) { prefs.updateSoundLevel(Prefs.SOUND_SOFT); toys.sounds.play("chime") }
                                     Chip("Normal", prefs.soundLevel == Prefs.SOUND_NORMAL) { prefs.updateSoundLevel(Prefs.SOUND_NORMAL); toys.sounds.play("chime") }
                                 }
                             }
                             Option("Voice", if (prefs.voice) "Names, numbers and feelings are spoken aloud." else "No speaking. Sounds and vibration still play.") {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipRow {
                                     Chip("On", prefs.voice) { prefs.updateVoice(true); toys.sounds.say("n1", interrupt = true) }
                                     Chip("Off", !prefs.voice) { prefs.updateVoice(false) }
                                 }
                             }
                             Option("Vibration", if (prefs.vibration) "A small buzz on taps, so play still feels alive with sound off." else "No buzzing.") {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipRow {
                                     Chip("On", prefs.vibration) { prefs.updateVibration(true); toys.buzz.pulse(60) }
                                     Chip("Off", !prefs.vibration) { prefs.updateVibration(false); toys.buzz.stop() }
                                 }
@@ -333,7 +342,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 if (prefs.sessionMinutes == 0) "No limit. boopbox plays as long as the child does."
                                 else "After ${prefs.sessionMinutes} minutes of play, boopbox winds down. A new session starts after 10 minutes away.",
                             ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipRow {
                                     listOf(0, 10, 20, 30).forEach { minutes ->
                                         Chip(if (minutes == 0) "Off" else "$minutes min", prefs.sessionMinutes == minutes) { prefs.updateSessionMinutes(minutes) }
                                     }
@@ -344,7 +353,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 if (prefs.timeUp == Prefs.TIME_UP_MOON) "A sleepy moon appears, the voice says good night and the screen turns off."
                                 else "Colours and sounds slowly fade away. Touch and vibration keep working, so nothing locks and it simply gets dull.",
                             ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                ChipRow {
                                     Chip("Fade to grey", prefs.timeUp != Prefs.TIME_UP_MOON, tag = "timeup_fade") { prefs.updateTimeUp(Prefs.TIME_UP_FADE) }
                                     Chip("Sleepy moon", prefs.timeUp == Prefs.TIME_UP_MOON, tag = "timeup_moon") { prefs.updateTimeUp(Prefs.TIME_UP_MOON) }
                                 }
