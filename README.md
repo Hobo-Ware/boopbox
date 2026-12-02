@@ -8,9 +8,10 @@ no ads, no notifications, no way out for small fingers.
 
 ![Five boopbox boards: counting ladybugs, peekaboo, a felt house with animals in its windows, a xylophone and a pretend phone call](docs/screens.webp)
 
-Eleven toddler boards made of soft felt toys: counting ladybugs, animal
+Thirteen toddler boards made of soft felt toys: counting ladybugs, animal
 friends, peekaboo, feelings, shapes and colours, colour sort, a xylophone, a
-panel of switches and knobs, a picture puzzle, finger paint and a pretend phone.
+panel of switches and knobs, a picture puzzle, finger paint, fishing with a net,
+typing letters and emojis, and a pretend phone.
 No points, no prizes, no way to fail, nothing that plays by itself.
 
 It grows with the child. A grown-up picks an age group: Toddler (1 to 2),

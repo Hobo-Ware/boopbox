@@ -65,8 +65,8 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 
 | Group | Boards |
 |---|---|
-| Toddler, 1 to 2 | The eleven busy boards below: naming, sound, hiding and finding, fitting and sorting, and pretend play. No right or wrong. |
-| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel, Go fishing. |
+| Toddler, 1 to 2 | The thirteen busy boards below: naming, sound, hiding and finding, fitting and sorting, and pretend play. No right or wrong. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. |
 | School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Feelings and calm. |
 
 We picked each game from what children of that age are expected to learn: the CDC milestones, the US
@@ -127,17 +127,6 @@ counted again, and the voice says so. Then the child picks how many there were.
   ELOF Number Concepts, WWC Recommendation 1).
 - **Limit:** K.CC.B.5 asks for up to 10 scattered things at 5 to 6, so we stop at 10. Level 1 (3 to 5
   things) is the one that fits 3 to 4 year olds.
-
-### Go fishing
-
-Fish swim in a pond. Scoop a fish with the net and carry it to the bowl. The voice asks for a number,
-such as "Put three fish in the bowl", counts each fish that lands, and the child taps the tick when done.
-Too few or too many gets a gentle hint, and tapping the bowl lets a fish swim back out.
-- **May help practise:** counting out a given number of things and stopping there (K.CC.B.5, WWC
-  Recommendation 1).
-- **Limit:** we ask for 1 to 6 fish, below the 20 that K.CC.B.5 names for age 5 to 6. Netting a fish is a
-  dragging task, and in children aged 2 to 4 dragging took more effort than tapping (Russo-Johnson et al.
-  2017), so a miss may be about the hand, not the number.
 
 ### Quick dots
 
@@ -374,7 +363,7 @@ games change with it, and so does every spoken line. The word lists were written
 translated word for word, so rhymes and first sounds work in that language. No native speaker has
 checked them yet.
 
-## The eleven toddler boards
+## The thirteen toddler boards
 
 These boards only name what the child taps. They do not speak tasks for 1 to 2 year olds (see "No spoken
 tasks for toddlers" above).
@@ -557,6 +546,36 @@ in the wrong basket rolls back. Levels add colours, up to six.
 - **Limit:** this game sorts by one rule only. We found no source for six colours at this age, but levels
   only get harder.
 
+### 12. Go fishing
+
+Fish swim back and forth in the pond. Touch a fish, or scoop it with the net, and the voice names its colour.
+Carry it to the fishbowl and it drops in with a plink. Every touch on the water makes a splash, and little
+bubbles rise from the fish. Let go away from the bowl and the fish swims home; tap the bowl and a fish swims
+back out. When every fish is in the bowl they hop one by one to a rising tune, then swim back for another go.
+Each full bowl steps up: 6 fish, then 8, then 8 that swim wider and faster, then 10 with a smaller catch
+spot. The level is remembered.
+
+- **May help practise:** hearing colour names, and moving a finger with a target in mind.
+- **Ages:** about 1 to 2.
+- **Sources:**
+  - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 30 months "shows he
+    knows at least one color".
+- **Limit:** Colour sort trains the same colour words and dragging. In children aged 2 to 4 dragging took
+  more effort than tapping (Russo-Johnson et al. 2017), so touching a fish catches it too.
+
+### 13. Typing
+
+Big felt letter keys in alphabet order. Each press pops the letter onto a page, in the key's colour, with a
+small picture of something that starts with it, and a voice says it: "A is for apple", "B is for bear". A
+second page has emoji keys: animals, weather, food and faces. Each one is named, and the animals make their
+real sound first. The page clears itself after six. Toddler boards never ask for a letter.
+
+- **May help practise:** pressing with one finger, and the cause and effect of "I press, it appears".
+- **Ages:** about 1 to 2.
+- **Limit:** kept at a parent's request as a free-play toy. We found no source that ties letter names to a
+  goal before age 3 (CDC lists no letter item through 36 months and EYFS birth to 3 has none), so we make
+  no claim for the letters. Letter sounds teaches letters at 3 to 4.
+
 ### The grown-up gate
 
 The parent menu opens only after holding both top corners for 3 seconds, then typing four numbers written
@@ -568,8 +587,6 @@ without a touch. It is a safety feature, not a developmental one. It keeps small
 We cut a game when we could find no source tying the one skill it trains to something children of that age
 do or learn. A cut does not mean a game was bad for a child. It means we cannot claim it helps.
 
-- **Typing:** no source ties letter names to any goal before 3 years. CDC lists no letter item through 36
-  months and EYFS birth to 3 has none. The emoji page repeated Animal friends.
 - **Feel it: hold and stroke:** a sensory toy with no naming or goal. The one source was about real touch
   in infancy, and we found no study of phone buzzes for toddlers.
 - **Feel it: drag along:** a close call. Following a path with one finger is a pre-writing skill, but
@@ -580,8 +597,6 @@ do or learn. A cut does not mean a game was bad for a child. It means we cannot 
 - **Light switch house:** the same skill as Switches and knobs, which has a CDC milestone. The study we
   cited (Schulz and Bonawitz 2007) was of children about 4 years 9 months old.
 - **Bubbles:** no source. Dragging and tapping at moving targets is already covered by other boards.
-- **Go fishing at Toddler:** the same colour naming and dragging as Colour sort, with no matching goal. It
-  stays at Preschool as a counting game.
 - **Finger paint at Preschool:** CDC and ELOF targets at 3 to 4 (drawing a circle, holding a crayon in the
   fingers) need a crayon, not a finger on glass. It stays at Toddler for scribbling.
 - **Copy my tune:** we found no study for it, and it trains short sequence memory, which Find the pairs
