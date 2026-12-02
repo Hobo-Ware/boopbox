@@ -6,7 +6,9 @@ Plug it in once, and the phone becomes one thing: big buttons to press, numbers
 that talk, animals that make noises and switches to flip. No calls, no browser,
 no ads, no notifications, no way out for small fingers.
 
-![Five boopbox boards: counting ladybugs, peekaboo, a felt house with animals in its windows, a xylophone and a pretend phone call](docs/screens.webp)
+![Five boopbox boards: counting ladybugs, animal friends, peekaboo, a xylophone and a pretend phone](docs/screens.webp)
+
+See it on the website: [boopbox.hoboware.dev](https://boopbox.hoboware.dev).
 
 Thirteen toddler boards made of soft felt toys: counting ladybugs, animal
 friends, peekaboo, feelings, shapes and colours, colour sort, a xylophone, a
