@@ -10,9 +10,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,14 +28,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
-import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.play.rememberLadder
 import dev.hoboware.boopbox.ui.FloaterKind
 import dev.hoboware.boopbox.ui.Fingers
-import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
@@ -55,15 +52,6 @@ internal enum class FishColor(val picture: String, val word: String) {
     PURPLE("fish_purple", "color_purple"),
 }
 
-internal val fishPutLines = listOf("fish_put_1", "fish_put_2", "fish_put_3", "fish_put_4", "fish_put_5", "fish_put_6")
-
-internal fun fishTarget(level: Int, rng: Random): Int = when (level) {
-    1 -> rng.nextInt(1, 4)
-    2 -> rng.nextInt(2, 6)
-    else -> rng.nextInt(3, 7)
-}
-
-private const val MAX_FISH = 8
 private const val SWIM_LAP_MS = 9000
 private const val SWIM_REACH = 0.05f
 
@@ -91,21 +79,25 @@ private class Fish(val color: FishColor, val home: Offset, val seed: Float) {
     val fly = Animatable(0f)
     var from = Offset.Zero
     var to = Offset.Zero
+    val hop = Animatable(0f)
 }
+
+private class Splash(val at: Offset) {
+    val grow = Animatable(0f)
+}
+
+private const val MAX_SPLASHES = 6
 
 @Composable
 fun FishBoard() {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()
-    val counting = toys.prefs.age != Age.TODDLER
-    val ladder = rememberLadder("fishing", top = 3) { 1 }
     val prefs = toys.prefs
     var round by remember { mutableIntStateOf(0) }
     var stage by remember { mutableIntStateOf(((prefs.level("fishing_toddler", prefs.age) ?: 1) - 1).coerceIn(0, FISH_STAGES - 1)) }
-    val swimming = fishLevel(if (counting) 0 else stage)
-    val target = remember(round) { if (counting) fishTarget(ladder.level, Random) else 0 }
+    val swimming = fishLevel(stage)
     val fish = remember(round) {
-        val count = if (counting) (target + Random.nextInt(2, 4)).coerceAtMost(MAX_FISH) else swimming.count
+        val count = swimming.count
         val colors = FishColor.entries.shuffled()
         scatterSpots(count, Random, minGap = 0.05f).mapIndexed { i, (x, y) ->
             Fish(colors[i % colors.size], Offset(x, y * 0.62f + 0.02f), Random.nextFloat() * 6f)
@@ -114,6 +106,7 @@ fun FishBoard() {
     var solved by remember(round) { mutableStateOf(false) }
     var area by remember { mutableStateOf(IntSize.Zero) }
     var net by remember { mutableStateOf<Offset?>(null) }
+    val splashes = remember { mutableStateListOf<Splash>() }
     val floaters = rememberFloaters()
     val waves = rememberInfiniteTransition(label = "water")
     val bob by waves.animateFloat(
@@ -123,21 +116,12 @@ fun FishBoard() {
         0f, 6.283f, infiniteRepeatable(tween(swimming.lapMs, easing = LinearEasing), RepeatMode.Restart), label = "swim",
     )
 
-    LaunchedEffect(round) {
-        if (counting) {
-            delay(350)
-            toys.sayLine(fishPutLines[target - 1], "fish_tick")
-        }
-    }
-
     val w = area.width.toFloat()
     val h = area.height.toFloat()
     val unit = minOf(w, h)
     val fishBox = unit * 0.2f
     val bowlBox = unit * 0.46f
     val bowl = Offset(w * 0.5f, h - bowlBox * 0.56f)
-    val tick = Offset(w - unit * 0.13f, h - unit * 0.13f)
-    val tickR = unit * 0.085f
 
     fun home(f: Fish) = Offset((f.home.x + sin(swim + f.seed) * swimming.reach).coerceIn(0.11f, 0.89f) * w, f.home.y * h)
     fun netHead(at: Offset) = Offset(at.x, at.y - fishBox * NET_REACH)
@@ -161,10 +145,40 @@ fun FishBoard() {
         scope.launch { last.fly.snapTo(0f); last.fly.animateTo(1f, tween(650)) }
     }
 
+    fun splash(at: Offset) {
+        val ring = Splash(at)
+        if (splashes.size >= MAX_SPLASHES) splashes.removeAt(0)
+        splashes.add(ring)
+        toys.sounds.play("blow", volume = 0.35f, rate = 1.3f + Random.nextFloat() * 0.3f)
+        scope.launch {
+            ring.grow.animateTo(1f, tween(700))
+            splashes.remove(ring)
+        }
+    }
+
     fun scoop(f: Fish) {
         f.inNet = true
         toys.sounds.play("whoosh", volume = 0.4f, rate = 1.2f)
         toys.buzz.play(Feel.SOFT)
+        toys.sounds.say(f.color.word, interrupt = true)
+    }
+
+    fun celebrate() {
+        solved = true
+        scope.launch {
+            delay(500)
+            inBowl().sortedBy { it.slot }.forEachIndexed { i, f ->
+                toys.sounds.play("plink_${(i + 1).coerceIn(1, 10)}", volume = 0.5f)
+                launch { f.hop.snapTo(0f); f.hop.animateTo(1f, tween(380)) }
+                delay(170)
+            }
+            floaters.burst(bowl, Color(0xFF9FD8F2), FloaterKind.HEART, count = 4)
+            toys.cheer(afterMs = 200)
+            delay(NEXT_ROUND_MS + 600)
+            stage = nextFishStage(stage)
+            prefs.updateLevel("fishing_toddler", prefs.age, stage + 1)
+            round++
+        }
     }
 
     fun letGo(f: Fish, from: Offset) {
@@ -184,37 +198,12 @@ fun FishBoard() {
         val n = inBowl().size
         toys.sounds.play("blow", volume = 0.55f, rate = 0.9f + Random.nextFloat() * 0.2f)
         toys.buzz.play(Feel.POP)
-        if (counting) toys.sayNumber(n) else toys.sounds.say(f.color.word, interrupt = true)
         scope.launch {
             f.fly.snapTo(0f)
             f.fly.animateTo(1f, tween(650))
             toys.sounds.play("plink_${n.coerceIn(1, 10)}", volume = 0.5f)
             floaters.burst(f.to, Color(0xFF9FD8F2), FloaterKind.STAR, count = 2)
-            if (!counting && fish.all { it.inBowl }) {
-                solved = true
-                toys.cheer(afterMs = 500)
-                delay(NEXT_ROUND_MS + 600)
-                stage = nextFishStage(stage)
-                prefs.updateLevel("fishing_toddler", prefs.age, stage + 1)
-                round++
-            }
-        }
-    }
-
-    fun check() {
-        val n = inBowl().size
-        toys.buzz.play(Feel.TAP)
-        when {
-            n == target -> {
-                solved = true
-                ladder.endRound()
-                toys.sayNumber(n)
-                toys.cheer(afterMs = 700)
-                floaters.burst(bowl, Color(0xFFF2C14B), FloaterKind.STAR, count = 5)
-                scope.launch { delay(NEXT_ROUND_MS + 400); round++ }
-            }
-            n < target -> { toys.missed(ladder); Prompt.later(scope, 300) { toys.sayLine("fish_more") } }
-            else -> { toys.missed(ladder); Prompt.later(scope, 300) { toys.sayLine("fish_less") } }
+            if (fish.all { it.inBowl } && !solved) celebrate()
         }
     }
 
@@ -228,15 +217,20 @@ fun FishBoard() {
                     if ((netHead(at) - bowl).getDistance() < bowlBox * 0.42f || (at - bowl).getDistance() < bowlBox * 0.42f) drop(inNet, netHead(at))
                     return
                 }
-                fish.firstOrNull { !it.inBowl && !it.fly.isRunning && (home(it) - netHead(at)).getDistance() < fishBox * swimming.catchReach }?.let { scoop(it) }
+                fish.firstOrNull {
+                    !it.inBowl && !it.fly.isRunning &&
+                        minOf((home(it) - netHead(at)).getDistance(), (home(it) - at).getDistance()) < fishBox * swimming.catchReach
+                }?.let { scoop(it) }
             }
             override fun down(id: PointerId, at: Offset) {
                 if (solved || holder != null) return
-                when {
-                    counting && (at - tick).getDistance() < tickR * 1.3f -> check()
-                    (at - bowl).getDistance() < bowlBox * 0.45f -> release()
-                    else -> { holder = id; sweep(at) }
+                if ((at - bowl).getDistance() < bowlBox * 0.45f) {
+                    release()
+                    return
                 }
+                holder = id
+                splash(at)
+                sweep(at)
             }
             override fun move(id: PointerId, at: Offset) { if (id == holder && !solved) sweep(at) }
             override fun up(id: PointerId) {
@@ -253,25 +247,27 @@ fun FishBoard() {
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(handler, handler)) {
         if (area.width == 0) return@Canvas
         drawRipples(w, h, bowl.y - bowlBox * 0.5f, bob)
+        splashes.forEach { drawSplash(it.at, it.grow.value, fishBox) }
         Art["fishbowl"]?.let { drawSprite(it, bowl, bowlBox) }
         fish.filter { !it.inNet }.forEach { f ->
             val picture = Art[f.color.picture] ?: Art["fish"] ?: return@forEach
             val t = f.fly.value
-            val resting = if (f.inBowl) slotAt(f.slot) else home(f)
+            val paddle = if (f.inBowl) Offset(sin(swim * 2f + f.seed) * bowlBox * 0.03f, -sin(f.hop.value * Math.PI.toFloat()) * bowlBox * 0.22f) else Offset.Zero
+            val resting = (if (f.inBowl) slotAt(f.slot) else home(f)) + paddle
             val p = if (f.fly.isRunning) {
                 val line = f.from + (f.to - f.from) * t
                 Offset(line.x, line.y - sin(t * Math.PI.toFloat()) * unit * 0.22f)
             } else resting
             val size = if (f.inBowl && !f.fly.isRunning) fishBox * 0.5f else if (f.fly.isRunning) fishBox * (if (f.inBowl) 1f - 0.5f * t else 0.5f + 0.5f * t) else fishBox
             val sway = if (f.fly.isRunning) 0f else sin(bob + f.seed)
-            val swimmingRight = !f.inBowl && cos(swim + f.seed) > 0f
+            val swimmingRight = if (f.inBowl) cos(swim * 2f + f.seed) > 0f else cos(swim + f.seed) > 0f
+            if (!f.inBowl && !f.fly.isRunning) drawBubbles(p, size, bob, f.seed)
             scale(if (swimmingRight) -1f else 1f, 1f, p) {
                 rotate(sway * 6f + if (f.fly.isRunning) t * 30f else 0f, p) {
                     drawSprite(picture, Offset(p.x, p.y + sway * unit * 0.01f), size, shadow = !f.inBowl)
                 }
             }
         }
-        if (counting) drawTick(tick, tickR)
         net?.let { at ->
             Art["net"]?.let {
                 val middle = Offset(at.x, at.y - fishBox * NET_LENGTH / 2f)
@@ -305,14 +301,24 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRipples(w: Floa
     }
 }
 
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTick(at: Offset, r: Float) {
-    drawFeltCircle(Color(0xFFA8D58A), r, at)
-    val mark = Path().apply {
-        moveTo(at.x - r * 0.45f, at.y + r * 0.02f)
-        lineTo(at.x - r * 0.1f, at.y + r * 0.38f)
-        lineTo(at.x + r * 0.48f, at.y - r * 0.36f)
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(at: Offset, t: Float, box: Float) {
+    val fade = 1f - t
+    drawCircle(Color.White.copy(alpha = 0.6f * fade), box * (0.15f + 0.5f * t), at, style = Stroke(box * 0.04f * fade + 1f))
+    drawCircle(Color.White.copy(alpha = 0.4f * fade), box * (0.05f + 0.3f * t), at, style = Stroke(box * 0.03f * fade + 1f))
+    repeat(5) { i ->
+        val angle = -Math.PI.toFloat() * (0.15f + 0.175f * i)
+        val reach = box * 0.45f * t
+        val drop = Offset(at.x + cos(angle) * reach, at.y + sin(angle) * reach + box * 0.6f * t * t)
+        drawCircle(Color(0xFFDDF3FB).copy(alpha = fade), box * 0.035f, drop)
     }
-    drawPath(mark, Color(0xFF2E4A2A), style = Stroke(r * 0.2f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBubbles(fish: Offset, box: Float, bob: Float, seed: Float) {
+    repeat(2) { i ->
+        val phase = ((bob / 6.283f + seed * 0.37f + i * 0.5f) % 1f + 1f) % 1f
+        val at = Offset(fish.x + box * (0.3f + sin(phase * 9f + seed) * 0.05f), fish.y - box * (0.1f + phase * 0.6f))
+        drawCircle(Color.White.copy(alpha = 0.75f * (1f - phase)), box * (0.04f + phase * 0.04f), at, style = Stroke(box * 0.016f))
+    }
 }
 
 private const val NET_LENGTH = 1.9f

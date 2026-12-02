@@ -31,7 +31,7 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     SWITCHES("switches", "switches", Color(0xFFF1E6D2), "Switches and knobs", setOf(T)),
     PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle", setOf(T)),
     DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T)),
-    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(P)),
+    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T)),
     PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone", setOf(T)),
     QUICK("quick", "dice", Color(0xFFDCE6F7), "Quick dots", setOf(P)),
     PATH("path", "frog", Color(0xFFDFF0D2), "Number path", setOf(P)),
