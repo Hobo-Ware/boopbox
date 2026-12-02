@@ -80,7 +80,7 @@ class AssetsTest {
     @Test
     fun everyLanguageSpeaksItsOwnWords() {
         voiced.forEach { language ->
-            val dir = if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
+            val dir = assets.voiceDir(language)
             val lang = language.id
             val keys = language.letters.map { "letter_${it.key}" } +
                 SchoolWords.words.getValue(lang).keys.map { "sw_$it" } +
@@ -100,7 +100,7 @@ class AssetsTest {
             call.findAll(file.readText()).flatMap { literal.findAll(it.groupValues[1]).map { m -> m.groupValues[1] } }.toList()
         }.toSet()
         voiced.forEach { language ->
-            val dir = if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
+            val dir = assets.voiceDir(language)
             keys.forEach { assertTrue("${language.id} $it", File(dir, "$it.ogg").exists()) }
         }
     }

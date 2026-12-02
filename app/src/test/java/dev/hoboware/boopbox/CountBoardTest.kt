@@ -64,7 +64,7 @@ class CountBoardTest {
     fun everyAskLineIsSpokenOnceTheClipsShip() {
         assumeTrue(File(assets, "voice/count_to_1.ogg").exists())
         Language.entries.filter { it.id in setOf("en", "ro", "ru") }.forEach { language ->
-            val dir = if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
+            val dir = assets.voiceDir(language)
             (1..10).forEach { assertTrue("${language.id} $it", File(dir, "count_to_$it.ogg").exists()) }
         }
     }

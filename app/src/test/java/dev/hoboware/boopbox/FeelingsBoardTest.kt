@@ -60,7 +60,7 @@ class FeelingsBoardTest {
     fun everyAskLineIsSpokenOnceTheClipsShip() {
         assumeTrue(File(assets, "voice/find_feel_happy.ogg").exists())
         Language.entries.filter { it.id in setOf("en", "ro", "ru") }.forEach { language ->
-            val dir = if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
+            val dir = assets.voiceDir(language)
             Feeling.entries.forEach { assertTrue("${language.id} ${it.id}", File(dir, "find_feel_${it.id}.ogg").exists()) }
         }
     }

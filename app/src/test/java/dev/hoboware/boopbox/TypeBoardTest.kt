@@ -19,11 +19,8 @@ class TypeBoardTest {
     private val assets = File("src/main/assets")
     private val voiced = Language.entries.filter { it.id in setOf("en", "ro", "ru") }
 
-    private fun voiceDir(language: Language) =
-        if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
-
     private fun askable(language: Language) =
-        language.letters.map { it.key }.filter { File(voiceDir(language), "lname_$it.ogg").exists() }
+        language.letters.map { it.key }.filter { File(assets.voiceDir(language), "lname_$it.ogg").exists() }
 
     @Test
     fun everyLanguageHasEnoughNamedLetters() {
@@ -84,6 +81,6 @@ class TypeBoardTest {
     @Test
     fun theAskLineIsSpokenOnceTheClipsShip() {
         assumeTrue(File(assets, "voice/where_is.ogg").exists())
-        voiced.forEach { assertTrue(it.id, File(voiceDir(it), "where_is.ogg").exists()) }
+        voiced.forEach { assertTrue(it.id, File(assets.voiceDir(it), "where_is.ogg").exists()) }
     }
 }

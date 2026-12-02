@@ -60,7 +60,7 @@ class SortBoardTest {
     @Test
     fun everyPaintIsSpoken() {
         Language.entries.forEach { language ->
-            val dir = if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
+            val dir = assets.voiceDir(language)
             sortPalette(SORT_TOP).forEach {
                 assertTrue("${language.id} ${it.name}", File(dir, "color_${it.name}.ogg").exists())
             }

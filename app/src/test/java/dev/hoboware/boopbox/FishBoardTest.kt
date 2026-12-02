@@ -19,9 +19,6 @@ class FishBoardTest {
     private val assets = File("src/main/assets")
     private val voiced = Language.entries.filter { it.id in setOf("en", "ro", "ru") }
 
-    private fun voiceDir(language: Language) =
-        if (language == Language.EN) File(assets, "voice") else File(assets, "voice/${language.id}")
-
     @Test
     fun targetsStayInsideTheSpokenLines() {
         val rng = Random(7)
@@ -47,7 +44,7 @@ class FishBoardTest {
     fun everyFishLineIsSpoken() {
         val keys = fishPutLines + FishColor.entries.map { it.word } + listOf("fish_tick", "fish_more", "fish_less")
         voiced.forEach { language ->
-            keys.forEach { assertTrue("${language.id} $it", File(voiceDir(language), "$it.ogg").exists()) }
+            keys.forEach { assertTrue("${language.id} $it", File(assets.voiceDir(language), "$it.ogg").exists()) }
         }
     }
 
