@@ -34,6 +34,7 @@ import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.fingers
+import dev.hoboware.boopbox.ui.keptInside
 import dev.hoboware.boopbox.ui.rememberFloaters
 import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.delay
@@ -127,7 +128,7 @@ fun SortBoard() {
 
                 override fun move(id: PointerId, at: Offset) {
                     val ball = balls.firstOrNull { it.heldBy == id } ?: return
-                    scope.launch { ball.at.snapTo(at + ball.grab) }
+                    scope.launch { ball.at.snapTo((at + ball.grab).keptInside(area, radius)) }
                 }
 
                 override fun up(id: PointerId) {

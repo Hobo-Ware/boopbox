@@ -35,6 +35,7 @@ import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
+import dev.hoboware.boopbox.ui.keptInside
 import dev.hoboware.boopbox.ui.wiggle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -172,7 +173,7 @@ fun ShapesBoard() {
 
             override fun move(id: PointerId, at: Offset) {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
-                val target = at + piece.grabOffset
+                val target = (at + piece.grabOffset).keptInside(area, area.width * boxShare * 0.5f)
                 piece.moved += (target - piece.at.value).getDistance()
                 scope.launch { piece.at.snapTo(target) }
             }
