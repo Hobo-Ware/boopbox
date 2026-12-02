@@ -59,7 +59,26 @@ or give the phone back for good.
    `adb -s <serial> shell dpm set-device-owner dev.hoboware.boopbox/.kiosk.AdminReceiver`
 
 Every way back out is listed in [docs/device-setup.md](docs/device-setup.md).
-Build steps are in [AGENTS.md](AGENTS.md).
+
+## Build it
+
+Kotlin and Jetpack Compose, one Gradle module, no internet permission and no
+third-party SDKs. You need JDK 17 and the Android SDK.
+
+```sh
+./gradlew testDebugUnitTest lintDebug    # checks
+./gradlew assembleDebug                  # app/build/outputs/apk/debug
+```
+
+Builds are signed with your own key when
+`~/Documents/boopbox/keys/keystore.properties` exists, and with the Android
+debug key otherwise.
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md) and the rule files in [.agents/rules](.agents/rules)
+first. They hold the code style, the toddler design rules and the hard rules
+for working with a phone over adb. Humans and AI agents follow the same rules.
 
 ## Safety first
 
