@@ -9,6 +9,7 @@ import dev.hoboware.boopbox.boards.machineFor
 import dev.hoboware.boopbox.boards.makeTenStart
 import dev.hoboware.boopbox.boards.tensOnes
 import dev.hoboware.boopbox.boards.tensOnesChoices
+import androidx.compose.ui.geometry.Offset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -104,6 +105,21 @@ class LogicBoardsTest {
         assertEquals(listOf(0 to 0), path)
         val up = dev.hoboware.boopbox.boards.runSteps(grid, listOf(dev.hoboware.boopbox.boards.Step.UP))
         assertEquals(listOf(0 to 0), up)
+    }
+
+    @Test
+    fun aTangramPieceGoesOnlyWhereTheChildTaps() {
+        val outlines = listOf(
+            dev.hoboware.boopbox.boards.tanPoints(0, Offset(0f, 100f), 100f, 0),
+            dev.hoboware.boopbox.boards.tanPoints(3, Offset(0f, -100f), 100f, 0),
+        )
+        fun at(x: Float, y: Float) = dev.hoboware.boopbox.boards.tanSlotAt(Offset(x, y), outlines, 20f)
+        assertEquals(0, at(0f, 100f))
+        assertEquals(1, at(0f, -100f))
+        assertEquals(0, at(110f, 100f))
+        assertEquals(null, at(150f, 100f))
+        assertEquals(null, at(300f, 0f))
+        assertEquals(null, at(90f, -120f))
     }
 
     @Test
