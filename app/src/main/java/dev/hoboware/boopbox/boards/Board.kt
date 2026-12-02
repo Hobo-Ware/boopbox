@@ -22,6 +22,7 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     ADD("add", "abacus", Color(0xFFF6E0CF), "Adding up", setOf(S)),
     TAKE("take", "apple", Color(0xFFF4D9D9), "Take away", setOf(S)),
     MISSING("missing", "caterpillar", Color(0xFFE1EFD0), "Missing number", setOf(S)),
+    TYPE("type", "typewriter", Color(0xFFD3EAE6), "Typing", setOf(T)),
     ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends", setOf(T)),
     PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo", setOf(T)),
     FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings", setOf(T)),
@@ -82,6 +83,7 @@ fun BoardContent(board: Board) {
         Board.ADD -> AddBoard()
         Board.TAKE -> TakeBoard()
         Board.MISSING -> MissingBoard()
+        Board.TYPE -> TypeBoard()
         Board.ANIMALS -> AnimalsBoard()
         Board.PEEKABOO -> PeekabooBoard()
         Board.FEELINGS -> FeelingsBoard()
