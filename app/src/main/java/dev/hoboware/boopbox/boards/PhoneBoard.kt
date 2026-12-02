@@ -41,7 +41,6 @@ import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.Speech
 import dev.hoboware.boopbox.ui.drawFeltCircle
-import dev.hoboware.boopbox.ui.drawFeltPath
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
