@@ -19,8 +19,8 @@ android {
         applicationId = "dev.hoboware.boopbox"
         minSdk = 28
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.9.6"
+        versionCode = 30
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
