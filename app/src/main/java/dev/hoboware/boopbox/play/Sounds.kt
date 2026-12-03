@@ -25,7 +25,6 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
     private val main = Handler(Looper.getMainLooper())
     private var voiceStream = 0
     private var callStream = 0
-    private var lastSaid = emptyList<String>()
     private val loops = HashMap<String, Int>()
     private val spoken = java.util.concurrent.ConcurrentHashMap<String, Int>()
     private val spokenLengths = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -94,30 +93,67 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
 
     fun say(vararg names: String, gapMs: Long = 60L, interrupt: Boolean = false, afterMs: Long = 0L) {
         if (!prefs.voice || prefs.soundLevel == Prefs.SOUND_OFF || fade < 0.05f || resting) return
+        val line = names.toList()
+        if (waiting.any { it.line == line }) return
         val now = android.os.SystemClock.uptimeMillis()
-        val repeat = names.toList() == lastSaid
-        if (!interrupt && repeat && now < quietUntil) return
-        main.removeCallbacksAndMessages(SAY_TOKEN)
-        if (voiceStream != 0) pool.stop(voiceStream)
-        lastSaid = names.toList()
-        var delay = afterMs
-        for (name in names) {
-            main.postAtTime({ voiceStream = start(name, 1f, voiceGain) }, SAY_TOKEN, now + delay)
-            delay += lengthOf(name) + gapMs
+        val asked = voiceStartTime(current, line, now, afterMs, interrupt)
+        if (asked == null) {
+            if (interrupt) dropWaiting { true }
+            return
         }
-        quietUntil = now + delay + VOICE_REST_MS
+        main.removeCallbacksAndMessages(SAY_TOKEN)
+        dropWaiting { it.at >= asked }
+        val at = maxOf(asked, waiting.maxOfOrNull { it.endsAt } ?: 0L)
+        if (at <= now) return begin(line, gapMs, now)
+        val next = Waiting(line, at, at + lengthOf(line, gapMs))
+        waiting += next
+        main.postAtTime({ waiting -= next; begin(line, gapMs, at) }, next, at)
     }
 
-    private var quietUntil = 0L
+    private fun begin(line: List<String>, gapMs: Long, at: Long) {
+        main.removeCallbacksAndMessages(LINE_TOKEN)
+        if (voiceStream != 0) pool.stop(voiceStream)
+        var delay = 0L
+        for (name in line) {
+            main.postAtTime({ voiceStream = start(name, 1f, voiceGain) }, LINE_TOKEN, at + delay)
+            delay += lengthOf(name) + gapMs
+        }
+        current = Spoken(line, at, at + delay)
+    }
+
+    private fun lengthOf(line: List<String>, gapMs: Long) = line.sumOf { lengthOf(it) + gapMs }
+
+    private fun dropWaiting(which: (Waiting) -> Boolean) {
+        val dropped = waiting.filter(which)
+        dropped.forEach(main::removeCallbacksAndMessages)
+        waiting -= dropped.toSet()
+    }
+
+    private class Waiting(val line: List<String>, val at: Long, val endsAt: Long)
+
+    private var current: Spoken? = null
+    private val waiting = mutableListOf<Waiting>()
+    private var lastCall: String? = null
+    private var callEndsAt = 0L
 
     fun call(name: String, volume: Float = 1f) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val busyUntil = if (waiting.isNotEmpty()) Long.MAX_VALUE else maxOf(callEndsAt, current?.endsAt ?: 0L)
+        if (callRepeats(lastCall, busyUntil, name, now)) return
         hush()
         val gain = volume * effectGain
-        if (gain > 0f) callStream = start(name, 1f, gain)
+        if (gain <= 0f) return
+        callStream = start(name, 1f, gain)
+        lastCall = name
+        callEndsAt = now + lengthOf(name)
     }
 
     fun hush() {
+        dropWaiting { true }
         main.removeCallbacksAndMessages(SAY_TOKEN)
+        main.removeCallbacksAndMessages(LINE_TOKEN)
+        current = null
+        lastCall = null
         if (voiceStream != 0) pool.stop(voiceStream)
         if (callStream != 0) pool.stop(callStream)
         voiceStream = 0
@@ -142,7 +178,6 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
 
     fun stopAll() {
         hush()
-        lastSaid = emptyList()
         loops.values.forEach(pool::stop)
         loops.clear()
         pool.autoPause()
@@ -165,7 +200,7 @@ class Sounds(private val context: Context, private val prefs: Prefs) {
         const val MAX_STREAMS = 8
         const val SOFT_EFFECT_GAIN = 0.45f
         const val SOFT_VOICE_GAIN = 0.75f
-        const val VOICE_REST_MS = 1500L
         val SAY_TOKEN = Any()
+        val LINE_TOKEN = Any()
     }
 }
