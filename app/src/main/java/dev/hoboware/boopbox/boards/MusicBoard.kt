@@ -9,6 +9,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import dev.hoboware.boopbox.play.rememberClimber
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.Climb
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,23 +51,55 @@ internal val barColors = listOf(
     Color(0xFF4FAE9C), Color(0xFF5B9BD5), Color(0xFF7D79C9), Color(0xFFB36BB3),
 )
 
-internal class TunePlan(val length: Int, val reach: Int, val hint: Boolean, val lit: Boolean)
+internal enum class TuneGame { FREE, FOLLOW, COPY }
+
+internal class TunePlan(val game: TuneGame, val length: Int = 0, val reach: Int = 0, val lit: Boolean = true)
 
 internal fun tunePlan(level: Int) = when (level) {
-    1 -> TunePlan(2, 2, hint = true, lit = true)
-    2 -> TunePlan(3, 3, hint = false, lit = true)
-    3 -> TunePlan(4, 5, hint = false, lit = true)
-    else -> TunePlan(4, barColors.lastIndex, hint = false, lit = false)
+    1 -> TunePlan(TuneGame.FREE)
+    2, 3 -> TunePlan(TuneGame.FOLLOW)
+    4 -> TunePlan(TuneGame.COPY, length = 2, reach = 2)
+    5 -> TunePlan(TuneGame.COPY, length = 3, reach = 3)
+    6 -> TunePlan(TuneGame.COPY, length = 4, reach = barColors.lastIndex)
+    else -> TunePlan(TuneGame.COPY, length = 4, reach = 3, lit = false)
 }
 
-internal fun echoTune(level: Int, rng: Random): List<Int> {
-    val plan = tunePlan(level)
-    val tune = mutableListOf(rng.nextInt(barColors.size))
-    while (tune.size < plan.length) {
-        tune += barColors.indices.filter { it != tune.last() && abs(it - tune.last()) <= plan.reach }.random(rng)
+internal val shortSongs = listOf(
+    listOf(0, 0, 4, 4, 5, 5, 4),
+    listOf(2, 1, 0, 1, 2, 2, 2),
+    listOf(0, 1, 2, 0, 0, 1, 2, 0),
+)
+
+internal val longSongs = listOf(
+    listOf(0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0),
+    listOf(2, 2, 3, 4, 4, 3, 2, 1, 0, 0, 1, 2, 2, 1, 1),
+    listOf(0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4),
+)
+
+internal fun tuneFor(level: Int, previous: List<Int>, rng: Random): List<Int> = when (level) {
+    1 -> emptyList()
+    2 -> shortSongs.filter { it != previous }.random(rng)
+    3 -> longSongs.filter { it != previous }.random(rng)
+    else -> {
+        val plan = tunePlan(level)
+        generateSequence(rng.nextInt(barColors.size)) { last ->
+            barColors.indices.filter { it != last && abs(it - last) <= plan.reach }.random(rng)
+        }.take(plan.length).toList()
     }
-    return tune
 }
+
+internal fun tuneOutcome(plan: TunePlan, tune: List<Int>, misses: Int) = when (plan.game) {
+    TuneGame.FREE -> Outcome.GOOD
+    TuneGame.FOLLOW -> if (misses <= tune.size) Outcome.GOOD else Outcome.OKAY
+    TuneGame.COPY -> when (misses) {
+        0 -> Outcome.GOOD
+        1, 2 -> Outcome.OKAY
+        else -> Outcome.ROUGH
+    }
+}
+
+private const val NOTE_GAP_MS = 650L
+private const val HINT_GLOW = 2.2f
 
 @Composable
 fun MusicBoard() {
@@ -73,69 +109,74 @@ fun MusicBoard() {
     val wiggles = remember { barColors.map { Animatable(0f) } }
     val glow = remember { barColors.map { Animatable(0f) } }
     val floaters = rememberFloaters()
+    val climber = rememberClimber(Climb.MUSIC)
     var tune by remember { mutableStateOf(emptyList<Int>()) }
-    var tuneLevel by remember { mutableIntStateOf(1) }
-    var round by remember { mutableIntStateOf(0) }
+    var plan by remember { mutableStateOf(tunePlan(1)) }
     var heard by remember { mutableIntStateOf(0) }
+    var misses by remember { mutableIntStateOf(0) }
     var demoing by remember { mutableStateOf(false) }
     var demo by remember { mutableStateOf<Job?>(null) }
+    val struck = remember { mutableStateListOf<Int>() }
     val pulse = remember { Animatable(0f) }
-    val challenges = rememberChallenges("music", top = 4) { level ->
-        tune = echoTune(level, Random)
-        tuneLevel = level
-        round++
-    }
 
-    fun play(intro: String, afterMs: Long) {
+    fun playTune(afterMs: Long) {
         demoing = true
         heard = 0
         demo?.cancel()
         demo = scope.launch {
             delay(afterMs)
-            toys.sayLine(intro)
-            delay(1300)
-            val lit = tunePlan(tuneLevel).lit
             tune.forEach { bar ->
                 toys.sounds.play("xylo_${bar + 1}")
-                if (lit) {
+                if (plan.lit) {
                     scope.wiggle(wiggles[bar])
                     scope.wiggle(glow[bar])
                 }
-                delay(650)
+                delay(NOTE_GAP_MS)
             }
-            delay(250)
-            toys.sayLine("tune_your_turn")
-            Prompt.again = { if (challenges.asking) play("tune_listen", 0L) }
             demoing = false
         }
     }
 
-    LaunchedEffect(round) { if (round > 0) play("tune_listen", 0L) }
-
-    val hintBar = if (challenges.asking && !demoing && tunePlan(tuneLevel).hint) tune.getOrNull(heard) ?: -1 else -1
-    LaunchedEffect(hintBar) {
-        if (hintBar < 0) {
-            pulse.snapTo(0f)
-            return@LaunchedEffect
-        }
+    val invite = rememberInvite(enabled = climber.level > 1) {
+        plan = tunePlan(climber.level)
+        tune = tuneFor(climber.level, tune, Random)
+        heard = 0
+        misses = 0
+        if (plan.game == TuneGame.COPY) playTune(afterMs = 700L)
+    }
+    val hintBar = if (invite.open && plan.game == TuneGame.FOLLOW) tune.getOrNull(heard) ?: -1 else -1
+    LaunchedEffect(hintBar, heard) {
+        pulse.snapTo(0f)
+        if (hintBar < 0) return@LaunchedEffect
         while (true) {
             pulse.animateTo(1f, tween(600))
             pulse.animateTo(0.25f, tween(600))
         }
     }
 
+    fun judgeFree(bar: Int) {
+        if (climber.level != 1) return
+        if (bar !in struck) struck.add(bar)
+        if (struck.size < barColors.size) return
+        struck.clear()
+        climber.finish(Outcome.GOOD)
+    }
+
     fun judge(bar: Int) {
-        if (!challenges.asking || demoing) return
-        if (bar == tune.getOrNull(heard)) {
-            heard++
-            if (heard == tune.size) {
-                floaters.burst(Offset(area.width / 2f, area.height / 2f), Color(0xFFF2C14B), FloaterKind.NOTE, count = 5)
-                challenges.right()
-            }
-        } else {
-            challenges.wrong()
-            play("tune_hint", 500L)
+        judgeFree(bar)
+        if (!invite.open || demoing) return
+        invite.moved()
+        if (bar != tune.getOrNull(heard)) {
+            misses++
+            if (plan.game == TuneGame.COPY) playTune(afterMs = 900L)
+            return
         }
+        heard++
+        if (heard < tune.size) return
+        floaters.burst(Offset(area.width / 2f, area.height / 2f), Color(0xFFF2C14B), FloaterKind.NOTE, count = 5)
+        toys.cheer(afterMs = 500)
+        invite.close()
+        climber.finish(tuneOutcome(plan, tune, misses))
     }
 
     fun barAt(y: Float): Int {
@@ -176,7 +217,7 @@ fun MusicBoard() {
         }
     }
     Canvas(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 8.dp).onSizeChanged { area = it }.fingers(area, handler)) {
-        drawXylophone(wiggles.map { it.value }, glow.mapIndexed { i, g -> if (i == hintBar) maxOf(g.value, pulse.value) else g.value })
+        drawXylophone(wiggles.map { it.value }, glow.mapIndexed { i, g -> if (i == hintBar) maxOf(g.value, pulse.value * HINT_GLOW) else g.value })
         drawFloaters(floaters, size.height / barColors.size * 1.1f)
     }
 }
@@ -196,7 +237,7 @@ internal fun DrawScope.drawXylophone(wiggles: List<Float>, glow: List<Float>) {
         rotate(wiggles[i] * 2.2f, c) {
             drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.13f), tl + Offset(0f, h * 0.12f), Size(w, h), CornerRadius(h * 0.42f))
             drawFeltRoundRect(barColors[i], tl, Size(w, h), h * 0.42f, 0.6f)
-            drawRoundRect(Color.White.copy(alpha = 0.35f * glow[i].coerceIn(0f, 1f)), tl, Size(w, h), CornerRadius(h * 0.42f))
+            drawRoundRect(Color.White.copy(alpha = (0.35f * glow[i]).coerceIn(0f, 0.8f)), tl, Size(w, h), CornerRadius(h * 0.42f))
             val inset = 5.dp.toPx()
             drawRoundRect(
                 Color.White.copy(alpha = 0.55f),
