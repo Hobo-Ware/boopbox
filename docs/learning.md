@@ -66,14 +66,14 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 | Group | Boards |
 |---|---|
 | Toddler, 1 to 2 | The thirteen busy boards below: naming, sound, hiding and finding, fitting and sorting, and pretend play. No right or wrong. |
-| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. Also the harder half of Shapes and colours, Picture puzzle, Colour sort and Go fishing. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. Also the harder half of eight toddler boards: Shapes and colours, Picture puzzle, Colour sort, Go fishing, Counting ladybugs, Animal friends, Peekaboo and Pretend phone. |
 | School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Feelings and calm. |
 
 We picked each game from what children of that age are expected to learn: the CDC milestones, the US
 Common Core standards, the English EYFS goals and the Head Start framework. Each game below names the one
 skill it may help practise, and the sources we read for it. A game stays only if a source ties that skill
-to something children of that age do or learn. Games that older children have outgrown, like peekaboo, stay
-with the toddlers. The ages are our judgement. Move a child up or down a group whenever it fits them
+to something children of that age do or learn. Games that older children have outgrown stay with
+the toddlers. The ages are our judgement. Move a child up or down a group whenever it fits them
 better. Some games were cut for lack of a source; see "Why some games were removed".
 
 **Spoken first.** Every question is spoken, so a child who cannot read can still play. A round speaker
@@ -91,12 +91,12 @@ This follows the idea of keeping tasks just beyond what a child can already do a
 proximal development"), and research-based learning trajectories for early maths that step through
 ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
 
-**One game, two ages.** Shapes and colours, Picture puzzle, Colour sort and Go fishing keep going after the
-toddler levels. The split follows what we could find for each age. A level stays with the toddlers when a
+**One game, two ages.** Eight toddler boards keep going after the toddler levels (the table above lists them). The split follows what we could find for each age. A level stays with the toddlers when a
 source or plain judgement puts it under 3. It moves to preschool when it needs two rules at once, a rule that
 changes, holding back, or more than 12 pieces. Their newer levels need two good rounds to move up, and two
 rough rounds in a row move back one. At the top level the hardest three take turns. A grown-up can move each
-game up or down in the parent menu, under Levels.
+game up or down in the parent menu, under Levels. These levels never speak a task, not even in preschool. On
+the phone a number card shows up after some free play, and it goes away by itself if the child ignores it.
 
 **No spoken tasks for toddlers.** The voice asks a task ("Where is the cow?") only in the preschool and school
 age groups. At 1 to 2 a child is still learning the words themselves, so a toddler board only names what the
@@ -378,10 +378,12 @@ tasks for toddlers" above).
 ### 1. Counting ladybugs
 
 Each tap adds a felt ladybug, strawberry, daisy or fish where the child tapped. A voice counts "one, two,
-three" and a big numeral shows the count. At 11 they fly away ("all gone").
+three" and a big numeral shows the count. At 11 they fly away ("all gone"). The next toddler levels have up to
+five ladybugs to touch once each, then a leaf with empty spots to fill. Preschool counts to 15 and 20, makes the
+number on the screen with and without faint spots to help, and counts down from 10 as they fly off one by one.
 
 - **May help practise:** saying number words in order, one tap to one number word.
-- **Ages:** about 2 to 4.
+- **Ages:** about 2 to 4. Counting past 10 and reading the number wait for preschool.
 - **Sources:**
   - [EYFS Development Matters](https://www.gov.uk/government/publications/development-matters--2), birth
     to 3: "develop counting-like behaviour, such as making sounds, pointing or saying some numbers in
@@ -392,7 +394,9 @@ three" and a big numeral shows the count. At 11 they fly away ("all gone").
 
 ### 2. Animal friends
 
-Six farm animals. Tap one and it says its name, then its sound.
+Six farm animals. Tap one and it says its name, then its sound. Touching them all a few times brings nine, then
+twelve animals, then two that trade places after every few touches, then dark outlines that light up when
+touched. Preschool drags each baby to its mum, first with the mums in colour and then as outlines.
 
 - **May help practise:** linking a picture to a spoken name and sound.
 - **Ages:** about 1 to 3.
@@ -409,14 +413,18 @@ Six farm animals. Tap one and it says its name, then its sound.
 
 ### 3. Peekaboo
 
-A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo".
+A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo". Then the
+animals start to change covers each time they are all found, and two more covers join. In the last toddler level
+one animal peeks out and two covers trade places. Preschool follows three quicker swaps under five covers.
 
 - **May help practise:** finding a hidden thing.
-- **Ages:** about 1 to 2. This is an early game that fits the youngest end of the group.
+- **Ages:** about 1 to 2, and 3 to 4 for the three swaps.
 - **Sources:**
   - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 9 months "smiles or
     laughs when you play peek-a-boo" and "looks for objects when dropped out of sight".
   - ZERO TO THREE, stages of play at 12 to 24 months: "pull the cover off a toy hidden from view".
+  - Cheng, Kaldy and Blaser 2019 (see Go fishing): following a hidden picture that moves worked at 25 months and
+    not at 20, so the swap is the last toddler level.
 
 ### 4. Feelings
 
@@ -494,7 +502,9 @@ there is nothing to get wrong and nothing to keep.
 ### 8. Pretend phone
 
 A 3x3 keypad and a green call button. A felt animal "answers" and says hello. The red button hangs up.
-Calls are pretend. The app does not dial real numbers.
+Calls are pretend. The app does not dial real numbers. Later a card shows an animal and its number: one digit,
+then two, in the colours of the keys. Preschool gets three and four digits, then two and three that are covered
+after a moment. A wrong key says its name and nothing else happens, or shows a covered number again.
 
 - **May help practise:** pretending to use a phone, and greeting.
 - **Ages:** about 2 to 4. Pretend play typically grows between 2 and 3.
@@ -505,7 +515,8 @@ Calls are pretend. The app does not dial real numbers.
   - [Lillard et al. 2013, Psychological Bulletin 139:1-34](https://doi.org/10.1037/a0029321). A review
     that concludes existing evidence does not support strong causal claims that pretend play is uniquely
     important for development. It is enjoyable in its own right, and one of many routes.
-- **Limit:** we claim imitation and greeting only. The keypad digits are not a number lesson.
+- **Limit:** we claim imitation and greeting only. The toddler cards can be solved by colour, so they are not a
+  number lesson. The longer and the covered numbers are placed by our own judgement.
 
 ### 9. Switches and knobs
 
