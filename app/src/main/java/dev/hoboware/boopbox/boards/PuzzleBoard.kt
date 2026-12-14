@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
@@ -28,8 +29,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.rememberClimber
 import dev.hoboware.boopbox.ui.FloaterKind
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
@@ -47,21 +51,48 @@ private val puzzleAnimals = listOf(
     "cow" to Color(0xFFDDEBC8), "duck" to Color(0xFFD4E5F3), "pig" to Color(0xFFF7D8DE),
     "sheep" to Color(0xFFE5DCF1), "dog" to Color(0xFFF3E3CD), "horse" to Color(0xFFD5EAD9),
 )
-private val grids = listOf(1 to 2, 2 to 2, 2 to 3, 3 to 3, 3 to 4)
+private const val GUIDE = 0.22f
+private const val FAINT_GUIDE = 0.1f
 
-internal val PUZZLE_STAGES = grids.size
+internal class PuzzleLevel(val rows: Int, val cols: Int, val scene: Boolean = false, val guide: Float = GUIDE)
 
-internal fun puzzleGrid(stage: Int) = grids[stage.coerceIn(0, PUZZLE_STAGES - 1)]
+internal fun puzzleLevel(level: Int) = when (level) {
+    1 -> PuzzleLevel(1, 2)
+    2 -> PuzzleLevel(2, 2)
+    3 -> PuzzleLevel(2, 3)
+    4 -> PuzzleLevel(3, 3)
+    5 -> PuzzleLevel(3, 4)
+    6 -> PuzzleLevel(3, 4, scene = true)
+    7 -> PuzzleLevel(4, 4, scene = true)
+    else -> PuzzleLevel(4, 4, scene = true, guide = FAINT_GUIDE)
+}
 
-internal fun nextPuzzleStage(stage: Int, misses: Int, pieces: Int) =
-    if (misses > pieces) (stage - 1).coerceAtLeast(0) else (stage + 1).coerceAtMost(PUZZLE_STAGES - 1)
+private const val SAMPLES_PER_CELL = 24
+private const val BLANK_BELOW = 0.03f
 
-private class PuzzlePiece(val row: Int, val col: Int, start: Offset) {
+internal fun blankCells(rows: Int, cols: Int, inked: (x: Float, y: Float) -> Boolean): Set<Pair<Int, Int>> =
+    (0 until rows).flatMap { r -> (0 until cols).map { c -> r to c } }.filter { (r, c) ->
+        val hits = (0 until SAMPLES_PER_CELL * SAMPLES_PER_CELL).count { i ->
+            val x = (c + (i % SAMPLES_PER_CELL + 0.5f) / SAMPLES_PER_CELL) / cols
+            val y = (r + (i / SAMPLES_PER_CELL + 0.5f) / SAMPLES_PER_CELL) / rows
+            inked(x, y)
+        }
+        hits < SAMPLES_PER_CELL * SAMPLES_PER_CELL * BLANK_BELOW
+    }.toSet()
+
+private class PuzzlePiece(row: Int, col: Int, start: Offset) {
+    var cell by mutableStateOf(row to col)
     val at = Animatable(start, Offset.VectorConverter)
     var placed = false
     var heldBy: PointerId? = null
     var grab = Offset.Zero
     var moved = 0f
+}
+
+private fun puzzleTrayCols(pieces: Int) = when {
+    pieces <= 4 -> 2
+    pieces <= 12 -> 3
+    else -> 4
 }
 
 @Composable
@@ -70,12 +101,14 @@ fun PuzzleBoard() {
     val scope = rememberCoroutineScope()
     val floaters = rememberFloaters()
     var area by remember { mutableStateOf(IntSize.Zero) }
-    val prefs = toys.prefs
     var round by remember { mutableIntStateOf(0) }
-    var stage by remember { mutableIntStateOf(((prefs.level("puzzle", prefs.age) ?: 1) - 1).coerceIn(0, PUZZLE_STAGES - 1)) }
+    val climber = rememberClimber(Climb.PUZZLE)
     var misses by remember(round) { mutableIntStateOf(0) }
-    val (animal, tint) = puzzleAnimals[round % puzzleAnimals.size]
-    val (rows, cols) = puzzleGrid(stage)
+    val level = remember(round) { puzzleLevel(climber.level) }
+    val scene = if (level.scene) puzzleScenes[round % puzzleScenes.size] else null
+    val (animal, tint) = scene?.let { it.star to it.sky } ?: puzzleAnimals[round % puzzleAnimals.size]
+    val rows = level.rows
+    val cols = level.cols
     val cheer = remember { Animatable(0f) }
 
     val frame = remember(area) {
@@ -83,10 +116,25 @@ fun PuzzleBoard() {
         val h = w * 0.8f
         Rect(Offset((area.width - w) / 2f, area.height * 0.05f), Size(w, h))
     }
-    fun cellRect(r: Int, c: Int) = Rect(
-        Offset(frame.left + frame.width / cols * c, frame.top + frame.height / rows * r),
+    fun cellRect(cell: Pair<Int, Int>) = Rect(
+        Offset(frame.left + frame.width / cols * cell.second, frame.top + frame.height / rows * cell.first),
         Size(frame.width / cols, frame.height / rows),
     )
+    val picture = Art[animal]
+    val blanks = remember(round, picture, area) {
+        if (scene != null || picture == null || area.width == 0) return@remember emptySet()
+        val pixels = picture.toPixelMap()
+        val local = Rect(Offset.Zero, frame.size)
+        val shown = pictureRect(picture, local)
+        blankCells(rows, cols) { x, y ->
+            val px = ((x * frame.width - shown.left) / shown.width * picture.width).toInt()
+            val py = ((y * frame.height - shown.top) / shown.height * picture.height).toInt()
+            px in 0 until picture.width && py in 0 until picture.height && pixels[px, py].alpha > 0.3f
+        }
+    }
+    val painted = remember(scene, frame, scene?.let { Art[it.star] }) {
+        if (scene == null || frame.width <= 0f) null else paintScene(scene, frame.size)
+    }
     val pieces = remember(area, round) {
         if (area.width == 0) return@remember emptyList()
         val tray = Rect(Offset(area.width * 0.08f, frame.bottom + area.height * 0.06f), Size(area.width * 0.84f, area.height - frame.bottom - area.height * 0.12f))
@@ -95,7 +143,7 @@ fun PuzzleBoard() {
         while (list == ordered) list = ordered.shuffled()
         list.mapIndexed { i, (r, c) ->
             val n = list.size
-            val trayCols = if (n <= 4) 2 else 3
+            val trayCols = puzzleTrayCols(n)
             val trayRows = (n + trayCols - 1) / trayCols
             val x = tray.left + tray.width * ((i % trayCols) + 0.5f) / trayCols
             val y = tray.top + tray.height * ((i / trayCols) + 0.5f) / trayRows
@@ -116,8 +164,7 @@ fun PuzzleBoard() {
             floaters.burst(frame.center, Color(0xFFE88AA0), FloaterKind.HEART, count = 5)
             scope.hop(cheer)
             delay(2600)
-            stage = nextPuzzleStage(stage, misses, rows * cols)
-            prefs.updateLevel("puzzle", prefs.age, stage + 1)
+            climber.finish(if (misses > rows * cols) Outcome.ROUGH else Outcome.GOOD)
             round++
         }
     }
@@ -138,7 +185,7 @@ fun PuzzleBoard() {
             }
             override fun move(id: PointerId, at: Offset) {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
-                val cell = cellRect(piece.row, piece.col)
+                val cell = cellRect(piece.cell)
                 val target = (at - piece.grab).keptInside(area, cell.width / 2, cell.height / 2)
                 piece.moved += (target - piece.at.value).getDistance()
                 scope.launch { piece.at.snapTo(target) }
@@ -146,8 +193,13 @@ fun PuzzleBoard() {
             override fun up(id: PointerId) {
                 val piece = pieces.firstOrNull { it.heldBy == id } ?: return
                 piece.heldBy = null
-                val target = cellRect(piece.row, piece.col).center
+                val swap = pieces.filter { it === piece || !it.placed && it.cell in blanks && piece.cell in blanks }
+                    .minBy { (cellRect(it.cell).center - piece.at.value).getDistance() }
+                val target = cellRect(swap.cell).center
                 if ((piece.at.value - target).getDistance() < frame.width / cols * 0.45f) {
+                    val free = piece.cell
+                    piece.cell = swap.cell
+                    if (swap !== piece) swap.cell = free
                     piece.placed = true
                     scope.launch { piece.at.animateTo(target, spring(dampingRatio = 0.6f, stiffness = 700f)) }
                     floaters.burst(target, Color(0xFFF2C14B), FloaterKind.STAR, count = 2)
@@ -161,32 +213,32 @@ fun PuzzleBoard() {
                 }
             }
             fun pieceRect(p: PuzzlePiece): Rect {
-                val cell = cellRect(p.row, p.col)
+                val cell = cellRect(p.cell)
                 return Rect(p.at.value - Offset(cell.width / 2, cell.height / 2), cell.size)
             }
         }
     }
 
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(handler, handler)) {
-        val image = Art[animal] ?: return@Canvas
+        val image = picture ?: return@Canvas
         drawFeltRoundRect(Color(0xFFEDE1CC), frame.topLeft - Offset(12f, 12f), Size(frame.width + 24f, frame.height + 24f), 28f, 0.5f)
         drawFeltRoundRect(tint, frame.topLeft, frame.size, 20f, 0.4f)
-        drawPicture(image, frame, alpha = 0.22f, lift = 0f)
+        painted?.let { drawImage(it, frame.topLeft, alpha = level.guide) } ?: drawPicture(image, frame, alpha = level.guide, lift = 0f)
         (0 until rows).forEach { r ->
             (0 until cols).forEach { c ->
-                val cell = cellRect(r, c)
+                val cell = cellRect(r to c)
                 drawRect(Color.White.copy(alpha = 0.5f), cell.topLeft, cell.size, style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
             }
         }
         val done = pieces.isNotEmpty() && pieces.all { it.placed }
-        val trayCols = if (pieces.size <= 4) 2 else 3
+        val trayCols = puzzleTrayCols(pieces.size)
         val trayRows = (pieces.size + trayCols - 1) / trayCols
         val trayHeight = size.height - frame.bottom - size.height * 0.12f
         val cellW = frame.width / cols
         val cellH = frame.height / rows
         val trayScale = minOf(0.82f, size.width * 0.84f / trayCols * 0.88f / cellW, trayHeight / trayRows * 0.88f / cellH)
         pieces.sortedBy { if (it.heldBy != null) 2 else if (it.placed) 0 else 1 }.forEach { p ->
-            val cell = cellRect(p.row, p.col)
+            val cell = cellRect(p.cell)
             val offset = p.at.value - cell.center
             val lifted = p.heldBy != null
             val box = Rect(cell.topLeft + offset, cell.size)
@@ -197,7 +249,8 @@ fun PuzzleBoard() {
             }
             drawFeltRoundRect(tint, box.topLeft, box.size, 16f, 0.4f)
             clipRect(box.left, box.top, box.right, box.bottom) {
-                drawPicture(image, Rect(frame.topLeft + offset, frame.size), alpha = 1f, lift = if (done) cheer.value else 0f)
+                val at = frame.topLeft + offset
+                painted?.let { drawImage(it, at) } ?: drawPicture(image, Rect(at, frame.size), alpha = 1f, lift = if (done) cheer.value else 0f)
             }
             if (!done) drawRoundRect(Color.White.copy(alpha = 0.6f), box.topLeft, box.size, androidx.compose.ui.geometry.CornerRadius(16f), style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
             }
@@ -206,15 +259,19 @@ fun PuzzleBoard() {
     }
 }
 
-private fun DrawScope.drawPicture(image: ImageBitmap, frame: Rect, alpha: Float, lift: Float) {
+private fun pictureRect(image: ImageBitmap, frame: Rect): Rect {
     val box = minOf(frame.width, frame.height) * 0.9f
     val scale = minOf(box / image.width, box / image.height)
-    val w = image.width * scale
-    val h = image.height * scale
+    val size = Size(image.width * scale, image.height * scale)
+    return Rect(Offset(frame.center.x - size.width / 2, frame.center.y - size.height / 2), size)
+}
+
+private fun DrawScope.drawPicture(image: ImageBitmap, frame: Rect, alpha: Float, lift: Float) {
+    val at = pictureRect(image, frame)
     drawImage(
         image,
-        dstOffset = IntOffset((frame.center.x - w / 2).roundToInt(), (frame.center.y - h / 2 - lift * h * 0.08f).roundToInt()),
-        dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+        dstOffset = IntOffset(at.left.roundToInt(), (at.top - lift * at.height * 0.08f).roundToInt()),
+        dstSize = IntSize(at.width.roundToInt(), at.height.roundToInt()),
         alpha = alpha,
         filterQuality = FilterQuality.Medium,
     )
