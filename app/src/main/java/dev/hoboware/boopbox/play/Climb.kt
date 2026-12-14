@@ -25,6 +25,10 @@ enum class Climb(val key: String, val classicTop: Int, val toddlerTop: Int, val 
     ANIMALS("animals_climb", classicTop = 1, toddlerTop = 5, top = 7, classicPace = newPace),
     PEEKABOO("peekaboo_climb", classicTop = 1, toddlerTop = 4, top = 5, classicPace = newPace),
     PHONE("phone_climb", classicTop = 1, toddlerTop = 3, top = 7, classicPace = newPace),
+    TYPE("type_climb", classicTop = 1, toddlerTop = 2, top = 7, classicPace = newPace),
+    FEELINGS("feelings_climb", classicTop = 1, toddlerTop = 3, top = 5, classicPace = newPace),
+    MUSIC("music_climb", classicTop = 1, toddlerTop = 3, top = 7, classicPace = newPace),
+    SWITCHES("switches_climb", classicTop = 1, toddlerTop = 3, top = 6, classicPace = newPace),
     ;
 
     fun start(age: Age) = if (age == Age.TODDLER) 1 else toddlerTop + 1

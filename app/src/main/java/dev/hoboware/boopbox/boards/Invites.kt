@@ -12,6 +12,14 @@ import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.LocalToys
 import kotlinx.coroutines.delay
 
+object PlayClock {
+    @Volatile var lastTouchAt = 0L
+}
+
+private const val PLAYING_WINDOW_MS = 8_000L
+
+internal fun childIsPlaying(now: Long, lastTouchAt: Long) = now - lastTouchAt < PLAYING_WINDOW_MS
+
 internal data class InviteTiming(val firstMs: Long, val gapMs: Long, val ignoredMs: Long)
 
 internal fun inviteTiming(age: Age) = when (age) {

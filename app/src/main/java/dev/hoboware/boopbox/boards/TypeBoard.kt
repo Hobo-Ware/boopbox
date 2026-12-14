@@ -23,6 +23,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import dev.hoboware.boopbox.play.rememberClimber
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.Climb
+import kotlinx.coroutines.delay
+import dev.hoboware.boopbox.ui.drawSprite
+import dev.hoboware.boopbox.play.SchoolWords
+import dev.hoboware.boopbox.play.Art
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -74,25 +81,48 @@ private val keyColors = listOf(
 
 private const val PAGE_SIZE = 6
 
-private const val WHERE_IS = "where_is"
+private const val LETTERS_IN_WORD = 3
 
-internal const val TYPE_LEVELS = 3
-
-internal const val TYPE_SEQUENCE = 3
-
-internal class TypeTask(val level: Int, val targets: List<String>, val step: Int = 0) {
-    val expected get() = targets[step]
-    val last get() = step == targets.lastIndex
-    fun next() = TypeTask(level, targets, step + 1)
+internal data class TypeCard(val word: String, val picture: String? = null, val small: Boolean = false, val glows: Boolean = false, val isName: Boolean = false) {
+    val keys get() = word.map { it.toString() }
+    fun shown(i: Int) = if (small) keys[i].lowercase() else keys[i]
 }
 
-internal fun typeTask(level: Int, askable: List<String>, previous: String?, rng: Random): TypeTask? {
-    if (askable.size < TYPE_SEQUENCE) return null
-    val targets = if (level >= 3) askable.shuffled(rng).take(TYPE_SEQUENCE) else listOf(askable.filter { it != previous }.random(rng))
-    return TypeTask(level, targets)
+internal fun spellable(word: String, glyphs: List<String>) = word.isNotEmpty() && word.all { it.toString() in glyphs }
+
+internal fun shortWords(language: Language): Map<String, String> {
+    val glyphs = language.letters.map { it.glyph }
+    return SchoolWords.words[language.id].orEmpty()
+        .mapValues { (_, word) -> word.uppercase() }
+        .filterValues { it.length == LETTERS_IN_WORD && spellable(it, glyphs) }
 }
 
-internal fun typeGlows(level: Int) = level == 1
+internal fun typeCard(level: Int, language: Language, name: String, previous: String?, rng: Random): TypeCard {
+    val glyphs = language.letters.map { it.glyph }
+    fun letter(small: Boolean, glows: Boolean) = TypeCard(
+        glyphs.filter { it != previous && (!small || it.lowercase() != it) }.random(rng), small = small, glows = glows,
+    )
+    fun word(glows: Boolean): TypeCard {
+        val (picture, word) = shortWords(language).entries.filter { it.value != previous }.random(rng)
+        return TypeCard(word, picture, glows = glows)
+    }
+    return when (level) {
+        2 -> letter(small = false, glows = true)
+        3 -> letter(small = false, glows = false)
+        4 -> word(glows = true)
+        5 -> word(glows = false)
+        6 -> letter(small = true, glows = false)
+        else -> if (spellable(name, glyphs)) TypeCard(name, isName = true) else word(glows = false)
+    }
+}
+
+internal fun typeOutcome(misses: Int) = when (misses) {
+    0, 1 -> Outcome.GOOD
+    2, 3 -> Outcome.OKAY
+    else -> Outcome.ROUGH
+}
+
+private const val CARD_DONE_MS = 2_400L
 
 private class Glyph(val text: String, val picture: String?, val color: Color) {
     val pop = Animatable(0f)
@@ -106,15 +136,18 @@ fun TypeBoard() {
     val glyphs = remember { mutableStateListOf<Glyph>() }
     var page by remember { mutableIntStateOf(0) }
     val paperWiggle = remember { Animatable(0f) }
-    var task by remember { mutableStateOf<TypeTask?>(null) }
-
-    fun sayWhere(asked: TypeTask) = toys.sayLine(WHERE_IS, "lname_${asked.expected}")
-
-    val challenges = rememberChallenges("type", TYPE_LEVELS, ChallengeTiming(giveUpAfterMs = 40_000L)) { level ->
-        val askable = Language.of(toys.prefs.language).letters.map { it.key }.filter { toys.sounds.has("lname_$it") }
-        task = if (page == 0) typeTask(level, askable, task?.targets?.first(), Random) else null
-        task?.let(::sayWhere)
+    val climber = rememberClimber(Climb.TYPE)
+    var card by remember { mutableStateOf<TypeCard?>(null) }
+    var typed by remember { mutableIntStateOf(0) }
+    var misses by remember { mutableIntStateOf(0) }
+    var cheering by remember { mutableStateOf(false) }
+    val invite = rememberInvite(enabled = climber.level > 1, ready = { page == 0 && !cheering }) {
+        card = typeCard(climber.level, Language.of(toys.prefs.language), toys.prefs.childName, card?.word, Random)
+        typed = 0
+        misses = 0
+        glyphs.clear()
     }
+    val shownCard = card?.takeIf { page == 0 && (invite.open || cheering) }
 
     fun type(text: String, picture: String?, color: Color, feel: Feel) {
         if (glyphs.size >= PAGE_SIZE) {
@@ -126,6 +159,34 @@ fun TypeBoard() {
         scope.launch { glyph.pop.animateTo(1f, Bouncy) }
         toys.sounds.play("tok", volume = 0.5f, rate = 0.9f + (glyphs.size % 4) * 0.08f)
         toys.buzz.play(feel)
+        if (glyphs.size == PAGE_SIZE && climber.level == 1) climber.finish(Outcome.GOOD)
+    }
+
+    fun finishCard(done: TypeCard) {
+        cheering = true
+        invite.close()
+        toys.sounds.play("chime", volume = 0.6f)
+        listOf("noun_${done.picture}", "animal_${done.picture}").firstOrNull { toys.sounds.has(it) }?.let { toys.sounds.say(it, afterMs = 700) }
+        toys.cheer(afterMs = 1200)
+        scope.launch {
+            delay(CARD_DONE_MS)
+            climber.finish(typeOutcome(misses))
+            cheering = false
+        }
+    }
+
+    fun pressOnCard(asked: TypeCard, key: String) {
+        toys.sounds.play("tok", volume = 0.5f)
+        toys.buzz.play(Feel.TAP)
+        if (cheering) return
+        invite.moved()
+        if (key != asked.keys.getOrNull(typed)) {
+            misses++
+            return
+        }
+        typed++
+        scope.wiggle(paperWiggle)
+        if (typed == asked.keys.size) finishCard(asked)
     }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
@@ -139,7 +200,7 @@ fun TypeBoard() {
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
         ) {
-            glyphs.forEach { glyph -> GlyphView(glyph) }
+            if (shownCard == null) glyphs.forEach { glyph -> GlyphView(glyph) } else CardView(shownCard, typed)
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -149,32 +210,17 @@ fun TypeBoard() {
         Spacer(Modifier.height(8.dp))
         val letters = Language.of(toys.prefs.language).letters
         val keys = if (page == 0) letters.map { it.glyph } else emojis.map { it.glyph }
-        val glowing = if (page == 0 && challenges.asking) task?.takeIf { typeGlows(it.level) }?.expected else null
+        val glowing = shownCard?.takeIf { it.glows }?.keys?.getOrNull(typed)
         keys.chunked(6).forEachIndexed { row, six ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 six.forEachIndexed { col, key ->
                     val color = keyColors[(row * 6 + col) % keyColors.size]
-                    Key(key, color, isLetter = page == 0, glow = glowing != null && glowing == letters.firstOrNull { it.glyph == key }?.key) {
+                    Key(key, color, isLetter = page == 0, glow = page == 0 && key == glowing) {
                         if (page == 0) {
                             val letter = letters.first { it.glyph == key }
-                            type(key, letter.picture, color, Feel.TAP)
+                            val asked = card?.takeIf { invite.open || cheering }
+                            if (asked == null) type(key, letter.picture, color, Feel.TAP) else pressOnCard(asked, key)
                             toys.sounds.say("letter_${letter.key}")
-                            val asked = if (challenges.asking) task else null
-                            if (asked != null) {
-                                when {
-                                    letter.key != asked.expected -> {
-                                        challenges.wrong()
-                                        Prompt.later(scope, 1100) { sayWhere(asked) }
-                                    }
-                                    asked.last -> challenges.right()
-                                    else -> {
-                                        val following = asked.next()
-                                        task = following
-                                        toys.sounds.play("chime", volume = 0.4f)
-                                        Prompt.later(scope, 900) { sayWhere(following) }
-                                    }
-                                }
-                            }
                         } else {
                             type(key, null, color, Feel.POP)
                             val emoji = emojis.first { it.glyph == key }
@@ -190,6 +236,27 @@ fun TypeBoard() {
                 }
                 repeat(6 - six.size) { Box(Modifier.size(54.dp)) }
             }
+        }
+    }
+}
+
+private val paleInk = Color(0xFFD9C7AE)
+private val typedInk = Color(0xFFE2553F)
+
+@Composable
+private fun CardView(card: TypeCard, typed: Int) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val picture = card.picture ?: "heart".takeIf { card.isName }
+        picture?.let { name ->
+            Canvas(Modifier.size(120.dp)) { Art[name]?.let { drawSprite(it, center, size.minDimension, shadow = false) } }
+        }
+        val size = when (card.keys.size) {
+            1 -> 150.sp
+            in 2..4 -> 84.sp
+            else -> 46.sp
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            card.keys.indices.forEach { i -> BasicText(card.shown(i), style = rounded(size, if (i < typed) typedInk else paleInk)) }
         }
     }
 }

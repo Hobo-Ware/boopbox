@@ -277,6 +277,9 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                     }
                                 }
                             }
+                            if (prefs.age == Age.PRESCHOOL) {
+                                Option("Name", "Spelled at the last level of Typing. It stays on this phone.") { NamePicker() }
+                            }
                         }
                         Part.BOARDS -> {
                             Option(
@@ -459,6 +462,19 @@ private fun BoardRow(board: Board, shown: Boolean, onToggle: () -> Unit, onTry: 
         Chip("Try", false, tag = "try_${board.id}", onClick = onTry)
         Box(Modifier.width(8.dp))
         Chip(if (shown) "Shown" else "Hidden", shown, tag = "board_${board.id}", onClick = onToggle)
+    }
+}
+
+@Composable
+private fun NamePicker() {
+    val prefs = LocalToys.current.prefs
+    Label(prefs.childName.ifEmpty { "No name yet" }, 24, bold = true, color = if (prefs.childName.isEmpty()) Palette.inkSoft else Palette.ink)
+    Gap(10)
+    ChipFlow {
+        Language.of(prefs.language).letters.forEach { letter ->
+            Chip(letter.glyph, false, tag = "name_${letter.key}") { prefs.updateChildName(prefs.childName + letter.glyph) }
+        }
+        Chip("Delete", false, tag = "name_delete") { prefs.updateChildName(prefs.childName.dropLast(1)) }
     }
 }
 
