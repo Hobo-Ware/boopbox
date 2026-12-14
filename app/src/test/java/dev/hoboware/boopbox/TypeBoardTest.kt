@@ -1,86 +1,82 @@
 package dev.hoboware.boopbox
 
-import dev.hoboware.boopbox.boards.TYPE_LEVELS
-import dev.hoboware.boopbox.boards.TYPE_SEQUENCE
-import dev.hoboware.boopbox.boards.typeGlows
-import dev.hoboware.boopbox.boards.typeTask
+import dev.hoboware.boopbox.boards.shortWords
+import dev.hoboware.boopbox.boards.spellable
+import dev.hoboware.boopbox.boards.typeCard
+import dev.hoboware.boopbox.boards.typeOutcome
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Language
+import dev.hoboware.boopbox.play.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 import kotlin.random.Random
 
 class TypeBoardTest {
-    private val assets = File("src/main/assets")
-    private val voiced = Language.entries.filter { it.id in setOf("en", "ro", "ru") }
-
-    private fun askable(language: Language) =
-        language.letters.map { it.key }.filter { File(assets.voiceDir(language), "lname_$it.ogg").exists() }
+    private fun card(level: Int, language: Language = Language.EN, name: String = "", previous: String? = null, seed: Int = 1) =
+        typeCard(level, language, name, previous, Random(seed))
 
     @Test
-    fun everyLanguageHasEnoughNamedLetters() {
-        voiced.forEach { assertTrue(it.id, askable(it).size >= TYPE_SEQUENCE) }
-    }
-
-    @Test
-    fun theFirstTwoStepsAskOneLetterAndOnlyTheFirstGlows() {
-        val rng = Random(3)
-        (1..2).forEach { level ->
-            val task = typeTask(level, askable(Language.EN), null, rng)!!
-            assertEquals(1, task.targets.size)
-            assertTrue(task.last)
+    fun toddlersOnlyGetOneGlowingLetter() {
+        (2..Climb.TYPE.toddlerTop).forEach {
+            assertEquals(1, card(it).keys.size)
+            assertTrue(card(it).glows)
         }
-        assertTrue(typeGlows(1))
-        assertFalse(typeGlows(2))
-        assertFalse(typeGlows(3))
-        assertEquals(3, TYPE_LEVELS)
     }
 
     @Test
-    fun theLastStepSpellsThreeDifferentLettersInTurn() {
-        val rng = Random(4)
-        voiced.forEach { language ->
-            repeat(100) {
-                val task = typeTask(3, askable(language), null, rng)!!
-                assertEquals(TYPE_SEQUENCE, task.targets.size)
-                assertEquals(TYPE_SEQUENCE, task.targets.toSet().size)
-                assertTrue(task.targets.all { it in askable(language) })
-                var step = task
-                repeat(TYPE_SEQUENCE - 1) {
-                    assertFalse(step.last)
-                    step = step.next()
-                }
-                assertTrue(step.last)
-                assertEquals(task.targets.last(), step.expected)
+    fun helpGoesAwayOneStepAtATime() {
+        assertEquals(listOf(true, false, true, false, false), (2..6).map { card(it).glows })
+        assertEquals(listOf(1, 1, 3, 3, 1), (2..6).map { card(it).keys.size })
+    }
+
+    @Test
+    fun everyCardCanBeTypedInEveryLanguage() {
+        Language.entries.forEach { language ->
+            val glyphs = language.letters.map { it.glyph }
+            (2..Climb.TYPE.top).forEach { level ->
+                repeat(50) { seed -> assertTrue(card(level, language, seed = seed).keys.all { it in glyphs }) }
             }
         }
     }
 
     @Test
-    fun theSameLetterIsNotAskedTwiceInARow() {
-        val rng = Random(8)
-        voiced.forEach { language ->
-            val letters = askable(language)
-            repeat(200) {
-                val previous = letters.random(rng)
-                assertNotEquals(previous, typeTask(1, letters, previous, rng)!!.expected)
+    fun everyLanguageHasShortWordsWithPictures() {
+        Language.entries.forEach { language ->
+            val words = shortWords(language)
+            assertTrue("${language.id} $words", words.size >= 5)
+            words.keys.forEach { assertTrue(it, File("src/main/assets/img/$it.webp").exists()) }
+        }
+    }
+
+    @Test
+    fun theSmallLetterLooksDifferentFromItsKey() {
+        repeat(50) { seed -> card(6, seed = seed).let { assertNotEquals(it.keys.first(), it.shown(0)) } }
+    }
+
+    @Test
+    fun theNameIsSpelledOnlyWhenTheKeysHaveItsLetters() {
+        assertEquals("ABBA", card(7, name = "ABBA").word)
+        assertFalse(card(7, name = "").isName)
+        assertFalse(card(7, Language.RU, name = "ABBA").isName)
+        assertFalse(spellable("", listOf("A")))
+    }
+
+    @Test
+    fun theSameCardNeverComesTwiceInARow() {
+        (2..6).forEach { level ->
+            repeat(100) { seed ->
+                val first = card(level, seed = seed)
+                assertNotEquals(first.word, card(level, previous = first.word, seed = seed).word)
             }
         }
     }
 
     @Test
-    fun tooFewNamedLettersAskNothing() {
-        assertNull(typeTask(1, listOf("a", "b"), null, Random(1)))
-    }
-
-    @Test
-    fun theAskLineIsSpokenOnceTheClipsShip() {
-        assumeTrue(File(assets, "voice/where_is.ogg").exists())
-        voiced.forEach { assertTrue(it.id, File(assets.voiceDir(it), "where_is.ogg").exists()) }
+    fun aFewWrongKeysAreFine() {
+        assertEquals(listOf(Outcome.GOOD, Outcome.GOOD, Outcome.OKAY, Outcome.OKAY, Outcome.ROUGH), (0..4).map { typeOutcome(it) })
     }
 }
