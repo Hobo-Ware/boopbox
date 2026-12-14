@@ -12,7 +12,7 @@ applyTo: '**'
 1. Read the part of `PLAN.md` the change touches, and `docs/learning.md` for
    anything a board teaches.
 2. Search for an existing pattern first. Boards share helpers for challenges
-   (`Challenges.kt`, `Quiz.kt`), levels (`play/Ladder.kt`), touch
+   (`Challenges.kt`, `Quiz.kt`), levels (`play/Ladder.kt`, `play/Climb.kt`), touch
    (`ui/Touch.kt`), motion and themes. Use them before writing a new one.
 3. Two plausible readings of a request: name both and ask. Do not pick one
    silently.

@@ -14,8 +14,8 @@ private val P = Age.PRESCHOOL
 private val S = Age.SCHOOL
 
 enum class Board(val id: String, val icon: String, val color: Color, val label: String, val ages: Set<Age>) {
-    COUNT("count", "ladybug", Color(0xFFD5EAD9), "Counting ladybugs", setOf(T)),
-    COUNTING("counting", "ladybug", Color(0xFFD5EAD9), "Count with me", setOf(P)),
+    COUNT("count", "ladybug", Color(0xFFD5EAD9), "Counting ladybugs", setOf(T, P)),
+    COUNTING("counting", "abacus", Color(0xFFD5EAD9), "Count with me", setOf(P)),
     MEMORY("memory", "cards", Color(0xFFE9DDF3), "Find the pairs", setOf(P)),
     SORT("sort", "basket", Color(0xFFF7E3C6), "Colour sort", setOf(T, P)),
     PATTERN("pattern", "beads", Color(0xFFDCEBF5), "What comes next", setOf(P)),
@@ -24,8 +24,8 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     TAKE("take", "apple", Color(0xFFF4D9D9), "Take away", setOf(S)),
     MISSING("missing", "caterpillar", Color(0xFFE1EFD0), "Missing number", setOf(S)),
     TYPE("type", "typewriter", Color(0xFFD3EAE6), "Typing", setOf(T)),
-    ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends", setOf(T)),
-    PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo", setOf(T)),
+    ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends", setOf(T, P)),
+    PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo", setOf(T, P)),
     FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings", setOf(T)),
     SHAPES("shapes", "star", Color(0xFFD4E5F3), "Shapes and colours", setOf(T, P)),
     MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone", setOf(T)),
@@ -33,10 +33,10 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle", setOf(T, P)),
     DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T)),
     FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T, P)),
-    PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone", setOf(T)),
+    PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone", setOf(T, P)),
     QUICK("quick", "dice", Color(0xFFDCE6F7), "Quick dots", setOf(P)),
     PATH("path", "frog", Color(0xFFDFF0D2), "Number path", setOf(P)),
-    FINDSHAPE("findshape", "star", Color(0xFFD4E5F3), "Find the shape", setOf(P)),
+    FINDSHAPE("findshape", "magnifier", Color(0xFFD4E5F3), "Find the shape", setOf(P)),
     TRACE("trace", "car", Color(0xFFF5ECDF), "Follow the road", setOf(P)),
     RHYME("rhyme", "cat", Color(0xFFF7E3C6), "Rhyme time", setOf(P)),
     FIRSTSOUND("firstsound", "dog", Color(0xFFDCEBF5), "First sounds", setOf(P)),
@@ -67,6 +67,10 @@ fun Board.climb(): Climb? = when (this) {
     Board.PUZZLE -> Climb.PUZZLE
     Board.SORT -> Climb.SORT
     Board.FISHING -> Climb.FISHING
+    Board.COUNT -> Climb.COUNT
+    Board.ANIMALS -> Climb.ANIMALS
+    Board.PEEKABOO -> Climb.PEEKABOO
+    Board.PHONE -> Climb.PHONE
     else -> null
 }
 
