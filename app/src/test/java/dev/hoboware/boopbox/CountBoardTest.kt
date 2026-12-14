@@ -1,71 +1,63 @@
 package dev.hoboware.boopbox
 
-import dev.hoboware.boopbox.boards.COUNT_LEVELS
-import dev.hoboware.boopbox.boards.countJudged
-import dev.hoboware.boopbox.boards.countTaskRange
-import dev.hoboware.boopbox.boards.countTarget
-import dev.hoboware.boopbox.play.Language
+import dev.hoboware.boopbox.boards.CountGame
+import dev.hoboware.boopbox.boards.CountRound
+import dev.hoboware.boopbox.boards.countOutcome
+import dev.hoboware.boopbox.boards.countRound
+import dev.hoboware.boopbox.boards.countSpots
+import dev.hoboware.boopbox.play.Climb
+import dev.hoboware.boopbox.play.Outcome
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
-import java.io.File
 import kotlin.random.Random
 
 class CountBoardTest {
-    private val assets = File("src/main/assets")
+    @Test
+    fun levelOneIsStillTodaysCountToTen() {
+        assertEquals(CountRound(CountGame.FREE, 10), countRound(1, null, Random(1)))
+    }
 
     @Test
-    fun theLadderHasFourStepsThatOnlyGetHarder() {
-        assertEquals(4, COUNT_LEVELS)
-        assertEquals(1..3, countTaskRange(1))
-        assertEquals(2..5, countTaskRange(2))
-        assertEquals(4..7, countTaskRange(3))
-        assertEquals(6..10, countTaskRange(4))
-        (1 until COUNT_LEVELS).forEach {
-            assertTrue(countTaskRange(it + 1).first > countTaskRange(it).first)
-            assertTrue(countTaskRange(it + 1).last >= countTaskRange(it).last)
+    fun toddlersNeverGetPastFiveInTheNewGames() {
+        (2..Climb.COUNT.toddlerTop).forEach { level ->
+            repeat(100) { seed -> assertTrue(countRound(level, null, Random(seed)).goal in 3..5) }
         }
     }
 
     @Test
-    fun targetsStayInRangeAndNeverRepeat() {
-        val rng = Random(2)
-        (1..COUNT_LEVELS).forEach { level ->
-            repeat(300) {
-                val previous = (1..10).random(rng)
-                val n = countTarget(level, previous, rng)
-                assertTrue("level $level gave $n", n in countTaskRange(level))
-                assertNotEquals(previous, n)
+    fun preschoolCountsToTwentyThenMakesNumbersThenCountsDown() {
+        val games = (4..8).map { countRound(it, null, Random(1)).game }
+        assertEquals(listOf(CountGame.FREE, CountGame.FREE, CountGame.SPOTS, CountGame.NUMBER, CountGame.DOWN), games)
+        assertEquals(listOf(15, 20), (4..5).map { countRound(it, null, Random(1)).goal })
+    }
+
+    @Test
+    fun theSameNumberNeverComesTwiceInARow() {
+        listOf(2, 3, 6, 7).forEach { level ->
+            repeat(100) { seed -> assertNotEquals(4, countRound(level, previous = 4, rng = Random(seed)).goal) }
+        }
+    }
+
+    @Test
+    fun everySpotIsOnTheBoardAndApartFromTheOthers() {
+        (2..8).filter { countRound(it, null, Random(1)).game in setOf(CountGame.TOUCH, CountGame.LEAF, CountGame.SPOTS, CountGame.DOWN) }.forEach { level ->
+            repeat(50) { seed ->
+                val round = countRound(level, null, Random(seed))
+                val spots = countSpots(round, Random(seed))
+                assertEquals(round.goal, spots.size)
+                assertTrue(spots.all { it.x in 0f..1f && it.y in 0f..1f })
+                spots.forEachIndexed { i, a -> spots.drop(i + 1).forEach { b -> assertTrue("level $level", (a - b).getDistance() > 0.18f) } }
             }
         }
     }
 
     @Test
-    fun everyNumberInARangeGetsAsked() {
-        val rng = Random(6)
-        (1..COUNT_LEVELS).forEach { level ->
-            assertEquals(countTaskRange(level).toSet(), (1..500).map { countTarget(level, null, rng) }.toSet())
-        }
-    }
-
-    @Test
-    fun reachingTheTargetIsRightAndGoingPastIsWrong() {
-        assertNull(countJudged(2, 3))
-        assertEquals(true, countJudged(3, 3))
-        assertEquals(false, countJudged(4, 3))
-        assertFalse(countJudged(10, 9)!!)
-    }
-
-    @Test
-    fun everyAskLineIsSpokenOnceTheClipsShip() {
-        assumeTrue(File(assets, "voice/count_to_1.ogg").exists())
-        Language.entries.filter { it.id in setOf("en", "ro", "ru") }.forEach { language ->
-            val dir = assets.voiceDir(language)
-            (1..10).forEach { assertTrue("${language.id} $it", File(dir, "count_to_$it.ogg").exists()) }
-        }
+    fun onlyGoingPastTheNumberCanBeRough() {
+        val number = CountRound(CountGame.NUMBER, 4)
+        assertEquals(listOf(Outcome.GOOD, Outcome.OKAY, Outcome.OKAY, Outcome.ROUGH), (0..3).map { countOutcome(number, it) })
+        assertEquals(Outcome.OKAY, countOutcome(CountRound(CountGame.TOUCH, 3), extra = 30))
+        assertEquals(Outcome.GOOD, countOutcome(CountRound(CountGame.FREE, 10), extra = 30))
     }
 }
