@@ -11,8 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.Brush
 import kotlin.random.Random
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +21,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import dev.hoboware.boopbox.ui.drawHole
+import dev.hoboware.boopbox.play.rememberClimber
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.Climb
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -40,86 +48,124 @@ import dev.hoboware.boopbox.ui.wiggle
 
 private val farm = listOf("cow", "sheep", "pig", "duck", "horse", "dog")
 private val visitors = listOf("cat", "chick", "frog")
-private const val BIG_GRID_LEVEL = 4
+private val wild = listOf("lion", "bee", "owl")
 
-internal fun animalsFor(level: Int) = if (level >= BIG_GRID_LEVEL) farm + visitors else farm
+internal enum class AnimalGame { TOUCH, SWAP, SHADOWS, MUMS }
 
-internal class AnimalTask(val animal: String, val glow: Boolean, val bySound: Boolean)
+internal class AnimalRound(val game: AnimalGame, val animals: List<String>, val outlined: Boolean = false)
 
-internal fun animalTask(level: Int, previous: String?, rng: Random) = AnimalTask(
-    animalsFor(level).filter { it != previous }.random(rng),
-    glow = level == 1,
-    bySound = level >= 3,
-)
+internal fun animalRound(level: Int, rng: Random) = when (level) {
+    1 -> AnimalRound(AnimalGame.TOUCH, farm)
+    2 -> AnimalRound(AnimalGame.TOUCH, farm + visitors)
+    3 -> AnimalRound(AnimalGame.TOUCH, farm + visitors + wild)
+    4 -> AnimalRound(AnimalGame.SWAP, farm)
+    5 -> AnimalRound(AnimalGame.SHADOWS, (farm + visitors + wild).shuffled(rng).take(farm.size))
+    6 -> AnimalRound(AnimalGame.MUMS, families.keys.shuffled(rng).take(3))
+    else -> AnimalRound(AnimalGame.MUMS, families.keys.shuffled(rng).take(4), outlined = true)
+}
+
+internal fun swappedPair(order: List<Int>, first: Int, second: Int) = order.toMutableList().apply {
+    this[first] = order[second]
+    this[second] = order[first]
+}.toList()
+
+internal const val TOUCHES_PER_SWAP = 4
+private const val NEXT_ANIMALS_MS = 1_800L
+private val shadowInk = Color(0xFF4A5A48)
 
 @Composable
 fun AnimalsBoard() {
-    val toys = LocalToys.current
-    val scope = rememberCoroutineScope()
-    val hops = remember { (farm + visitors).map { Animatable(0f) } }
-    val wiggles = remember { (farm + visitors).map { Animatable(0f) } }
-    var task by remember { mutableStateOf<AnimalTask?>(null) }
-    val challenges = rememberChallenges("animals", top = 4) { level ->
-        val next = animalTask(level, task?.animal, Random)
-        task = next
-        if (next.bySound) toys.sayLine("who_says", "call_${next.animal}") else toys.sayLine("where_is", "animal_${next.animal}")
-    }
-    val animals = animalsFor(challenges.level)
-    val columns = if (animals.size > farm.size) 3 else 2
-    val glowing = task?.takeIf { challenges.asking && it.glow }?.animal
-    val pulse = remember { Animatable(0f) }
-    LaunchedEffect(glowing) {
-        if (glowing == null) {
-            pulse.snapTo(0f)
-        } else {
-            while (true) {
-                pulse.animateTo(1f, tween(900))
-                pulse.animateTo(0f, tween(900))
-            }
+    val climber = rememberClimber(Climb.ANIMALS)
+    var played by remember { mutableIntStateOf(0) }
+    var round by remember { mutableStateOf(animalRound(climber.level, Random)) }
+
+    fun next(outcome: Outcome) {
+        val before = climber.level
+        climber.finish(outcome)
+        val sameAnimals = climber.level == before && round.game in setOf(AnimalGame.TOUCH, AnimalGame.SWAP)
+        if (!sameAnimals) {
+            round = animalRound(climber.level, Random)
+            played++
         }
     }
+    key(played) {
+        when (round.game) {
+            AnimalGame.TOUCH, AnimalGame.SWAP, AnimalGame.SHADOWS -> AnimalGrid(round, ::next)
+            AnimalGame.MUMS -> MumsAndBabies(round, ::next)
+        }
+    }
+}
+
+@Composable
+private fun AnimalGrid(round: AnimalRound, onDone: (Outcome) -> Unit) {
+    val toys = LocalToys.current
+    val scope = rememberCoroutineScope()
+    val animals = round.animals
+    val hops = remember { animals.map { Animatable(0f) } }
+    val wiggles = remember { animals.map { Animatable(0f) } }
+    val glide = remember { animals.map { Animatable(Offset.Zero, Offset.VectorConverter) } }
+    val floaters = remember { animals.indices.toList() }.map { rememberFloaters() }
+    val touched = remember { mutableStateListOf<Int>() }
+    var order by remember { mutableStateOf(animals.indices.toList()) }
+    var touches by remember { mutableIntStateOf(0) }
+    var resting by remember { mutableStateOf(false) }
+    var cell by remember { mutableStateOf(IntSize.Zero) }
+    val columns = if (animals.size > farm.size) 3 else 2
+
+    fun swapTwo(justTouched: Int) {
+        val (first, second) = order.indices.filter { order[it] != justTouched }.shuffled().take(2)
+        val step = Offset(((second % columns) - (first % columns)) * cell.width.toFloat(), ((second / columns) - (first / columns)) * cell.height.toFloat())
+        val (a, b) = order[first] to order[second]
+        order = swappedPair(order, first, second)
+        toys.sounds.play("whoosh", volume = 0.4f)
+        scope.launch { glide[a].snapTo(-step); glide[a].animateTo(Offset.Zero, tween(700)) }
+        scope.launch { glide[b].snapTo(step); glide[b].animateTo(Offset.Zero, tween(700)) }
+    }
+
+    fun touch(i: Int) {
+        val animal = animals[i]
+        floaters[i].burst(Offset(cell.width / 2f, cell.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
+        scope.hop(hops[i])
+        scope.wiggle(wiggles[i])
+        toys.sounds.call("call_$animal")
+        toys.sounds.say("animal_$animal", afterMs = toys.sounds.lengthOf("call_$animal") + 180)
+        toys.buzz.play(Feel.animal(animal))
+        touches++
+        if (round.game == AnimalGame.SWAP && touches % TOUCHES_PER_SWAP == 0) scope.launch { delay(500); swapTwo(i) }
+        if (resting) return
+        if (i !in touched) touched.add(i)
+        if (touched.size < animals.size) return
+        resting = true
+        scope.launch {
+            delay(NEXT_ANIMALS_MS)
+            touched.clear()
+            resting = false
+            onDone(Outcome.GOOD)
+        }
+    }
+
     Column(
         Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
     ) {
-        animals.chunked(columns).forEachIndexed { row, pair ->
+        order.chunked(columns).forEach { line ->
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.SpaceEvenly) {
-                pair.forEachIndexed { col, animal ->
-                    val i = row * columns + col
-                    val floaters = rememberFloaters()
-                    var cellSize by remember { mutableStateOf(IntSize.Zero) }
-                    Box(
-                        Modifier.weight(1f).fillMaxSize().onSizeChanged { cellSize = it }.onEachDown(animal) {
-                            floaters.burst(Offset(cellSize.width / 2f, cellSize.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
-                            scope.hop(hops[i])
-                            scope.wiggle(wiggles[i])
-                            toys.sounds.call("call_$animal")
-                            toys.sounds.say("animal_$animal", afterMs = toys.sounds.lengthOf("call_$animal") + 180)
-                            toys.buzz.play(Feel.animal(animal))
-                            val asked = task
-                            if (challenges.asking && asked != null) {
-                                if (animal == asked.animal) challenges.right() else challenges.wrong()
-                            }
-                        },
-                    ) {
+                line.forEach { i ->
+                    Box(Modifier.weight(1f).fillMaxSize().onSizeChanged { cell = it }.onEachDown(i) { touch(i) }) {
                         Canvas(Modifier.fillMaxSize()) {
-                            val image = Art[animal] ?: return@Canvas
-                            val h = hops[i].value
-                            if (animal == glowing) {
-                                val radius = (size.minDimension * (0.5f + 0.05f * pulse.value)).coerceAtLeast(1f)
-                                drawCircle(
-                                    Brush.radialGradient(listOf(Color(0xFFFFE07A).copy(alpha = 0.5f + 0.3f * pulse.value), Color.Transparent), center, radius),
-                                    radius,
-                                    center,
-                                )
+                            val image = Art[animals[i]] ?: return@Canvas
+                            val at = center + glide[i].value
+                            if (round.game == AnimalGame.SHADOWS && i !in touched) {
+                                drawHole(image, at, size.minDimension * 0.92f, shadowInk, 0.85f)
+                                return@Canvas
                             }
                             val squash = 1f + wiggles[i].value * 0.06f
-                            scale(1f / squash, squash, Offset(center.x, size.height * 0.9f)) {
-                                rotate(wiggles[i].value * 8f, center) {
-                                    drawSprite(image, center, size.minDimension * 0.92f, lift = h * 0.9f)
+                            scale(1f / squash, squash, Offset(at.x, at.y + size.height * 0.4f)) {
+                                rotate(wiggles[i].value * 8f, at) {
+                                    drawSprite(image, at, size.minDimension * 0.92f, lift = hops[i].value * 0.9f)
                                 }
                             }
-                            drawFloaters(floaters, size.minDimension * 0.25f)
+                            drawFloaters(floaters[i], size.minDimension * 0.25f)
                         }
                     }
                 }

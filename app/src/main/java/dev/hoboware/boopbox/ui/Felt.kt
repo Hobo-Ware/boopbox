@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
@@ -135,6 +136,20 @@ fun DrawScope.drawSprite(
         image = image,
         dstOffset = IntOffset((center.x - w / 2).roundToInt(), (center.y - h / 2 - lift * h * 0.25f).roundToInt()),
         dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+        alpha = alpha,
+        filterQuality = FilterQuality.Medium,
+    )
+}
+
+fun DrawScope.drawHole(image: ImageBitmap, at: Offset, box: Float, tint: Color, alpha: Float) {
+    val scale = min(box / image.width, box / image.height)
+    val w = image.width * scale
+    val h = image.height * scale
+    drawImage(
+        image,
+        dstOffset = IntOffset((at.x - w / 2).roundToInt(), (at.y - h / 2).roundToInt()),
+        dstSize = IntSize(w.roundToInt(), h.roundToInt()),
+        colorFilter = ColorFilter.tint(tint),
         alpha = alpha,
         filterQuality = FilterQuality.Medium,
     )

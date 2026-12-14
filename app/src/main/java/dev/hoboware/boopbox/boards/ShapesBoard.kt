@@ -2,6 +2,7 @@ package dev.hoboware.boopbox.boards
 
 import dev.hoboware.boopbox.ui.rememberFloaters
 import dev.hoboware.boopbox.ui.drawFloaters
+import dev.hoboware.boopbox.ui.drawHole
 import dev.hoboware.boopbox.ui.FloaterKind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
@@ -266,18 +267,4 @@ private fun DrawScope.drawOutlineHole(image: ImageBitmap, at: Offset, box: Float
         drawHole(image, at + Offset((cos(angle) * width).toFloat(), (sin(angle) * width).toFloat()), box * 0.96f, ink, 1f)
     }
     drawHole(image, at, box * 0.96f, fill, 1f)
-}
-
-private fun DrawScope.drawHole(image: ImageBitmap, at: Offset, box: Float, tint: Color, alpha: Float) {
-    val scale = min(box / image.width, box / image.height)
-    val w = image.width * scale
-    val h = image.height * scale
-    drawImage(
-        image,
-        dstOffset = IntOffset((at.x - w / 2).roundToInt(), (at.y - h / 2).roundToInt()),
-        dstSize = IntSize(w.roundToInt(), h.roundToInt()),
-        colorFilter = ColorFilter.tint(tint),
-        alpha = alpha,
-        filterQuality = FilterQuality.Medium,
-    )
 }
