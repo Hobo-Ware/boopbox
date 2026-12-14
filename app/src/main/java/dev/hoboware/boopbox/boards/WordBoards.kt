@@ -162,7 +162,7 @@ internal fun homeTask(level: Int, rng: Random): PictureTask {
 internal fun situationTask(level: Int, rng: Random): PictureTask {
     val situation = Words.situations.random(rng)
     val feeling = Feeling.entries.first { it.id == situation.feeling }
-    val others = Feeling.entries.filter { it != feeling && !feelsAlike(it, feeling) }.shuffled(rng).take(if (level >= 2) 3 else 2)
+    val others = firstFeelings.filter { it != feeling && !feelsAlike(it, feeling) }.shuffled(rng).take(if (level >= 2) 3 else 2)
     return pictureTask(Cue.Picture("sit_${situation.id}"), listOf("sit_${situation.id}"), Cue.Feeling(feeling), others.map { Cue.Feeling(it) }, "feel_hint", rng)
 }
 
