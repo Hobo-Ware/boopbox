@@ -31,8 +31,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.rememberClimber
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
@@ -66,19 +69,31 @@ internal val extraShapes = listOf(
     ShapeToy("hexagon", "black", "shape_hexagon", symmetry = 180),
 )
 
-internal class ShapeRound(val count: Int, val turned: Boolean, val outlines: Boolean)
+internal class ShapeRound(val count: Int, val turned: Boolean, val outlines: Boolean, val twoSizes: Boolean = false, val spares: Int = 0)
 
-internal const val SHAPE_STAGES = 5
+internal fun shapeRound(level: Int) = when (level) {
+    1 -> ShapeRound(6, turned = false, outlines = false)
+    2 -> ShapeRound(8, turned = false, outlines = false)
+    3 -> ShapeRound(8, turned = true, outlines = false)
+    4 -> ShapeRound(10, turned = true, outlines = false)
+    5 -> ShapeRound(10, turned = true, outlines = true)
+    6 -> ShapeRound(10, turned = false, outlines = false, twoSizes = true)
+    7 -> ShapeRound(12, turned = true, outlines = false, twoSizes = true)
+    else -> ShapeRound(10, turned = true, outlines = false, twoSizes = true, spares = 2)
+}
 
-internal fun nextShapeStage(stage: Int, misses: Int, count: Int) =
-    if (misses > count) (stage - 1).coerceAtLeast(0) else (stage + 1).coerceAtMost(SHAPE_STAGES - 1)
+internal data class ShapePick(val toy: ShapeToy, val small: Boolean = false, val hasHole: Boolean = true)
 
-internal fun shapeRound(round: Int) = when (round) {
-    0 -> ShapeRound(6, turned = false, outlines = false)
-    1 -> ShapeRound(8, turned = false, outlines = false)
-    2 -> ShapeRound(8, turned = true, outlines = false)
-    3 -> ShapeRound(10, turned = true, outlines = false)
-    else -> ShapeRound(10, turned = true, outlines = true)
+private val lookalikes = listOf("circle", "oval")
+
+internal fun shapePicks(round: ShapeRound, rng: Random): List<ShapePick> {
+    if (!round.twoSizes) return shapesFor(round.count).shuffled(rng).map { ShapePick(it) }
+    val lookalike = lookalikes.random(rng)
+    val shapes = (classicShapes + extraShapes).filter { it.shape != lookalike }.shuffled(rng)
+    val paired = shapes.take(round.count / 2)
+    val spares = shapes.drop(paired.size).take(round.spares)
+    return paired.flatMap { listOf(ShapePick(it), ShapePick(it, small = true)) }.shuffled(rng) +
+        spares.mapIndexed { i, toy -> ShapePick(toy, small = i % 2 == 1, hasHole = false) }
 }
 
 internal fun shapesFor(count: Int): List<ShapeToy> = (classicShapes + extraShapes).take(count)
@@ -99,7 +114,7 @@ internal fun turnToFit(toy: ShapeToy, pieceAngle: Int, holeAngle: Int): Int {
     return if (turn * 2 > toy.symmetry) turn - toy.symmetry else turn
 }
 
-private class Piece(val toy: ShapeToy, val home: Offset, val hole: Offset, val holeAngle: Int, val angle: Int) {
+private class Piece(val toy: ShapeToy, val scale: Float, val home: Offset, val hole: Offset?, val holeAngle: Int, val angle: Int) {
     val at = Animatable(home, Offset.VectorConverter)
     val lift = Animatable(0f)
     val wiggle = Animatable(0f)
@@ -116,29 +131,29 @@ fun ShapesBoard() {
     val scope = rememberCoroutineScope()
     val floaters = rememberFloaters()
     var area by remember { mutableStateOf(IntSize.Zero) }
-    val prefs = toys.prefs
     var round by remember { mutableIntStateOf(0) }
-    var stage by remember { mutableIntStateOf(((prefs.level("shapes", prefs.age) ?: 1) - 1).coerceIn(0, SHAPE_STAGES - 1)) }
+    val climber = rememberClimber(Climb.SHAPES)
     var solved by remember(round) { mutableStateOf(false) }
     var misses by remember(round) { mutableIntStateOf(0) }
-    val level = shapeRound(stage)
+    val level = remember(round) { shapeRound(climber.level) }
     val boxShare = if (level.count <= 6) 0.27f else 0.2f
     val pieces = remember(area, round) {
         if (area == IntSize.Zero) return@remember emptyList()
         val w = area.width.toFloat()
         val h = area.height.toFloat()
-        val slots = shapeSlots(level.count)
+        val picks = shapePicks(level, Random)
+        val holes = shapeSlots(level.count)
+        val slots = shapeSlots(picks.size)
         val homes = slots.indices.shuffled().let { order -> if (order == slots.indices.toList()) order.reversed() else order }
-        val toysInPlay = shapesFor(level.count).shuffled()
-        val turnable = toysInPlay.filter { it.symmetry > 90 }.shuffled().take(if (level.turned) level.count / 2 + 1 else 0).toSet()
-        toysInPlay.mapIndexed { i, toy ->
-            val (hx, hy) = slots[i]
+        val turnable = picks.filter { it.toy.symmetry > 90 }.shuffled().take(if (level.turned) level.count / 2 + 1 else 0).toSet()
+        picks.mapIndexed { i, pick ->
+            val toy = pick.toy
             val jitter = if (level.outlines) Offset((Random.nextFloat() - 0.5f) * w * 0.06f, (Random.nextFloat() - 0.5f) * h * 0.03f) else Offset.Zero
-            val hole = Offset(w * (0.04f + 0.92f * hx), h * (0.04f + 0.4f * hy)) + jitter
+            val hole = holes.getOrNull(i)?.takeIf { pick.hasHole }?.let { (hx, hy) -> Offset(w * (0.04f + 0.92f * hx), h * (0.04f + 0.4f * hy)) + jitter }
             val (sx, sy) = slots[homes[i]]
-            val holeAngle = if (toy in turnable) listOf(90, 180, 270).filter { turnToFit(toy, 0, it) != 0 }.randomOrNull() ?: 0 else 0
-            val angle = if (toy in turnable) listOf(0, 90, 180, 270).filter { turnToFit(toy, it, holeAngle) != 0 }.randomOrNull() ?: 0 else 0
-            Piece(toy, Offset(w * (0.04f + 0.92f * sx), h * (0.52f + 0.4f * sy)), hole, holeAngle, angle)
+            val holeAngle = if (pick in turnable) listOf(90, 180, 270).filter { turnToFit(toy, 0, it) != 0 }.randomOrNull() ?: 0 else 0
+            val angle = if (pick in turnable) listOf(0, 90, 180, 270).filter { turnToFit(toy, it, holeAngle) != 0 }.randomOrNull() ?: 0 else 0
+            Piece(toy, if (pick.small) SMALL_SHAPE else 1f, Offset(w * (0.04f + 0.92f * sx), h * (0.52f + 0.4f * sy)), hole, holeAngle, angle)
         }
     }
 
@@ -147,11 +162,11 @@ fun ShapesBoard() {
         scope.launch {
             delay(350)
             toys.sounds.play("chime", volume = 0.7f)
-            pieces.forEach { floaters.burst(it.hole, Color(0xFFF2C14B), FloaterKind.STAR, count = 2) }
+            pieces.mapNotNull { it.hole }.forEach { floaters.burst(it, Color(0xFFF2C14B), FloaterKind.STAR, count = 2) }
+            pieces.filter { it.hole == null }.forEach { scope.wiggle(it.wiggle) }
             toys.cheer(afterMs = 500)
             delay(NEXT_ROUND_MS + 900)
-            stage = nextShapeStage(stage, misses, level.count)
-            prefs.updateLevel("shapes", prefs.age, stage + 1)
+            climber.finish(if (misses > level.count) Outcome.ROUGH else Outcome.GOOD)
             round++
         }
     }
@@ -183,18 +198,18 @@ fun ShapesBoard() {
                 piece.heldBy = null
                 scope.launch { piece.lift.animateTo(0f, spring(stiffness = 500f)) }
                 val box = area.width * boxShare
-                val near = (piece.at.value - piece.hole).getDistance() < box * if (level.outlines) 0.4f else 0.6f
+                val hole = piece.hole?.takeIf { (piece.at.value - it).getDistance() < box * if (level.outlines) 0.4f else 0.6f }
                 when {
-                    near -> {
+                    hole != null -> {
                         piece.placed = true
-                        scope.launch { piece.at.animateTo(piece.hole, spring(dampingRatio = 0.6f, stiffness = 700f)) }
+                        scope.launch { piece.at.animateTo(hole, spring(dampingRatio = 0.6f, stiffness = 700f)) }
                         val spin = turnToFit(piece.toy, piece.angle, piece.holeAngle)
                         scope.launch { piece.turn.animateTo(piece.angle + spin.toFloat(), spring(dampingRatio = 0.6f, stiffness = 500f)) }
                         scope.wiggle(piece.wiggle)
-                        floaters.burst(piece.hole, Color(0xFFF2C14B), FloaterKind.STAR)
+                        floaters.burst(hole, Color(0xFFF2C14B), FloaterKind.STAR)
                         toys.sounds.play("fit")
                         toys.buzz.play(Feel.SETTLE)
-                        if (pieces.all { it.placed }) finish()
+                        if (pieces.all { it.placed || it.hole == null }) finish()
                     }
                     piece.moved > area.width * 0.04f -> {
                         misses++
@@ -216,12 +231,14 @@ fun ShapesBoard() {
         drawFeltRoundRect(tray, Offset(size.width * 0.02f, size.height * 0.01f), Size(size.width * 0.96f, size.height * 0.46f), size.width * 0.08f, 0.6f)
         pieces.forEach { piece ->
             val image = Art[piece.toy.picture] ?: return@forEach
-            rotate(piece.holeAngle.toFloat(), piece.hole) {
-                scale(piece.toy.widthScale, 1f, piece.hole) {
+            val hole = piece.hole ?: return@forEach
+            val holeBox = box * piece.scale
+            rotate(piece.holeAngle.toFloat(), hole) {
+                scale(piece.toy.widthScale, 1f, hole) {
                     if (level.outlines) {
-                        drawOutlineHole(image, piece.hole, box, Color(0xFF3D5A78).copy(alpha = 0.75f).compositeOver(tray), tray)
+                        drawOutlineHole(image, hole, holeBox, Color(0xFF3D5A78).copy(alpha = 0.75f).compositeOver(tray), tray)
                     } else {
-                        drawHole(image, piece.hole, box, Color(0xFF3D5A78), 0.55f)
+                        drawHole(image, hole, holeBox, Color(0xFF3D5A78), 0.55f)
                     }
                 }
             }
@@ -231,7 +248,7 @@ fun ShapesBoard() {
             val p = piece.at.value
             rotate(piece.turn.value + piece.wiggle.value * 12f, p) {
                 scale(piece.toy.widthScale, 1f, p) {
-                    drawSprite(image, p, box * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
+                    drawSprite(image, p, box * piece.scale * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
                 }
             }
         }
@@ -240,6 +257,7 @@ fun ShapesBoard() {
 }
 
 private const val OUTLINE_STEPS = 16
+private const val SMALL_SHAPE = 0.6f
 
 private fun DrawScope.drawOutlineHole(image: ImageBitmap, at: Offset, box: Float, ink: Color, fill: Color) {
     val width = box * 0.045f

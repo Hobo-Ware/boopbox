@@ -2,9 +2,8 @@ package dev.hoboware.boopbox
 
 import dev.hoboware.boopbox.boards.classicShapes
 import dev.hoboware.boopbox.boards.extraShapes
-import dev.hoboware.boopbox.boards.SHAPE_STAGES
 import dev.hoboware.boopbox.boards.turnToFit
-import dev.hoboware.boopbox.boards.nextShapeStage
+import dev.hoboware.boopbox.boards.shapePicks
 import dev.hoboware.boopbox.boards.shapeRound
 import dev.hoboware.boopbox.boards.shapeSlots
 import dev.hoboware.boopbox.boards.shapesFor
@@ -15,6 +14,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.random.Random
 
 class ShapesBoardTest {
     private val assets = File("src/main/assets")
@@ -22,7 +22,7 @@ class ShapesBoardTest {
 
     @Test
     fun firstRoundIsTodaysSixShapes() {
-        val first = shapeRound(0)
+        val first = shapeRound(1)
         assertEquals(6, first.count)
         assertFalse(first.turned)
         assertFalse(first.outlines)
@@ -31,7 +31,7 @@ class ShapesBoardTest {
 
     @Test
     fun roundsOnlyGetHarder() {
-        val rounds = (0..8).map { shapeRound(it) }
+        val rounds = (1..5).map { shapeRound(it) }
         rounds.zipWithNext().forEach { (a, b) ->
             assertTrue(b.count >= a.count)
             assertTrue(b.turned || !a.turned)
@@ -42,7 +42,7 @@ class ShapesBoardTest {
 
     @Test
     fun everyRoundHasASlotPerShape() {
-        (0..5).map { shapeRound(it).count }.forEach { n ->
+        (1..8).flatMap { listOf(shapeRound(it).count, shapeRound(it).count + shapeRound(it).spares) }.forEach { n ->
             val slots = shapeSlots(n)
             assertEquals(n, slots.size)
             assertEquals(n, slots.toSet().size)
@@ -80,11 +80,48 @@ class ShapesBoardTest {
     }
 
     @Test
-    fun aCleanTrayStepsUpAndARoughOneStepsDown() {
-        assertEquals(1, nextShapeStage(0, misses = 0, count = 6))
-        assertEquals(SHAPE_STAGES - 1, nextShapeStage(SHAPE_STAGES - 1, misses = 2, count = 10))
-        assertEquals(2, nextShapeStage(3, misses = 11, count = 10))
-        assertEquals(0, nextShapeStage(0, misses = 20, count = 6))
+    fun theFirstFiveRoundsAreTodays() {
+        val rounds = (1..5).map { shapeRound(it) }
+        assertEquals(listOf(6, 8, 8, 10, 10), rounds.map { it.count })
+        assertEquals(listOf(false, false, true, true, true), rounds.map { it.turned })
+        assertEquals(listOf(false, false, false, false, true), rounds.map { it.outlines })
+        rounds.forEach { round ->
+            val picks = shapePicks(round, Random(1))
+            assertEquals(shapesFor(round.count).toSet(), picks.map { it.toy }.toSet())
+            assertTrue(picks.none { it.small } && picks.all { it.hasHole })
+        }
+    }
+
+    @Test
+    fun bigAndSmallPairsEveryShape() {
+        listOf(6 to 5, 7 to 6).forEach { (level, shapes) ->
+            val picks = shapePicks(shapeRound(level), Random(level))
+            assertEquals(shapes * 2, picks.size)
+            assertEquals(shapes, picks.map { it.toy }.toSet().size)
+            picks.groupBy { it.toy }.values.forEach { pair -> assertEquals(setOf(true, false), pair.map { it.small }.toSet()) }
+        }
+    }
+
+    @Test
+    fun circleAndOvalNeverShareATwoSizeTray() {
+        (6..8).forEach { level ->
+            repeat(20) { seed ->
+                val shapes = shapePicks(shapeRound(level), Random(seed)).map { it.toy.shape }.toSet()
+                assertFalse("circle" in shapes && "oval" in shapes)
+            }
+        }
+    }
+
+    @Test
+    fun twoPiecesHaveNoHoleAndNoLookalike() {
+        repeat(20) { seed ->
+            val picks = shapePicks(shapeRound(8), Random(seed))
+            val (fitting, spares) = picks.partition { it.hasHole }
+            assertEquals(10, fitting.size)
+            assertEquals(2, spares.size)
+            assertTrue(spares.none { spare -> fitting.any { it.toy == spare.toy } })
+            assertEquals(fitting, picks.take(10))
+        }
     }
 
     @Test
