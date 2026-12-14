@@ -66,7 +66,7 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 | Group | Boards |
 |---|---|
 | Toddler, 1 to 2 | The thirteen busy boards below: naming, sound, hiding and finding, fitting and sorting, and pretend play. No right or wrong. |
-| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. Also the harder half of eight toddler boards: Shapes and colours, Picture puzzle, Colour sort, Go fishing, Counting ladybugs, Animal friends, Peekaboo and Pretend phone. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. Also the harder half of every toddler board but Finger paint. |
 | School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Feelings and calm. |
 
 We picked each game from what children of that age are expected to learn: the CDC milestones, the US
@@ -91,12 +91,13 @@ This follows the idea of keeping tasks just beyond what a child can already do a
 proximal development"), and research-based learning trajectories for early maths that step through
 ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
 
-**One game, two ages.** Eight toddler boards keep going after the toddler levels (the table above lists them). The split follows what we could find for each age. A level stays with the toddlers when a
+**One game, two ages.** Every toddler board but Finger paint keeps going after the toddler levels. The split follows what we could find for each age. A level stays with the toddlers when a
 source or plain judgement puts it under 3. It moves to preschool when it needs two rules at once, a rule that
 changes, holding back, or more than 12 pieces. Their newer levels need two good rounds to move up, and two
 rough rounds in a row move back one. At the top level the hardest three take turns. A grown-up can move each
 game up or down in the parent menu, under Levels. These levels never speak a task, not even in preschool. On
-the phone a number card shows up after some free play, and it goes away by itself if the child ignores it.
+the phone, the typewriter, the xylophone and the switches a round shows up after some free play, and it goes away
+by itself if the child ignores it.
 
 **No spoken tasks for toddlers.** The voice asks a task ("Where is the cow?") only in the preschool and school
 age groups. At 1 to 2 a child is still learning the words themselves, so a toddler board only names what the
@@ -429,7 +430,9 @@ one animal peeks out and two covers trade places. Preschool follows three quicke
 ### 4. Feelings
 
 A big drawn face morphs between six feelings (happy, sad, grumpy, surprised, sleepy, silly) when the child
-taps the small faces. A voice names the feeling.
+taps the small faces. A voice names the feeling. Then two small faces trade places after each touch. In the last
+toddler level the big face changes first, and touching the same small one makes it bounce. It starts with happy
+and sad only. Preschool adds calm, excited and worried, then builds a face by picking its eyes and its mouth.
 
 - **May help practise:** linking a face to a feeling word. It is a prompt a grown-up can build on ("You
   look sleepy. Are you sleepy?").
@@ -472,7 +475,9 @@ pieces in two sizes with some turned, then a tray where two pieces have no hole.
 
 ### 6. Xylophone
 
-Eight coloured bars, multi-touch, with glissando by sliding a finger across.
+Eight coloured bars, multi-touch, with glissando by sliding a finger across. Later a bar lights up and the
+child follows the light through a short song, then a longer one (old tunes such as "Twinkle, Twinkle").
+Preschool copies two, three and four notes after seeing and hearing them, then four by ear with no lights.
 
 - **May help practise:** making sounds with an instrument by touch.
 - **Ages:** about 1 to 4.
@@ -483,7 +488,8 @@ Eight coloured bars, multi-touch, with glissando by sliding a finger across.
   - [Gerry, Unrau and Trainor 2012, Developmental Science 15:398-407](https://doi.org/10.1111/j.1467-7687.2012.01142.x).
     Infants given 6 months of active, hands-on music classes with a parent developed faster in musical,
     communication and social skills than infants in passive classes.
-- **Limit:** that was live classes with a parent, not an app. A real xylophone and a grown-up who joins in
+- **Limit:** we found no source for copying tunes at 3 to 4, so those levels are our own judgement. The music
+  study was live classes with a parent, not an app. A real xylophone and a grown-up who joins in
   is closer to that setup.
 
 ### 7. Finger paint
@@ -522,7 +528,9 @@ after a moment. A wrong key says its name and nothing else happens, or shows a c
 
 A busy-board panel with four real-feeling controls: a flip switch that lights a lamp, a slider that fills a
 row of coloured lights, a knob that spins a fan faster the further it turns, and three colour buttons (red,
-yellow, blue) that mix the colour of a bulb.
+yellow, blue) that mix the colour of a bulb. Later a picture at the top shows one thing to match, then two. A
+green frame marks what already matches. Preschool matches all four, then finds the lamp switch and the fan knob
+swapped, then matches two things after the picture is covered. Touching the picture shows it again.
 
 - **May help practise:** operating a switch, knob, slider or button.
 - **Ages:** about 1 to 4.
@@ -531,7 +539,7 @@ yellow, blue) that mix the colour of a bulb.
     switches, knobs, or buttons on a toy".
   - ZERO TO THREE lists a busy box with a "button to push, switch, and dial to turn" among toys for 12 to
     24 months.
-- **Limit:** real switches and knobs give richer feedback than a flat screen. A buzz stands in for the
+- **Limit:** matching a picture is placed by our own judgement. Real switches and knobs give richer feedback than a flat screen. A buzz stands in for the
   click.
 
 ### 10. Picture puzzle
@@ -605,10 +613,13 @@ that each take one colour. A fish in the wrong bowl hops back out. The level is 
 Big felt letter keys in alphabet order. Each press pops the letter onto a page, in the key's colour, with a
 small picture of something that starts with it, and a voice says it: "A is for apple", "B is for bear". A
 second page has emoji keys: animals, weather, food and faces. Each one is named, and the animals make their
-real sound first. The page clears itself after six. Toddler boards never ask for a letter.
+real sound first. The page clears itself after six. The one harder toddler
+level puts a pale letter on the page and makes its key glow. Preschool finds the key without the glow, types
+three-letter words, finds the big key for a small letter, and spells its own name if a grown-up entered it in
+the parent menu. The name stays on the phone.
 
 - **May help practise:** pressing with one finger, and the cause and effect of "I press, it appears".
-- **Ages:** about 1 to 2.
+- **Ages:** about 1 to 2 for free play and the glowing key. Letters without help wait for 3 to 4.
 - **Limit:** kept at a parent's request as a free-play toy. We found no source that ties letter names to a
   goal before age 3 (CDC lists no letter item through 36 months and EYFS birth to 3 has none), so we make
   no claim for the letters. Letter sounds teaches letters at 3 to 4.
