@@ -107,7 +107,7 @@ pulses may not be felt at all, so tune them on the phone by hand.
 - **Prove you're an adult:** type three digits that are written out as words
   ("seven, two, nine"). No PIN to forget.
 - **Settings:** volume ceiling, vibration on or off, language, which boards
-  show, play session length.
+  show, how hard each game is, play session length.
 - **Exits:** open Android settings (stops lock task until the app is opened
   again), and "give the phone back", which removes device owner for good after a
   second confirmation.

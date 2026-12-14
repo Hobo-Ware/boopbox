@@ -2,6 +2,7 @@ package dev.hoboware.boopbox.play
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
@@ -27,6 +28,8 @@ class Prefs(context: Context) {
     var look by mutableStateOf(store.getString(KEY_LOOK, DEFAULT_LOOK).orEmpty())
         private set
     var language by mutableStateOf(store.getString(KEY_LANGUAGE, DEFAULT_LANGUAGE).orEmpty())
+        private set
+    var levelEdits by mutableIntStateOf(0)
         private set
     var hiddenBoards by mutableStateOf(store.getStringSet(KEY_HIDDEN, emptySet()).orEmpty().toSet())
         private set
@@ -86,6 +89,11 @@ class Prefs(context: Context) {
 
     fun updateLevel(game: String, age: Age, value: Int) {
         store.edit().putInt("level_${age.id}_$game", value).apply()
+    }
+
+    fun editLevel(game: String, age: Age, value: Int) {
+        updateLevel(game, age, value)
+        levelEdits++
     }
 
     fun toggleBoard(id: String) {

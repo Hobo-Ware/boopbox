@@ -47,9 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.boardsFor
+import dev.hoboware.boopbox.boards.climb
 import dev.hoboware.boopbox.boards.drawBoardIcon
 import dev.hoboware.boopbox.boards.shownBoards
 import dev.hoboware.boopbox.play.Age
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.Prefs
@@ -158,6 +160,7 @@ private fun Gate(onPass: () -> Unit, onClose: () -> Unit) {
 internal enum class Part(val title: String, val tag: String) {
     CHILD("Child", "part_child"),
     BOARDS("Boards", "part_boards"),
+    LEVELS("Levels", "part_levels"),
     LOOK("Look", "part_look"),
     SOUND("Sound and touch", "part_sound"),
     TIME("Play time", "part_time"),
@@ -189,6 +192,8 @@ internal fun soundSummary(level: Int, voice: Boolean, vibration: Boolean) = list
 internal fun boardsSummary(shown: Int, all: Int, perDay: Int) =
     "$shown of $all shown, " + if (perDay == 0) "all every day" else "$perDay a day"
 
+internal fun levelsSummary(atTop: Int, games: Int) = if (atTop == 0) "$games games still climbing" else "$atTop of $games games at the top level"
+
 private fun soundHint(level: Int) = when (level) {
     Prefs.SOUND_OFF -> "No sounds and no voice. Vibration still plays."
     Prefs.SOUND_SOFT -> "Gentle sounds that play less often, so tapping fast stays calm."
@@ -219,6 +224,11 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
     }
     val all = boardsFor(prefs.age)
     val shown = shownBoards(prefs.age, prefs.hiddenBoards)
+    val climbing = all.mapNotNull { board -> board.climb()?.let { board to it } }
+    fun levelOf(climb: Climb): Int {
+        prefs.levelEdits
+        return (prefs.level(climb.key, prefs.age) ?: climb.start(prefs.age)).coerceIn(1, climb.last(prefs.age))
+    }
     val lockText = when {
         grownup.isOwner && grownup.isLocked -> "Locked: only boopbox can run."
         grownup.isOwner -> "Device owner set. The lock starts when you go back to play."
@@ -227,6 +237,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
     fun summary(part: Part) = when (part) {
         Part.CHILD -> "${prefs.age.label}, ${Language.of(prefs.language).label}"
         Part.BOARDS -> boardsSummary(shown.size, all.size, prefs.boardsPerDay)
+        Part.LEVELS -> levelsSummary(climbing.count { (_, climb) -> levelOf(climb) >= climb.last(prefs.age) }, climbing.size)
         Part.LOOK -> if (prefs.look == Look.EACH_DAY) "A new theme each day, today ${look.label}" else look.label
         Part.SOUND -> soundSummary(prefs.soundLevel, prefs.voice, prefs.vibration)
         Part.TIME -> playTimeSummary(prefs.sessionMinutes, prefs.timeUp == Prefs.TIME_UP_MOON)
@@ -238,7 +249,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
             Gap(4)
             Label("Tap a part to see and change it.", 15, color = Palette.inkSoft)
             Gap(16)
-            Part.entries.forEach { part ->
+            Part.entries.filter { it != Part.LEVELS || climbing.isNotEmpty() }.forEach { part ->
                 Card(part, summary(part), open == part, onToggle = { open = if (open == part) null else part }) {
                     when (part) {
                         Part.CHILD -> {
@@ -284,6 +295,15 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     all.forEach { board ->
                                         BoardRow(board, board.id !in prefs.hiddenBoards, onToggle = { prefs.toggleBoard(board.id) }, onTry = { trying = board })
+                                    }
+                                }
+                            }
+                        }
+                        Part.LEVELS -> {
+                            Option("How hard each game is", "Games move up by themselves. Change a level here if one is too easy or too hard. The child never sees it.") {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    climbing.forEach { (board, climb) ->
+                                        LevelRow(board, levelOf(climb), climb.last(prefs.age)) { prefs.editLevel(climb.key, prefs.age, it) }
                                     }
                                 }
                             }
@@ -439,6 +459,24 @@ private fun BoardRow(board: Board, shown: Boolean, onToggle: () -> Unit, onTry: 
         Chip("Try", false, tag = "try_${board.id}", onClick = onTry)
         Box(Modifier.width(8.dp))
         Chip(if (shown) "Shown" else "Hidden", shown, tag = "board_${board.id}", onClick = onToggle)
+    }
+}
+
+@Composable
+private fun LevelRow(board: Board, level: Int, last: Int, onPick: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(board.color).padding(horizontal = 10.dp, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(36.dp)) { drawBoardIcon(board, center, size.minDimension * 1.28f) }
+            Box(Modifier.width(8.dp))
+            Box(Modifier.weight(1f)) { Label(board.label, 15) }
+            Label("Level $level of $last", 15, bold = true)
+        }
+        Gap(8)
+        ChipRow {
+            Chip("Easier", false, tag = "easier_${board.id}") { onPick((level - 1).coerceAtLeast(1)) }
+            Chip("Harder", false, tag = "harder_${board.id}") { onPick((level + 1).coerceAtMost(last)) }
+            Chip("From the start", false, tag = "restart_${board.id}") { onPick(1) }
+        }
     }
 }
 
