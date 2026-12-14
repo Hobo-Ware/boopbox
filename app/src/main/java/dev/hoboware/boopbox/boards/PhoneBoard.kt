@@ -19,6 +19,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import dev.hoboware.boopbox.ui.Palette
+import dev.hoboware.boopbox.play.rememberClimber
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.Climb
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.play.Speech
 import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
@@ -59,14 +66,27 @@ private val keyColors = listOf(
 
 private enum class Call { IDLE, RINGING, TALKING }
 
-internal fun phoneDigits(level: Int, rng: Random): List<Int> {
-    val length = when (level) { 1, 2 -> 1; 3 -> 2; else -> 3 }
-    val digits = mutableListOf(rng.nextInt(1, 10))
-    while (digits.size < length) digits += (1..9).filter { it != digits.last() }.random(rng)
-    return digits
+internal class PhoneCard(val animal: String, val digits: List<Int>, val covered: Boolean, val coloured: Boolean)
+
+internal fun phoneLength(level: Int) = when (level) {
+    2 -> 1
+    3, 6 -> 2
+    4, 7 -> 3
+    else -> 4
 }
 
-internal fun phoneGlows(level: Int) = level == 1
+internal fun phoneCard(level: Int, previous: String?, rng: Random): PhoneCard {
+    val digits = generateSequence(rng.nextInt(1, 10)) { last -> (1..9).filter { it != last }.random(rng) }.take(phoneLength(level)).toList()
+    return PhoneCard(callers.filter { it != previous }.random(rng), digits, covered = level >= 6, coloured = level <= Climb.PHONE.toddlerTop)
+}
+
+internal fun phoneOutcome(misses: Int) = when (misses) {
+    0 -> Outcome.GOOD
+    1, 2 -> Outcome.OKAY
+    else -> Outcome.ROUGH
+}
+
+private const val MEMORISE_MS = 2_600L
 
 @Composable
 fun PhoneBoard() {
@@ -80,27 +100,28 @@ fun PhoneBoard() {
     val appear = remember { Animatable(0f) }
     val keyWiggles = remember { List(9) { Animatable(0f) } }
     val dialled = remember { mutableStateListOf<Int>() }
-    var target by remember { mutableStateOf(emptyList<Int>()) }
-    var targetLevel by remember { mutableIntStateOf(1) }
+    val climber = rememberClimber(Climb.PHONE)
+    var card by remember { mutableStateOf<PhoneCard?>(null) }
     var step by remember { mutableIntStateOf(0) }
-    val pulse = remember { Animatable(0f) }
-    val challenges = rememberChallenges("phone", top = 4) { level ->
-        target = phoneDigits(level, Random)
-        targetLevel = level
+    var misses by remember { mutableIntStateOf(0) }
+    var answered by remember { mutableStateOf(false) }
+    var peeks by remember { mutableIntStateOf(0) }
+    var covered by remember { mutableStateOf(false) }
+    val aside = remember { Animatable(0f) }
+    val invite = rememberInvite(enabled = climber.level > 1, ready = { call == Call.IDLE && !answered }) {
+        card = phoneCard(climber.level, card?.animal, Random)
         step = 0
+        misses = 0
+        peeks++
         dialled.clear()
-        toys.sayLine("press_q", Speech.number(target[0]))
     }
-    val glowKey = if (challenges.asking && phoneGlows(targetLevel)) target.getOrNull(step) ?: 0 else 0
-    LaunchedEffect(glowKey) {
-        if (glowKey == 0) {
-            pulse.snapTo(0f)
-            return@LaunchedEffect
-        }
-        while (true) {
-            pulse.animateTo(1f, tween(600))
-            pulse.animateTo(0.2f, tween(600))
-        }
+    val showCard = invite.open || answered
+    LaunchedEffect(showCard) { aside.animateTo(if (showCard) 1f else 0f, tween(350)) }
+    LaunchedEffect(peeks) {
+        covered = false
+        if (card?.covered != true) return@LaunchedEffect
+        delay(MEMORISE_MS)
+        covered = true
     }
 
     fun hangUp() {
@@ -112,13 +133,15 @@ fun PhoneBoard() {
         }
         toys.buzz.play(Feel.CLICK_OFF)
         call = Call.IDLE
+        answered = false
         dialled.clear()
         scope.launch { appear.animateTo(0f, tween(400)) }
     }
 
-    fun dial() {
+    fun dial(who: String = callers[(if (lastDigit == 0) 0 else lastDigit - 1) % callers.size]) {
         if (call != Call.IDLE) return
-        caller = callers[(if (lastDigit == 0) 0 else lastDigit - 1) % callers.size]
+        invite.close()
+        caller = who
         call = Call.RINGING
         job = scope.launch {
             repeat(2) {
@@ -129,6 +152,8 @@ fun PhoneBoard() {
             toys.sounds.play("pickup")
             toys.buzz.play(Feel.CLICK_ON)
             call = Call.TALKING
+            answered = false
+            if (climber.level == 1) climber.finish(Outcome.GOOD)
             appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f))
             toys.sounds.say("phone_$caller", interrupt = true)
             toys.sounds.later(toys.sounds.lengthOf("phone_$caller") + 150) { toys.sounds.call("call_$caller", volume = 0.8f) }
@@ -137,21 +162,23 @@ fun PhoneBoard() {
     }
 
     fun judge(digit: Int) {
-        if (!challenges.asking) return
-        if (digit != target.getOrNull(step)) {
-            challenges.wrong()
+        val wanted = card ?: return
+        if (!invite.open) return
+        invite.moved()
+        if (digit != wanted.digits.getOrNull(step)) {
+            misses++
+            if (wanted.covered) peeks++
             return
         }
         step++
-        if (step < target.size) {
-            toys.sounds.play("chime", volume = 0.4f)
-            Prompt.later(scope, 900L) { if (challenges.asking) toys.sayLine("press_q", Speech.number(target[step])) }
-            return
-        }
-        challenges.right()
+        if (step < wanted.digits.size) return
+        answered = true
+        invite.close()
+        climber.finish(phoneOutcome(misses))
+        toys.sounds.play("chime", volume = 0.6f)
         job = scope.launch {
-            delay(1400)
-            dial()
+            delay(1200)
+            dial(wanted.animal)
         }
     }
 
@@ -161,7 +188,7 @@ fun PhoneBoard() {
                 if (call == Call.TALKING) {
                     toys.sounds.call("call_$caller", volume = 0.8f)
                     toys.buzz.play(Feel.animal(caller))
-                } else if (call == Call.IDLE) {
+                } else if (call == Call.IDLE && !answered) {
                     dial()
                 } else {
                     toys.buzz.play(Feel.SOFT)
@@ -172,8 +199,9 @@ fun PhoneBoard() {
             Canvas(Modifier.fillMaxSize()) {
                 val phone = Art["phone"] ?: return@Canvas
                 val a = appear.value
-                val phoneAt = Offset(center.x - a * size.width * 0.26f, center.y + a * size.height * 0.08f)
-                rotate(ring.value * 9f, phoneAt) { drawSprite(phone, phoneAt, size.minDimension * (0.85f - a * 0.38f)) }
+                val away = maxOf(a, aside.value)
+                val phoneAt = Offset(center.x - away * size.width * 0.28f, center.y + away * size.height * 0.08f)
+                rotate(ring.value * 9f, phoneAt) { drawSprite(phone, phoneAt, size.minDimension * (0.85f - away * 0.38f)) }
                 if (a > 0.01f) {
                     val animal = Art[caller] ?: return@Canvas
                     val spot = Offset(center.x + size.width * 0.17f, center.y)
@@ -181,6 +209,9 @@ fun PhoneBoard() {
                     drawCircle(Color(0xFF6BA96B).copy(alpha = a * 0.6f), size.minDimension * 0.44f * a, spot, style = Stroke(4.dp.toPx()))
                     rotate(ring.value * 6f, spot) { drawSprite(animal, spot, size.minDimension * 0.7f * a, shadow = false) }
                 }
+            }
+            card?.takeIf { showCard && call != Call.TALKING }?.let {
+                NumberCard(it, pressed = step, covered = covered, modifier = Modifier.align(Alignment.CenterEnd))
             }
         }
         Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -209,7 +240,6 @@ fun PhoneBoard() {
                     ) {
                         Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = keyWiggles[digit - 1].value * 10f }) {
                             val r = size.minDimension * 0.46f
-                            if (glowKey == digit) drawCircle(Color(0xFFFFE07A).copy(alpha = 0.55f + 0.4f * pulse.value), r * 1.08f, center)
                             drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.12f), r, center + Offset(0f, 5f))
                             drawFeltCircle(keyColors[digit - 1], r, center)
                             drawCircle(Color.White.copy(alpha = 0.5f), r - 6.dp.toPx(), center, style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
@@ -220,7 +250,7 @@ fun PhoneBoard() {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            CallButton(Color(0xFF5DAE6B), tilt = 0f) { dial() }
+            CallButton(Color(0xFF5DAE6B), tilt = 0f) { if (!answered) dial() else toys.buzz.play(Feel.SOFT) }
             CallButton(Color(0xFFE2553F), tilt = 135f) { hangUp() }
         }
     }
@@ -257,6 +287,28 @@ private fun CallButton(color: Color, tilt: Float, onPress: () -> Unit) {
                 drawPath(handset, Color.White, style = Stroke(s * 0.36f, cap = StrokeCap.Round))
                 drawCircle(Color.White, s * 0.3f, Offset(center.x - s, center.y - s * 0.05f))
                 drawCircle(Color.White, s * 0.3f, Offset(center.x + s, center.y - s * 0.05f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun NumberCard(card: PhoneCard, pressed: Int, covered: Boolean, modifier: Modifier) {
+    Column(
+        modifier.width(196.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFFFFF8EE)).padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Canvas(Modifier.size(84.dp)) { Art[card.animal]?.let { drawSprite(it, center, size.minDimension, shadow = false) } }
+        Row(Modifier.height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+            card.digits.forEachIndexed { i, digit ->
+                Box(Modifier.size(width = 42.dp, height = 60.dp), contentAlignment = Alignment.Center) {
+                    if (covered && i >= pressed) {
+                        Canvas(Modifier.size(26.dp)) { drawCircle(Color(0xFFD9C7AE)) }
+                    } else {
+                        val ink = if (card.coloured) keyColors[digit - 1] else Palette.ink
+                        BasicText(digit.toString(), style = rounded(48.sp, if (i < pressed) ink.copy(alpha = 0.3f) else ink))
+                    }
+                }
             }
         }
     }
