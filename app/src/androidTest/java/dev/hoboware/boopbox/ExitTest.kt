@@ -101,6 +101,8 @@ class ExitTest {
             device.findObject(By.res("look_felt")).click()
             SystemClock.sleep(400)
             assertEquals("clay", themeAfterTap)
+            device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.findObject(By.res("part_time")))
+            SystemClock.sleep(600)
             device.findObject(By.res("part_time")).click()
             SystemClock.sleep(400)
             device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.findObject(By.text("10 min")))
