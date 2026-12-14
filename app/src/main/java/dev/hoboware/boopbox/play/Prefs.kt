@@ -98,8 +98,14 @@ class Prefs(context: Context) {
         store.edit().putInt("level_${age.id}_$game", value).apply()
     }
 
+    fun goodRounds(game: String, age: Age) = store.getInt("good_${age.id}_$game", 0)
+
+    fun updateClimb(game: String, age: Age, level: Int, goodRounds: Int) {
+        store.edit().putInt("level_${age.id}_$game", level).putInt("good_${age.id}_$game", goodRounds).apply()
+    }
+
     fun editLevel(game: String, age: Age, value: Int) {
-        updateLevel(game, age, value)
+        updateClimb(game, age, level = value, goodRounds = 0)
         levelEdits++
     }
 

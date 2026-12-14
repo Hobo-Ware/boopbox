@@ -94,7 +94,7 @@ ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/
 **One game, two ages.** Every toddler board but Finger paint keeps going after the toddler levels. The split follows what we could find for each age. A level stays with the toddlers when a
 source or plain judgement puts it under 3. It moves to preschool when it needs two rules at once, a rule that
 changes, holding back, or more than 12 pieces. Their newer levels need two good rounds to move up, and two
-rough rounds in a row move back one. At the top level the hardest three take turns. A grown-up can move each
+rough rounds in a row move back one. Good rounds still count after the child leaves the game and comes back. At the top level the hardest three take turns. A grown-up can move each
 game up or down in the parent menu, under Levels. These levels never speak a task, not even in preschool. On
 the phone, the typewriter, the xylophone and the switches a round shows up after some free play, and it goes away
 by itself if the child ignores it.

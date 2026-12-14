@@ -4,6 +4,7 @@ import dev.hoboware.boopbox.boards.boardsFor
 import dev.hoboware.boopbox.boards.climb
 import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Climb
+import dev.hoboware.boopbox.play.Climber
 import dev.hoboware.boopbox.play.Outcome
 import dev.hoboware.boopbox.play.Rung
 import dev.hoboware.boopbox.play.after
@@ -47,6 +48,16 @@ class ClimbTest {
             assertEquals(level, play(it, level, Outcome.GOOD, Outcome.ROUGH, Outcome.GOOD))
             assertEquals(level - 1, play(it, level, Outcome.ROUGH, Outcome.ROUGH))
         }
+    }
+
+    @Test
+    fun aGoodRoundStillCountsAfterLeavingAndComingBack() {
+        var saved = Rung(1)
+        fun visit(outcome: Outcome) = Climber(Climb.PEEKABOO, Age.TODDLER, saved) { saved = it }.finish(outcome)
+        visit(Outcome.GOOD)
+        assertEquals(Rung(1, good = 1), saved)
+        visit(Outcome.GOOD)
+        assertEquals(Rung(2), saved)
     }
 
     @Test
