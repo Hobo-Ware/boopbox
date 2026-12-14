@@ -66,7 +66,7 @@ A grown-up picks one of three age groups in the parent menu. Each group shows it
 | Group | Boards |
 |---|---|
 | Toddler, 1 to 2 | The thirteen busy boards below: naming, sound, hiding and finding, fitting and sorting, and pretend play. No right or wrong. |
-| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. |
+| Preschool, 3 to 4 | Count with me, Quick dots, Number path, Which has more, What comes next, Find the shape, Find the pairs, Follow the road, Rhyme time, First sounds, Letter sounds, Who lives here, How do they feel. Also the harder half of Shapes and colours, Picture puzzle, Colour sort and Go fishing. |
 | School, 5 to 7 | Adding up, Take away, Missing number, Sum puzzles, Make ten, Tens and ones, Bigger or smaller, Number machine, Clock, Measure, Shape puzzles, Bug coder, Sound it out, Word chains, Word builder, Tricky words, Read and match, Stories, Life cycles, Feelings and calm. |
 
 We picked each game from what children of that age are expected to learn: the CDC milestones, the US
@@ -90,6 +90,13 @@ mistake. The level is saved per game and per age group. There is no score and no
 This follows the idea of keeping tasks just beyond what a child can already do alone (Vygotsky's "zone of
 proximal development"), and research-based learning trajectories for early maths that step through
 ordered levels ([Clements and Sarama 2011, Science 333:968-970](https://doi.org/10.1126/science.1204537)).
+
+**One game, two ages.** Shapes and colours, Picture puzzle, Colour sort and Go fishing keep going after the
+toddler levels. The split follows what we could find for each age. A level stays with the toddlers when a
+source or plain judgement puts it under 3. It moves to preschool when it needs two rules at once, a rule that
+changes, holding back, or more than 12 pieces. Their newer levels need two good rounds to move up, and two
+rough rounds in a row move back one. At the top level the hardest three take turns. A grown-up can move each
+game up or down in the parent menu, under Levels.
 
 **No spoken tasks for toddlers.** The voice asks a task ("Where is the cow?") only in the preschool and school
 age groups. At 1 to 2 a child is still learning the words themselves, so a toddler board only names what the
@@ -436,7 +443,9 @@ Any drop near the right hole snaps in. Wrong drops float back gently. A full tra
 then a harder round: eight shapes (a diamond and a rectangle join), then holes and shapes turned at
 different angles, so the child has to spot the shape whatever its turn (a right drop turns itself in, no
 tapping needed), then ten shapes (a moon and a hexagon join) with the
-look-alikes side by side, and from then on holes drawn only as outlines that need a closer drop.
+look-alikes side by side, and then holes drawn only as outlines that need a closer drop. The last toddler
+level brings five shapes in two sizes, where the small star only fits the small hole. Preschool adds twelve
+pieces in two sizes with some turned, then a tray where two pieces have no hole.
 
 - **May help practise:** shape matching, early spatial reasoning, colour words, dragging with one finger.
 - **Ages:** about 2 to 4. With real blocks, children aged 14 to 26 months were learning to turn an object
@@ -449,7 +458,9 @@ look-alikes side by side, and from then on holes drawn only as outlines that nee
   - [Russo-Johnson et al. 2017, Frontiers in Psychology 8:578](https://doi.org/10.3389/fpsyg.2017.00578).
     In children aged 2 to 4, dragging took more effort and focus than tapping, and it related to
     learning object names differently by age and sex.
-- **Limit:** sliding a picture on glass lacks the feel and weight of real blocks.
+- **Limit:** sliding a picture on glass lacks the feel and weight of real blocks. The age for two sizes rests on
+  a search summary of the North Carolina early learning progressions (nesting cups at 18 to 21 months), which
+  we could not open. The two preschool levels are placed by our own judgement.
 
 ### 6. Xylophone
 
@@ -516,8 +527,10 @@ yellow, blue) that mix the colour of a bulb.
 
 A felt animal picture cut into pieces. Pieces sit in a tray below a frame that shows a faint copy of the
 picture; dragging a piece near its spot snaps it in. When the picture is whole the animal calls and a new one
-appears. It starts with 2 pieces, then 4, 6, 9 and 12. A picture finished with many wrong drops steps
-back one level, and the level is remembered. A piece dropped in the wrong place slides back, so there is no
+appears. It starts with 2 pieces, then 4, 6, 9 and 12. Plain pieces with nothing on them fit any plain spot.
+The last toddler level is a whole scene (farm, pond or garden) in 12 pieces, so every piece shows something.
+Preschool adds 16 pieces, then a much fainter copy underneath. A picture finished with many wrong drops
+counts as a rough round, and the level is remembered. A piece dropped in the wrong place slides back, so there is no
 way to fail.
 
 - **May help practise:** fitting parts into a whole picture.
@@ -529,22 +542,31 @@ way to fail.
     Children who played with puzzles more between 2 and 4 did better on spatial tasks at 4.5. The study
     used real puzzles and is correlational.
 - **Limit:** dragging on glass is not the same as fitting real pieces, and the faint picture makes it
-  easier than a real puzzle.
+  easier than a real puzzle. Advice on how many pieces suit which age comes from parenting and shop pages,
+  not studies.
 
 ### 11. Colour sort
 
-Drag felt balls into baskets of the same colour. The voice names the colour on pickup. A ball dropped
-in the wrong basket rolls back. Levels add colours, up to six.
+Drag felt balls into baskets of the same colour. The voice names what is picked up and never says what to do.
+A ball dropped in the wrong basket rolls back. Levels add colours, up to six. Then real things replace the
+balls: a frog goes in green, a banana in yellow. The last toddler level sorts animals, food and vehicles.
+Preschool sorts coloured shapes by shape, then by colour and shape together, then by a rule that changes
+every round and shows only on the baskets.
 
-- **May help practise:** sorting by one colour, and hearing colour names.
-- **Ages:** about 1 to 2.
+- **May help practise:** sorting by one thing (colour, family or shape), and hearing the words for them. At the
+  top, changing to a new rule.
+- **Ages:** about 1 to 2, and 3 to 4 from the shape level on.
 - **Sources:**
   - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 30 months "shows he
     knows at least one color".
   - ZERO TO THREE, developing thinking skills at 12 to 24 months: "sorts objects by color, shape, size or
     function".
-- **Limit:** this game sorts by one rule only. We found no source for six colours at this age, but levels
-  only get harder.
+  - [Bornstein and Arterberry 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC2856652/): 80 children of 12 to 30
+    months grouped animals, vehicles, fruit and furniture, broad groups before narrow ones.
+  - [Doebel and Zelazo 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4778090/): most 3-year-olds keep using the
+    first sorting rule when it changes, and 5-year-olds switch. That is why the changing rule comes last.
+- **Limit:** we found no source for six colours at 1 to 2, and none for sorting by shape while ignoring colour
+  under 3.
 
 ### 12. Go fishing
 
@@ -553,13 +575,17 @@ Carry it to the fishbowl and it drops in with a plink. Every touch on the water 
 bubbles rise from the fish. Let go away from the bowl and the fish swims home; tap the bowl and a fish swims
 back out. When every fish is in the bowl they hop one by one to a rising tune, then swim back for another go.
 Each full bowl steps up: 6 fish, then 8, then 8 that swim wider and faster, then 10 with a smaller catch
-spot. The level is remembered.
+spot. The last toddler levels have 12 fish with their own speeds, then fish that also drift up and down, then
+seaweed to swim behind. Preschool adds shy fish that dart away once from a fast net, then two and three bowls
+that each take one colour. A fish in the wrong bowl hops back out. The level is remembered.
 
 - **May help practise:** hearing colour names, and moving a finger with a target in mind.
-- **Ages:** about 1 to 2.
+- **Ages:** about 1 to 2, and 3 to 4 from the shy fish on.
 - **Sources:**
   - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 30 months "shows he
     knows at least one color".
+  - [Cheng, Kaldy and Blaser 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC8035833/): 25-month-olds, but not 20-month-olds,
+    could follow a hidden picture that moved, so seaweed comes late.
 - **Limit:** Colour sort trains the same colour words and dragging. In children aged 2 to 4 dragging took
   more effort than tapping (Russo-Johnson et al. 2017), so touching a fish catches it too.
 

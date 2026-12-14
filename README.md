@@ -24,6 +24,8 @@ finds shapes and hears rhymes and first sounds. School adds and takes away to
 measures, codes a ladybug, builds words from letters,
 sounds out and reads words and short stories, and talks about feelings. Every
 question is spoken, wrong answers get a hint, and levels follow the child.
+Shapes, puzzles, sorting and fishing start in Toddler and go on, harder, in
+Preschool.
 
 Five themes (Felt, Clay, Wood, Paper, Crayon) redraw every picture in their
 own material, or let it pick a new one each day. Boards and words come in
