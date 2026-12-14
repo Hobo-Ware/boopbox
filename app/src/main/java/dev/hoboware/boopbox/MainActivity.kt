@@ -16,11 +16,15 @@ import dev.hoboware.boopbox.kiosk.Kiosk
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Buzz
 import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.play.PlayLog
 import dev.hoboware.boopbox.play.Prefs
 import dev.hoboware.boopbox.play.Sounds
 import dev.hoboware.boopbox.play.Toys
 import dev.hoboware.boopbox.ui.BoopboxApp
 import dev.hoboware.boopbox.ui.Grownup
+import java.io.File
+import java.io.FileDescriptor
+import java.io.PrintWriter
 
 class MainActivity : ComponentActivity() {
     private lateinit var toys: Toys
@@ -73,7 +77,7 @@ class MainActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val prefs = Prefs(this)
-        toys = Toys(Sounds(this, prefs), Buzz(this, prefs), prefs)
+        toys = Toys(Sounds(this, prefs), Buzz(this, prefs), prefs, PlayLog(File(filesDir, "plays.csv")))
         Art.load(this)
         Thread { toys.sounds.load() }.start()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -112,6 +116,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        toys.plays.close()
         closeParentMenu.intValue++
         Kiosk.pausedForGrownUp = false
         super.onStop()
@@ -120,6 +125,10 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         toys.sounds.release()
         super.onDestroy()
+    }
+
+    override fun dump(prefix: String, fd: FileDescriptor?, writer: PrintWriter, args: Array<out String>?) {
+        if (args?.contains("plays") == true) writer.print(toys.plays.text()) else super.dump(prefix, fd, writer, args)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

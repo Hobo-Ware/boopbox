@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,10 +52,13 @@ import dev.hoboware.boopbox.boards.climb
 import dev.hoboware.boopbox.boards.drawBoardIcon
 import dev.hoboware.boopbox.boards.shownBoards
 import dev.hoboware.boopbox.play.Age
+import dev.hoboware.boopbox.play.BoardPlay
 import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.Prefs
+import dev.hoboware.boopbox.play.Visit
+import dev.hoboware.boopbox.play.playTotals
 import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -157,8 +161,9 @@ private fun Gate(onPass: () -> Unit, onClose: () -> Unit) {
     }
 }
 
-internal enum class Part(val title: String, val tag: String) {
+internal enum class Part(val title: String, val tag: String, val action: String = "Change") {
     CHILD("Child", "part_child"),
+    PLAYS("Favourite games", "part_plays", action = "Show"),
     BOARDS("Boards", "part_boards"),
     LEVELS("Levels", "part_levels"),
     LOOK("Look", "part_look"),
@@ -194,6 +199,37 @@ internal fun boardsSummary(shown: Int, all: Int, perDay: Int) =
 
 internal fun levelsSummary(atTop: Int, games: Int) = if (atTop == 0) "$games games still climbing" else "$atTop of $games games at the top level"
 
+internal enum class Period(val label: String, val tag: String, private val days: Long?) {
+    TODAY("Today", "plays_today", 1),
+    WEEK("Last 7 days", "plays_week", 7),
+    ALL("All time", "plays_all", null),
+    ;
+
+    fun since(today: LocalDate): LocalDate? = days?.let { today.minusDays(it - 1) }
+}
+
+internal fun durationText(seconds: Int): String {
+    val minutes = seconds / 60
+    return when {
+        seconds < 60 -> "$seconds sec"
+        minutes < 60 -> "$minutes min"
+        minutes % 60 == 0 -> "${minutes / 60} h"
+        else -> "${minutes / 60} h ${minutes % 60} min"
+    }
+}
+
+internal fun playsSummary(week: List<BoardPlay>): String {
+    val top = week.firstOrNull() ?: return "Nothing played in the last 7 days"
+    val label = Board.entries.firstOrNull { it.id == top.board }?.label ?: top.board
+    return "Last 7 days: $label, ${durationText(top.seconds)}"
+}
+
+internal fun playDetail(play: BoardPlay) = listOf(
+    if (play.visits == 1) "1 visit" else "${play.visits} visits",
+    "longest ${durationText(play.longest)}",
+    if (play.days == 1) "on 1 day" else "on ${play.days} days",
+).joinToString(", ")
+
 private fun soundHint(level: Int) = when (level) {
     Prefs.SOUND_OFF -> "No sounds and no voice. Vibration still plays."
     Prefs.SOUND_SOFT -> "Gentle sounds that play less often, so tapping fast stays calm."
@@ -216,6 +252,8 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf<Part?>(null) }
     var trying by remember { mutableStateOf<Board?>(null) }
+    val visits by produceState(emptyList<Visit>()) { value = withContext(Dispatchers.IO) { toys.plays.visits() } }
+    val today = LocalDate.now()
     var confirmGiveBack by remember { mutableStateOf(false) }
     val look = Look.of(prefs.look, LocalDate.now().toEpochDay())
     trying?.let { board ->
@@ -236,6 +274,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
     }
     fun summary(part: Part) = when (part) {
         Part.CHILD -> "${prefs.age.label}, ${Language.of(prefs.language).label}"
+        Part.PLAYS -> playsSummary(playTotals(visits, Period.WEEK.since(today)))
         Part.BOARDS -> boardsSummary(shown.size, all.size, prefs.boardsPerDay)
         Part.LEVELS -> levelsSummary(climbing.count { (_, climb) -> levelOf(climb) >= climb.last(prefs.age) }, climbing.size)
         Part.LOOK -> if (prefs.look == Look.EACH_DAY) "A new theme each day, today ${look.label}" else look.label
@@ -279,6 +318,11 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                             }
                             if (prefs.age == Age.PRESCHOOL) {
                                 Option("Name", "Spelled at the last level of Typing. It stays on this phone.") { NamePicker() }
+                            }
+                        }
+                        Part.PLAYS -> {
+                            Option("Most played first", "Time counts only while the child is touching the game. Looks shorter than 5 seconds are left out. This stays on the phone.") {
+                                PlayList(visits, all, today)
                             }
                         }
                         Part.BOARDS -> {
@@ -422,7 +466,7 @@ private fun Card(part: Part, summary: String, open: Boolean, onToggle: () -> Uni
                 Gap(2)
                 Label(summary, 14, color = Palette.inkSoft)
             }
-            Label(if (open) "Close" else "Change", 14, bold = true, color = Palette.leaf)
+            Label(if (open) "Close" else part.action, 14, bold = true, color = Palette.leaf)
         }
         if (open) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 18.dp)) { content() }
@@ -475,6 +519,49 @@ private fun NamePicker() {
             Chip(letter.glyph, false, tag = "name_${letter.key}") { prefs.updateChildName(prefs.childName + letter.glyph) }
         }
         Chip("Delete", false, tag = "name_delete") { prefs.updateChildName(prefs.childName.dropLast(1)) }
+    }
+}
+
+@Composable
+private fun PlayList(visits: List<Visit>, boards: List<Board>, today: LocalDate) {
+    var period by remember { mutableStateOf(Period.WEEK) }
+    val plays = remember(visits, period) { playTotals(visits, period.since(today)) }
+    val most = plays.firstOrNull()?.seconds ?: 0
+    val notPlayed = boards.filter { board -> plays.none { it.board == board.id } }
+    ChipFlow {
+        Period.entries.forEach { each -> Chip(each.label, period == each, tag = each.tag) { period = each } }
+    }
+    Gap(12)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        plays.forEach { play ->
+            Board.entries.firstOrNull { it.id == play.board }?.let { PlayRow(it, play, play.seconds.toFloat() / most) }
+        }
+    }
+    if (plays.isEmpty()) {
+        Label("Nothing played yet.", 15)
+    } else if (notPlayed.isNotEmpty()) {
+        Gap(12)
+        Label("Not played: " + notPlayed.joinToString(", ") { it.label } + ".", 14, color = Palette.inkSoft)
+    }
+}
+
+@Composable
+private fun PlayRow(board: Board, play: BoardPlay, share: Float) {
+    Column(
+        Modifier.fillMaxWidth().testTag("play_${board.id}").clip(RoundedCornerShape(16.dp)).background(board.color).padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(36.dp)) { drawBoardIcon(board, center, size.minDimension * 1.28f) }
+            Box(Modifier.width(8.dp))
+            Box(Modifier.weight(1f)) { Label(board.label, 15) }
+            Label(durationText(play.seconds), 15, bold = true)
+        }
+        Gap(6)
+        Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Palette.ink.copy(alpha = 0.1f))) {
+            Box(Modifier.fillMaxWidth(share).height(10.dp).clip(RoundedCornerShape(5.dp)).background(Palette.leaf))
+        }
+        Gap(4)
+        Label(playDetail(play), 13, color = Palette.inkSoft)
     }
 }
 

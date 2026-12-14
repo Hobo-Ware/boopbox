@@ -22,7 +22,8 @@ always opens by itself and takes over the phone. Fun content comes second.
   `targetSdk` 36.
 - Kiosk: home screen app + device owner + lock task mode.
 - `SoundPool` for short sounds; bundled Ogg voice lines for speech.
-- No `INTERNET` permission, no analytics, no third-party SDKs. Keep it that way.
+- No `INTERNET` permission, no third-party SDKs, nothing leaves the phone. Keep it that
+  way. Play history (`play/PlayLog.kt`) is a local file for the parent menu.
 
 ## Layout
 
