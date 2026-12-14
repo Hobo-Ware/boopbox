@@ -23,13 +23,13 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     ADD("add", "abacus", Color(0xFFF6E0CF), "Adding up", setOf(S)),
     TAKE("take", "apple", Color(0xFFF4D9D9), "Take away", setOf(S)),
     MISSING("missing", "caterpillar", Color(0xFFE1EFD0), "Missing number", setOf(S)),
-    TYPE("type", "typewriter", Color(0xFFD3EAE6), "Typing", setOf(T)),
+    TYPE("type", "typewriter", Color(0xFFD3EAE6), "Typing", setOf(T, P)),
     ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends", setOf(T, P)),
     PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo", setOf(T, P)),
-    FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings", setOf(T)),
+    FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings", setOf(T, P)),
     SHAPES("shapes", "star", Color(0xFFD4E5F3), "Shapes and colours", setOf(T, P)),
-    MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone", setOf(T)),
-    SWITCHES("switches", "switches", Color(0xFFF1E6D2), "Switches and knobs", setOf(T)),
+    MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone", setOf(T, P)),
+    SWITCHES("switches", "switches", Color(0xFFF1E6D2), "Switches and knobs", setOf(T, P)),
     PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle", setOf(T, P)),
     DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T)),
     FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T, P)),
@@ -42,7 +42,7 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     FIRSTSOUND("firstsound", "dog", Color(0xFFDCEBF5), "First sounds", setOf(P)),
     LETTERSOUND("lettersound", "letterblocks", Color(0xFFF6E0CF), "Letter sounds", setOf(P)),
     HOMES("homes", "nest", Color(0xFFDDEBC8), "Who lives here", setOf(P)),
-    SITUATIONS("situations", "facebase", Color(0xFFFBEFC8), "How do they feel", setOf(P)),
+    SITUATIONS("situations", "sit_birthday", Color(0xFFFBEFC8), "How do they feel", setOf(P)),
     MAKETEN("maketen", "beads", Color(0xFFF6E0CF), "Make ten", setOf(S)),
     TENSONES("tensones", "abacus", Color(0xFFDCEBF5), "Tens and ones", setOf(S)),
     CLOCK("clock", "clock", Color(0xFFE5DCF1), "Clock", setOf(S)),
@@ -71,6 +71,10 @@ fun Board.climb(): Climb? = when (this) {
     Board.ANIMALS -> Climb.ANIMALS
     Board.PEEKABOO -> Climb.PEEKABOO
     Board.PHONE -> Climb.PHONE
+    Board.TYPE -> Climb.TYPE
+    Board.FEELINGS -> Climb.FEELINGS
+    Board.MUSIC -> Climb.MUSIC
+    Board.SWITCHES -> Climb.SWITCHES
     else -> null
 }
 
@@ -81,7 +85,7 @@ fun shownBoards(age: Age, hidden: Set<String>): List<Board> =
 
 fun DrawScope.drawBoardIcon(board: Board, center: Offset, box: Float) {
     Art[board.icon]?.let { drawSprite(it, center, box * 0.78f, shadow = false) }
-    if (board == Board.FEELINGS || board == Board.SITUATIONS) drawFeelingFace(Feeling.HAPPY, center, box * 0.66f, 0f)
+    if (board == Board.FEELINGS) drawFeelingFace(Feeling.HAPPY, center, box * 0.66f, 0f)
 }
 
 @Composable
