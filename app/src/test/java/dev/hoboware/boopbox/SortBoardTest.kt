@@ -1,14 +1,20 @@
 package dev.hoboware.boopbox
 
-import dev.hoboware.boopbox.boards.SORT_TOP
+import dev.hoboware.boopbox.boards.Mark
+import dev.hoboware.boopbox.boards.SortRule
 import dev.hoboware.boopbox.boards.sortCounts
 import dev.hoboware.boopbox.boards.sortPalette
+import dev.hoboware.boopbox.boards.sortRound
+import dev.hoboware.boopbox.boards.thingsByColour
+import dev.hoboware.boopbox.boards.thingsByFamily
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Language
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import kotlin.math.sqrt
+import kotlin.random.Random
 
 class SortBoardTest {
     private val assets = File("src/main/assets")
@@ -22,12 +28,11 @@ class SortBoardTest {
     fun laterLevelsAddColours() {
         assertEquals(5 to 10, sortCounts(4))
         assertEquals(6 to 12, sortCounts(5))
-        assertEquals(5, SORT_TOP)
     }
 
     @Test
     fun everyColourGetsTwoBalls() {
-        (1..SORT_TOP).forEach { level ->
+        (1..Climb.SORT.classicTop).forEach { level ->
             val (colours, balls) = sortCounts(level)
             assertEquals(balls, colours * 2)
         }
@@ -40,12 +45,12 @@ class SortBoardTest {
 
     @Test
     fun everyLevelHasEnoughPaints() {
-        (1..SORT_TOP).forEach { assertTrue(sortPalette(it).size >= sortCounts(it).first) }
+        (1..Climb.SORT.classicTop).forEach { assertTrue(sortPalette(it).size >= sortCounts(it).first) }
     }
 
     @Test
     fun paintsAreClearlyDifferent() {
-        val paints = sortPalette(SORT_TOP)
+        val paints = sortPalette(Climb.SORT.classicTop)
         assertEquals(paints.size, paints.map { it.name }.toSet().size)
         paints.forEachIndexed { i, a ->
             paints.drop(i + 1).forEach { b ->
@@ -61,9 +66,70 @@ class SortBoardTest {
     fun everyPaintIsSpoken() {
         Language.entries.forEach { language ->
             val dir = assets.voiceDir(language)
-            sortPalette(SORT_TOP).forEach {
+            sortPalette(Climb.SORT.classicTop).forEach {
                 assertTrue("${language.id} ${it.name}", File(dir, "color_${it.name}.ogg").exists())
             }
+        }
+    }
+
+    @Test
+    fun todaysLevelsStillSortPlainBallsByColour() {
+        (1..5).forEach { level ->
+            val round = sortRound(level, last = null, rng = Random(level))
+            assertEquals(SortRule.BALLS, round.rule)
+            assertEquals(sortCounts(level), round.bins.size to round.things.size)
+            round.things.forEach { thing ->
+                val paint = (thing.mark as Mark.Blob).paint
+                assertEquals(round.bins[thing.bin].paint, paint)
+                assertEquals(listOf("color_${paint.name}"), thing.words)
+            }
+        }
+    }
+
+    @Test
+    fun toddlersSortByOneRuleOnly() {
+        val rules = (1..Climb.SORT.toddlerTop).map { sortRound(it, last = null, rng = Random(it)).rule }.toSet()
+        assertEquals(setOf(SortRule.BALLS, SortRule.COLOUR_OF_THINGS, SortRule.FAMILY), rules)
+    }
+
+    @Test
+    fun everyNewRoundFillsEveryBasketEqually() {
+        (6..10).forEach { level ->
+            repeat(20) { seed ->
+                val round = sortRound(level, last = null, rng = Random(seed))
+                val perBin = round.things.groupingBy { it.bin }.eachCount()
+                assertEquals(round.bins.indices.toSet(), perBin.keys)
+                assertEquals(1, perBin.values.toSet().size)
+                assertTrue(round.things.size <= 12)
+            }
+        }
+    }
+
+    @Test
+    fun shapeRoundsMixTheColoursAndColourRoundsMixTheShapes() {
+        repeat(20) { seed ->
+            val byShape = sortRound(8, last = null, rng = Random(seed))
+            byShape.things.groupBy { it.bin }.values.forEach { things ->
+                assertEquals(1, things.map { (it.mark as Mark.Blob).shape }.toSet().size)
+                assertEquals(2, things.map { (it.mark as Mark.Blob).paint }.toSet().size)
+            }
+            val both = sortRound(9, last = null, rng = Random(seed))
+            both.things.forEach { assertEquals(both.bins[it.bin].mark, it.mark) }
+        }
+    }
+
+    @Test
+    fun theTopLevelNeverRepeatsARule() {
+        listOf(SortRule.COLOUR_OF_SHAPES, SortRule.SHAPE, SortRule.FAMILY).forEach { last ->
+            repeat(20) { assertTrue(sortRound(10, last, Random(it)).rule != last) }
+        }
+    }
+
+    @Test
+    fun everyThingIsDrawnAndSpoken() {
+        (thingsByColour.values + thingsByFamily.values).flatten().forEach { thing ->
+            assertTrue(thing.picture, File(assets, "img/${thing.picture}.webp").exists())
+            Language.entries.forEach { assertTrue("${it.id} ${thing.word}", File(assets.voiceDir(it), "${thing.word}.ogg").exists()) }
         }
     }
 }
