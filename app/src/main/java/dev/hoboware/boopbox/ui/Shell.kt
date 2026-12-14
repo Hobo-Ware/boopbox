@@ -63,6 +63,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.BoardContent
+import dev.hoboware.boopbox.boards.climb
+import dev.hoboware.boopbox.play.PlayLog
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.Prefs
@@ -170,6 +172,9 @@ fun BoopboxApp(
         }
     }
 
+    val awayFromGame = parentOpen || clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY
+    LaunchedEffect(awayFromGame) { if (awayFromGame) toys.plays.close() }
+
     val fade by animateFloatAsState(
         if (clock.state == Rest.FADED) 0f else 1f,
         tween(if (clock.state == Rest.FADED) FADE_MS else 800, easing = LinearEasing),
@@ -198,7 +203,7 @@ fun BoopboxApp(
                     transitionSpec = { look.swap.between(boards.indexOf(initialState), boards.indexOf(targetState), boards.size) },
                     label = "board",
                 ) { shown ->
-                    Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().recordPlay(toys.plays, shown, prefs)) {
                         key(prefs.age, prefs.levelEdits) { BoardContent(shown) }
                         if (shown == board && Prompt.again != null) {
                             SayAgainButton(Modifier.align(Alignment.TopEnd).padding(10.dp))
@@ -236,6 +241,18 @@ internal fun Modifier.fadeToGrey(amount: Float): Modifier = if (amount >= 1f) th
         drawContent()
         drawRect(Color.Black.copy(alpha = 0.12f * (1f - amount)))
         drawIntoCanvas { it.restore() }
+    }
+}
+
+private fun Modifier.recordPlay(plays: PlayLog, board: Board, prefs: Prefs): Modifier = pointerInput(board) {
+    awaitPointerEventScope {
+        while (true) {
+            val changes = awaitPointerEvent(PointerEventPass.Initial).changes
+            if (changes.all { it.isConsumed }) continue
+            plays.touch(board.id, prefs.age, newTouch = changes.any { it.pressed && !it.previousPressed }) {
+                board.climb()?.let { prefs.level(it.key, prefs.age) ?: it.start(prefs.age) }
+            }
+        }
     }
 }
 

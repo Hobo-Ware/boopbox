@@ -56,3 +56,15 @@ must never be placed).
 Release build, 3.7 MB. A scripted tour of all twelve boards: median frame 16 ms,
 90th percentile 24 ms, 3% janky frames (`dumpsys gfxinfo`). Cold start could not
 be timed, because Android does not let you force-stop a device owner app.
+
+## Play history
+
+boopbox keeps one line per stay at a board, in its own private storage: start time, board, age group, level,
+seconds of play and number of touches. Time counts only while the child touches the board. The parent menu
+shows it under Favourite games. To read it all from a computer while boopbox is open:
+
+```sh
+adb -s <serial> shell dumpsys activity dev.hoboware.boopbox plays
+```
+
+The history stays through updates. Removing the app or giving the phone a factory reset deletes it.

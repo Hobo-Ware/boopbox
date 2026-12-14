@@ -33,7 +33,8 @@ with a factory reset and skips the Google sign-in.
 - `SoundPool` for short sounds, so a tap makes noise at once.
 - Android's built-in text-to-speech for spoken words, using an offline voice. A
   bundled or parent-recorded clip wins over text-to-speech when there is one.
-- No `INTERNET` permission, no analytics, no third party SDKs.
+- No `INTERNET` permission, no third party SDKs. The play history behind
+  Favourite games stays on the phone.
 - Emoji come from the system font. Anything else we ship is made by us or is
   CC0, listed in `CREDITS.md`.
 - One signing key for every build that goes on the phone, so updates install
