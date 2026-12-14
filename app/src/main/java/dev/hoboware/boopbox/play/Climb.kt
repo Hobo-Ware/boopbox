@@ -63,16 +63,15 @@ internal fun nextLevel(rung: Rung, last: Int, played: Int, rng: Random): Int {
     return hardest.filter { it != played }.random(rng)
 }
 
-class Climber(private val climb: Climb, age: Age, start: Int, private val save: (Int) -> Unit) {
+class Climber internal constructor(private val climb: Climb, age: Age, start: Rung, private val save: (Rung) -> Unit) {
     private val last = climb.last(age)
-    private var rung = Rung(start.coerceIn(1, last))
+    private var rung = start.copy(level = start.level.coerceIn(1, last))
     var level by mutableIntStateOf(rung.level)
         private set
 
     fun finish(outcome: Outcome) {
-        val before = rung.level
         rung = rung.after(outcome, climb, last)
-        if (rung.level != before) save(rung.level)
+        save(rung)
         level = nextLevel(rung, last, played = level, rng = Random)
     }
 }
@@ -82,6 +81,7 @@ fun rememberClimber(climb: Climb): Climber {
     val prefs = LocalToys.current.prefs
     val age = prefs.age
     return remember(climb, age) {
-        Climber(climb, age, prefs.level(climb.key, age) ?: climb.start(age)) { prefs.updateLevel(climb.key, age, it) }
+        val start = Rung(level = prefs.level(climb.key, age) ?: climb.start(age), good = prefs.goodRounds(climb.key, age))
+        Climber(climb, age, start) { prefs.updateClimb(climb.key, age, level = it.level, goodRounds = it.good) }
     }
 }
