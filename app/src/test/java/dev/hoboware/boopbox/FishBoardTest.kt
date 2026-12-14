@@ -1,16 +1,18 @@
 package dev.hoboware.boopbox
 
-import dev.hoboware.boopbox.boards.FISH_STAGES
 import dev.hoboware.boopbox.boards.FishColor
 import dev.hoboware.boopbox.boards.bowlLayout
 import dev.hoboware.boopbox.boards.fishLevel
-import dev.hoboware.boopbox.boards.nextFishStage
+import dev.hoboware.boopbox.boards.fishColors
+import dev.hoboware.boopbox.boards.isRushing
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Language
 import dev.hoboware.boopbox.ui.Look
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import kotlin.random.Random
 
 class FishBoardTest {
     private val assets = File("src/main/assets")
@@ -36,7 +38,7 @@ class FishBoardTest {
 
     @Test
     fun firstToddlerLevelIsTodaysPond() {
-        val first = fishLevel(0)
+        val first = fishLevel(1)
         assertEquals(6, first.count)
         assertEquals(0.05f, first.reach, 0f)
         assertEquals(9000, first.lapMs)
@@ -45,10 +47,11 @@ class FishBoardTest {
 
     @Test
     fun toddlerLevelsOnlyGetHarder() {
-        val levels = (0 until FISH_STAGES).map { fishLevel(it) }
+        val levels = (1..4).map { fishLevel(it) }
         assertEquals(listOf(6, 8, 8, 10), levels.map { it.count })
         assertEquals(2f, levels[2].reach / levels[0].reach, 0.001f)
         assertEquals(0.45f, levels[3].catchReach, 0f)
+        assertTrue(levels.all { it.laps == listOf(1) && it.rise == 0f && !it.weeds && it.shy == 0 && it.bowls == 1 })
         levels.zipWithNext().forEach { (a, b) ->
             assertTrue(b.count >= a.count)
             assertTrue(b.reach >= a.reach)
@@ -58,14 +61,38 @@ class FishBoardTest {
     }
 
     @Test
-    fun aFullBowlStepsUpToTheTop() {
-        assertEquals(1, nextFishStage(0))
-        assertEquals(FISH_STAGES - 1, nextFishStage(FISH_STAGES - 1))
+    fun noNewFishSwimsFasterThanTodays() {
+        val fastest = fishLevel(4).lapMs
+        (5..10).map { fishLevel(it) }.forEach { assertTrue(it.lapMs / it.laps.max() >= fastest) }
+    }
+
+    @Test
+    fun toddlersGetOneBowlAndNoShyFish() {
+        (1..Climb.FISHING.toddlerTop).map { fishLevel(it) }.forEach {
+            assertEquals(1, it.bowls)
+            assertEquals(0, it.shy)
+        }
+    }
+
+    @Test
+    fun everyBowlGetsItsOwnColourOfFish() {
+        listOf(9 to 2, 10 to 3).forEach { (level, bowls) ->
+            val colours = fishColors(fishLevel(level), Random(level)).groupingBy { it }.eachCount()
+            assertEquals(bowls, colours.size)
+            assertTrue(colours.values.all { it >= 3 })
+        }
+    }
+
+    @Test
+    fun onlyAFastNetScaresAShyFish() {
+        assertTrue(isRushing(moved = 40f, unit = 720f, elapsedMs = 16))
+        assertTrue(!isRushing(moved = 6f, unit = 720f, elapsedMs = 16))
+        assertTrue(!isRushing(moved = 40f, unit = 720f, elapsedMs = 0))
     }
 
     @Test
     fun everyToddlerLevelHasABowlSlotPerFish() {
-        (0 until FISH_STAGES).map { fishLevel(it).count }.forEach { n ->
+        (1..Climb.FISHING.top).map { fishLevel(it).count }.forEach { n ->
             assertTrue(n <= bowlLayout(n).cols * 2)
         }
         assertEquals(4, bowlLayout(8).cols)
