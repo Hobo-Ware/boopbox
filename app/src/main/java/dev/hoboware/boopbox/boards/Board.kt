@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.ui.drawSprite
 
 private val T = Age.TODDLER
@@ -16,7 +17,7 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     COUNT("count", "ladybug", Color(0xFFD5EAD9), "Counting ladybugs", setOf(T)),
     COUNTING("counting", "ladybug", Color(0xFFD5EAD9), "Count with me", setOf(P)),
     MEMORY("memory", "cards", Color(0xFFE9DDF3), "Find the pairs", setOf(P)),
-    SORT("sort", "basket", Color(0xFFF7E3C6), "Colour sort", setOf(T)),
+    SORT("sort", "basket", Color(0xFFF7E3C6), "Colour sort", setOf(T, P)),
     PATTERN("pattern", "beads", Color(0xFFDCEBF5), "What comes next", setOf(P)),
     MORE("more", "scale", Color(0xFFD6EDE6), "Which has more", setOf(P)),
     ADD("add", "abacus", Color(0xFFF6E0CF), "Adding up", setOf(S)),
@@ -26,12 +27,12 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     ANIMALS("animals", "cow", Color(0xFFDDEBC8), "Animal friends", setOf(T)),
     PEEKABOO("peekaboo", "blanket", Color(0xFFF7DDCA), "Peekaboo", setOf(T)),
     FEELINGS("feelings", "facebase", Color(0xFFFBEFC8), "Feelings", setOf(T)),
-    SHAPES("shapes", "star", Color(0xFFD4E5F3), "Shapes and colours", setOf(T)),
+    SHAPES("shapes", "star", Color(0xFFD4E5F3), "Shapes and colours", setOf(T, P)),
     MUSIC("music", "xylophone", Color(0xFFE5DCF1), "Xylophone", setOf(T)),
     SWITCHES("switches", "switches", Color(0xFFF1E6D2), "Switches and knobs", setOf(T)),
-    PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle", setOf(T)),
+    PUZZLE("puzzle", "puzzle", Color(0xFFF6E3CC), "Picture puzzle", setOf(T, P)),
     DOODLE("doodle", "crayon", Color(0xFFF5ECDF), "Finger paint", setOf(T)),
-    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T)),
+    FISHING("fishing", "fish", Color(0xFFBFE3F0), "Go fishing", setOf(T, P)),
     PHONE("phone", "phone", Color(0xFFF3E3CD), "Pretend phone", setOf(T)),
     QUICK("quick", "dice", Color(0xFFDCE6F7), "Quick dots", setOf(P)),
     PATH("path", "frog", Color(0xFFDFF0D2), "Number path", setOf(P)),
@@ -59,6 +60,14 @@ enum class Board(val id: String, val icon: String, val color: Color, val label: 
     FEELSCHOOL("feelschool", "calm_hug", Color(0xFFF6E0CF), "Feelings and calm", setOf(S)),
     BUILDER("builder", "letterblocks", Color(0xFFE5DCF1), "Word builder", setOf(S)),
     COMPARE("compare", "seesaw", Color(0xFFE0ECEA), "Bigger or smaller", setOf(S)),
+}
+
+fun Board.climb(): Climb? = when (this) {
+    Board.SHAPES -> Climb.SHAPES
+    Board.PUZZLE -> Climb.PUZZLE
+    Board.SORT -> Climb.SORT
+    Board.FISHING -> Climb.FISHING
+    else -> null
 }
 
 fun boardsFor(age: Age): List<Board> = Board.entries.filter { age in it.ages }

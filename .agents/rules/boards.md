@@ -39,6 +39,11 @@ Also:
 ## Levels
 
 - Levels follow the child and live in prefs (`play/Ladder.kt`, `play/Prefs.kt`).
+- A toddler game with levels uses `play/Climb.kt`: one entry holds the last
+  toddler level and the top. Levels past the toddler top show only in
+  Preschool. Put a level there when it needs memory, two rules at once, a rule
+  that changes, letters or bigger numbers, and write the source or "our
+  judgement" in `docs/learning.md`. `ShapesBoard.kt` is the reference.
 - A level starts at the game as it plays today and only gets harder from there.
 - Wrong answers get a hint, never a fail sound or a score.
 

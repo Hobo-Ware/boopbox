@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -198,7 +199,7 @@ fun BoopboxApp(
                     label = "board",
                 ) { shown ->
                     Box(Modifier.fillMaxSize()) {
-                        BoardContent(shown)
+                        key(prefs.age, prefs.levelEdits) { BoardContent(shown) }
                         if (shown == board && Prompt.again != null) {
                             SayAgainButton(Modifier.align(Alignment.TopEnd).padding(10.dp))
                         }
