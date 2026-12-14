@@ -1,5 +1,6 @@
 package dev.hoboware.boopbox.boards
 
+import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -19,20 +20,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.rememberClimber
 import dev.hoboware.boopbox.ui.FloaterKind
 import dev.hoboware.boopbox.ui.Fingers
+import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
@@ -43,36 +50,70 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-internal enum class FishColor(val picture: String, val word: String) {
-    BLUE("fish", "color_blue"),
-    RED("fish_red", "color_red"),
-    YELLOW("fish_yellow", "color_yellow"),
-    GREEN("fish_green", "color_green"),
-    PINK("fish_pink", "color_pink"),
-    PURPLE("fish_purple", "color_purple"),
+internal enum class FishColor(val picture: String, val word: String, val paint: Color) {
+    BLUE("fish", "color_blue", Color(0xFF3F8FD2)),
+    RED("fish_red", "color_red", Color(0xFFE2553F)),
+    YELLOW("fish_yellow", "color_yellow", Color(0xFFF6D04D)),
+    GREEN("fish_green", "color_green", Color(0xFF6BA96B)),
+    PINK("fish_pink", "color_pink", Color(0xFFEE8FA0)),
+    PURPLE("fish_purple", "color_purple", Color(0xFF8E63C7)),
 }
 
 private const val SWIM_LAP_MS = 9000
 private const val SWIM_REACH = 0.05f
 
-internal class FishLevel(val count: Int, val reach: Float, val lapMs: Int, val catchReach: Float)
+internal class FishLevel(
+    val count: Int,
+    val reach: Float,
+    val lapMs: Int,
+    val catchReach: Float,
+    val laps: List<Int> = listOf(1),
+    val rise: Float = 0f,
+    val weeds: Boolean = false,
+    val shy: Int = 0,
+    val bowls: Int = 1,
+)
 
-internal const val FISH_STAGES = 4
+private const val SLOW_LAP_MS = SWIM_LAP_MS * 2
+private val ownSpeeds = listOf(2, 3, 4)
 
-internal fun fishLevel(stage: Int) = when (stage) {
-    0 -> FishLevel(6, SWIM_REACH, SWIM_LAP_MS, 0.6f)
-    1 -> FishLevel(8, SWIM_REACH, SWIM_LAP_MS, 0.6f)
-    2 -> FishLevel(8, SWIM_REACH * 2f, SWIM_LAP_MS * 3 / 4, 0.6f)
-    else -> FishLevel(10, SWIM_REACH * 2f, SWIM_LAP_MS / 2, 0.45f)
+internal fun fishLevel(level: Int) = when (level) {
+    1 -> FishLevel(6, SWIM_REACH, SWIM_LAP_MS, 0.6f)
+    2 -> FishLevel(8, SWIM_REACH, SWIM_LAP_MS, 0.6f)
+    3 -> FishLevel(8, SWIM_REACH * 2f, SWIM_LAP_MS * 3 / 4, 0.6f)
+    4 -> FishLevel(10, SWIM_REACH * 2f, SWIM_LAP_MS / 2, 0.45f)
+    5 -> FishLevel(12, SWIM_REACH * 2f, SLOW_LAP_MS, 0.45f, laps = ownSpeeds)
+    6 -> FishLevel(12, SWIM_REACH * 2f, SLOW_LAP_MS, 0.45f, laps = ownSpeeds, rise = 0.035f)
+    7 -> FishLevel(10, SWIM_REACH * 3f, SLOW_LAP_MS, 0.45f, laps = ownSpeeds, rise = 0.035f, weeds = true)
+    8 -> FishLevel(10, SWIM_REACH * 2f, SLOW_LAP_MS, 0.45f, laps = ownSpeeds, rise = 0.035f, shy = 4)
+    9 -> FishLevel(8, SWIM_REACH * 2f, SLOW_LAP_MS, 0.45f, laps = ownSpeeds, rise = 0.035f, bowls = 2)
+    else -> FishLevel(9, SWIM_REACH * 3f, SLOW_LAP_MS, 0.45f, laps = ownSpeeds, rise = 0.035f, weeds = true, shy = 3, bowls = 3)
 }
 
-internal fun nextFishStage(stage: Int) = (stage + 1).coerceAtMost(FISH_STAGES - 1)
+internal fun fishColors(level: FishLevel, rng: Random): List<FishColor> {
+    val colors = if (level.bowls == 1) FishColor.entries.shuffled(rng) else bowlColors.shuffled(rng).take(level.bowls)
+    return List(level.count) { colors[it % colors.size] }
+}
+
+private val bowlColors = listOf(FishColor.RED, FishColor.BLUE, FishColor.YELLOW)
+
+private const val RUSHING = 0.9f
+
+internal fun isRushing(moved: Float, unit: Float, elapsedMs: Long) =
+    elapsedMs > 0 && moved / unit / elapsedMs * 1000f > RUSHING
 
 internal class BowlLayout(val cols: Int, val step: Float)
 
-internal fun bowlLayout(total: Int) = if (total <= 8) BowlLayout(4, 0.19f) else BowlLayout(5, 0.155f)
+internal fun bowlLayout(total: Int) = when {
+    total <= 8 -> BowlLayout(4, 0.19f)
+    total <= 10 -> BowlLayout(5, 0.155f)
+    else -> BowlLayout(6, 0.13f)
+}
 
-private class Fish(val color: FishColor, val home: Offset, val seed: Float) {
+private class Fish(val color: FishColor, val home: Offset, val seed: Float, val lap: Int, shy: Boolean) {
+    var willDart = shy
+    val dart = Animatable(0f)
+    var bowl by mutableIntStateOf(0)
     var inBowl by mutableStateOf(false)
     var inNet by mutableStateOf(false)
     var slot by mutableIntStateOf(-1)
@@ -92,17 +133,17 @@ private const val MAX_SPLASHES = 6
 fun FishBoard() {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()
-    val prefs = toys.prefs
     var round by remember { mutableIntStateOf(0) }
-    var stage by remember { mutableIntStateOf(((prefs.level("fishing_toddler", prefs.age) ?: 1) - 1).coerceIn(0, FISH_STAGES - 1)) }
-    val swimming = fishLevel(stage)
+    val climber = rememberClimber(Climb.FISHING)
+    val swimming = remember(round) { fishLevel(climber.level) }
+    var misses by remember(round) { mutableIntStateOf(0) }
     val fish = remember(round) {
-        val count = swimming.count
-        val colors = FishColor.entries.shuffled()
-        scatterSpots(count, Random, minGap = 0.05f).mapIndexed { i, (x, y) ->
-            Fish(colors[i % colors.size], Offset(x, y * 0.62f + 0.02f), Random.nextFloat() * 6f)
+        val colors = fishColors(swimming, Random)
+        scatterSpots(swimming.count, Random, minGap = if (swimming.count > 10) 0.03f else 0.05f).mapIndexed { i, (x, y) ->
+            Fish(colors[i], Offset(x, y * 0.62f + 0.02f), Random.nextFloat() * 6f, swimming.laps[i % swimming.laps.size], shy = i < swimming.shy)
         }
     }
+    val bowlOwners = remember(round) { fish.map { it.color }.distinct().take(swimming.bowls) }
     var solved by remember(round) { mutableStateOf(false) }
     var area by remember { mutableStateOf(IntSize.Zero) }
     var net by remember { mutableStateOf<Offset?>(null) }
@@ -120,24 +161,29 @@ fun FishBoard() {
     val h = area.height.toFloat()
     val unit = minOf(w, h)
     val fishBox = unit * 0.2f
-    val bowlBox = unit * 0.46f
-    val bowl = Offset(w * 0.5f, h - bowlBox * 0.56f)
+    val bowlBox = unit * if (swimming.bowls == 1) 0.46f else if (swimming.bowls == 2) 0.42f else 0.32f
+    val bowls = List(swimming.bowls) { Offset(w * (it + 0.5f) / swimming.bowls, h - bowlBox * 0.56f) }
+    val fishInBowl = fishBox * 0.5f * bowlBox / (unit * 0.46f)
 
-    fun home(f: Fish) = Offset((f.home.x + sin(swim + f.seed) * swimming.reach).coerceIn(0.11f, 0.89f) * w, f.home.y * h)
+    fun home(f: Fish) = Offset(
+        (f.home.x + sin(swim * f.lap + f.seed) * swimming.reach + f.dart.value).coerceIn(0.11f, 0.89f) * w,
+        (f.home.y + sin(swim * (f.lap + 1) + f.seed) * swimming.rise).coerceAtLeast(0.08f) * h,
+    )
+    fun bowlAt(at: Offset, reach: Float) = bowls.indices.filter { (at - bowls[it]).getDistance() < bowlBox * reach }.minByOrNull { (at - bowls[it]).getDistance() }
     fun netHead(at: Offset) = Offset(at.x, at.y - fishBox * NET_REACH)
     fun carried() = fish.firstOrNull { it.inNet }
-    fun slotAt(i: Int): Offset {
+    fun slotAt(bowl: Int, i: Int): Offset {
         val layout = bowlLayout(fish.size)
         val col = i % layout.cols
         val row = i / layout.cols
-        return Offset(bowl.x + (col - (layout.cols - 1) / 2f) * bowlBox * layout.step, bowl.y + bowlBox * (0.1f + row * 0.16f))
+        return Offset(bowls[bowl].x + (col - (layout.cols - 1) / 2f) * bowlBox * layout.step, bowls[bowl].y + bowlBox * (0.1f + row * 0.16f))
     }
     fun inBowl() = fish.filter { it.inBowl }
 
-    fun release() {
-        val last = inBowl().maxByOrNull { it.slot } ?: return
+    fun release(bowl: Int) {
+        val last = inBowl().filter { it.bowl == bowl }.maxByOrNull { it.slot } ?: return
         last.inBowl = false
-        last.from = slotAt(last.slot)
+        last.from = slotAt(last.bowl, last.slot)
         last.to = home(last)
         last.slot = -1
         toys.sounds.play("whoosh", volume = 0.5f)
@@ -172,11 +218,10 @@ fun FishBoard() {
                 launch { f.hop.snapTo(0f); f.hop.animateTo(1f, tween(380)) }
                 delay(170)
             }
-            floaters.burst(bowl, Color(0xFF9FD8F2), FloaterKind.HEART, count = 4)
+            bowls.forEach { floaters.burst(it, Color(0xFF9FD8F2), FloaterKind.HEART, count = 4) }
             toys.cheer(afterMs = 200)
             delay(NEXT_ROUND_MS + 600)
-            stage = nextFishStage(stage)
-            prefs.updateLevel("fishing_toddler", prefs.age, stage + 1)
+            climber.finish(if (misses > fish.size / 2) Outcome.ROUGH else Outcome.GOOD)
             round++
         }
     }
@@ -189,12 +234,19 @@ fun FishBoard() {
         scope.launch { f.fly.snapTo(0f); f.fly.animateTo(1f, tween(650)) }
     }
 
-    fun drop(f: Fish, from: Offset) {
+    fun bounce(f: Fish, bowl: Int) {
+        misses++
+        toys.notQuite()
+        letGo(f, bowls[bowl])
+    }
+
+    fun drop(f: Fish, from: Offset, bowl: Int) {
         f.inNet = false
         f.inBowl = true
-        f.slot = (inBowl().map { it.slot }.maxOrNull() ?: -1) + 1
+        f.bowl = bowl
+        f.slot = (inBowl().filter { it.bowl == bowl }.map { it.slot }.maxOrNull() ?: -1) + 1
         f.from = from
-        f.to = slotAt(f.slot)
+        f.to = slotAt(bowl, f.slot)
         val n = inBowl().size
         toys.sounds.play("blow", volume = 0.55f, rate = 0.9f + Random.nextFloat() * 0.2f)
         toys.buzz.play(Feel.POP)
@@ -210,57 +262,82 @@ fun FishBoard() {
     val handler = remember(round, area) {
         object : Fingers {
             var holder: PointerId? = null
+            var last = Offset.Zero
+            var lastAt = 0L
+            fun startle(at: Offset) {
+                fish.firstOrNull { it.willDart && !it.inBowl && !it.fly.isRunning && (home(it) - netHead(at)).getDistance() < fishBox }?.let { f ->
+                    f.willDart = false
+                    toys.sounds.play("whoosh", volume = 0.4f, rate = 1.5f)
+                    val away = if (home(f).x < w / 2f) DART else -DART
+                    scope.launch { f.dart.animateTo(away, tween(320)) }
+                }
+            }
             fun sweep(at: Offset) {
                 net = at
                 val inNet = carried()
                 if (inNet != null) {
-                    if ((netHead(at) - bowl).getDistance() < bowlBox * 0.42f || (at - bowl).getDistance() < bowlBox * 0.42f) drop(inNet, netHead(at))
+                    val bowl = bowlAt(netHead(at), 0.42f) ?: bowlAt(at, 0.42f) ?: return
+                    if (swimming.bowls == 1 || bowlOwners[bowl] == inNet.color) drop(inNet, netHead(at), bowl) else bounce(inNet, bowl)
                     return
                 }
                 fish.firstOrNull {
-                    !it.inBowl && !it.fly.isRunning &&
+                    !it.inBowl && !it.fly.isRunning && !it.dart.isRunning &&
                         minOf((home(it) - netHead(at)).getDistance(), (home(it) - at).getDistance()) < fishBox * swimming.catchReach
                 }?.let { scoop(it) }
             }
             override fun down(id: PointerId, at: Offset) {
                 if (solved || holder != null) return
-                if ((at - bowl).getDistance() < bowlBox * 0.45f) {
-                    release()
-                    return
-                }
+                bowlAt(at, 0.45f)?.let { release(it); return }
                 holder = id
+                last = at
+                lastAt = SystemClock.uptimeMillis()
                 splash(at)
                 sweep(at)
             }
-            override fun move(id: PointerId, at: Offset) { if (id == holder && !solved) sweep(at) }
+            override fun move(id: PointerId, at: Offset) {
+                if (id != holder || solved) return
+                val now = SystemClock.uptimeMillis()
+                if (carried() == null && isRushing((at - last).getDistance(), unit, now - lastAt)) startle(at)
+                last = at
+                lastAt = now
+                sweep(at)
+            }
             override fun up(id: PointerId) {
                 if (id != holder) return
                 holder = null
                 val at = net
                 net = null
                 val inNet = carried()
-                if (inNet != null && at != null) letGo(inNet, netHead(at))
+                if (inNet != null && at != null) {
+                    misses++
+                    letGo(inNet, netHead(at))
+                }
             }
         }
     }
 
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(handler, handler)) {
         if (area.width == 0) return@Canvas
-        drawRipples(w, h, bowl.y - bowlBox * 0.5f, bob)
+        drawRipples(w, h, bowls[0].y - bowlBox * 0.5f, bob)
         splashes.forEach { drawSplash(it.at, it.grow.value, fishBox) }
-        Art["fishbowl"]?.let { drawSprite(it, bowl, bowlBox) }
+        Art["fishbowl"]?.let { picture -> bowls.forEach { drawSprite(picture, it, bowlBox) } }
+        if (swimming.bowls > 1) {
+            bowls.forEachIndexed { i, at ->
+                drawFeltRoundRect(bowlOwners[i].paint, Offset(at.x - bowlBox * 0.4f, at.y + bowlBox * 0.36f), Size(bowlBox * 0.8f, bowlBox * 0.14f), bowlBox * 0.07f)
+            }
+        }
         fish.filter { !it.inNet }.forEach { f ->
             val picture = Art[f.color.picture] ?: Art["fish"] ?: return@forEach
             val t = f.fly.value
             val paddle = if (f.inBowl) Offset(sin(swim * 2f + f.seed) * bowlBox * 0.03f, -sin(f.hop.value * Math.PI.toFloat()) * bowlBox * 0.22f) else Offset.Zero
-            val resting = (if (f.inBowl) slotAt(f.slot) else home(f)) + paddle
+            val resting = (if (f.inBowl) slotAt(f.bowl, f.slot) else home(f)) + paddle
             val p = if (f.fly.isRunning) {
                 val line = f.from + (f.to - f.from) * t
                 Offset(line.x, line.y - sin(t * Math.PI.toFloat()) * unit * 0.22f)
             } else resting
-            val size = if (f.inBowl && !f.fly.isRunning) fishBox * 0.5f else if (f.fly.isRunning) fishBox * (if (f.inBowl) 1f - 0.5f * t else 0.5f + 0.5f * t) else fishBox
+            val size = if (f.inBowl && !f.fly.isRunning) fishInBowl else if (f.fly.isRunning) fishBox * (if (f.inBowl) 1f - 0.5f * t else 0.5f + 0.5f * t) else fishBox
             val sway = if (f.fly.isRunning) 0f else sin(bob + f.seed)
-            val swimmingRight = if (f.inBowl) cos(swim * 2f + f.seed) > 0f else cos(swim + f.seed) > 0f
+            val swimmingRight = if (f.inBowl) cos(swim * 2f + f.seed) > 0f else cos(swim * f.lap + f.seed) > 0f
             if (!f.inBowl && !f.fly.isRunning) drawBubbles(p, size, bob, f.seed)
             scale(if (swimmingRight) -1f else 1f, 1f, p) {
                 rotate(sway * 6f + if (f.fly.isRunning) t * 30f else 0f, p) {
@@ -268,6 +345,7 @@ fun FishBoard() {
                 }
             }
         }
+        if (swimming.weeds) weedSpots.forEach { (x, y) -> drawWeed(Offset(w * x, h * y), fishBox * 1.5f, bob) }
         net?.let { at ->
             Art["net"]?.let {
                 val middle = Offset(at.x, at.y - fishBox * NET_LENGTH / 2f)
@@ -313,6 +391,23 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(at: Offs
     }
 }
 
+private val unitWeed = listOf(0f to 1f, -0.26f to 0.72f, 0.26f to 0.8f).map { (x, tall) ->
+    Path().apply {
+        moveTo(x, 0f)
+        cubicTo(x - 0.22f, -tall * 0.3f, x + 0.22f, -tall * 0.65f, x, -tall)
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWeed(foot: Offset, tall: Float, bob: Float) {
+    rotate(sin(bob + foot.x) * 4f, foot) {
+        translate(foot.x, foot.y) {
+            scale(tall, tall, Offset.Zero) {
+                unitWeed.forEach { drawPath(it, weedGreen, style = weedStroke) }
+            }
+        }
+    }
+}
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBubbles(fish: Offset, box: Float, bob: Float, seed: Float) {
     repeat(2) { i ->
         val phase = ((bob / 6.283f + seed * 0.37f + i * 0.5f) % 1f + 1f) % 1f
@@ -321,5 +416,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBubbles(fish: O
     }
 }
 
+private val weedGreen = Color(0xFF3F8A5A)
+private val weedStroke = Stroke(0.19f, cap = StrokeCap.Round)
+private val weedSpots = listOf(0.22f to 0.3f, 0.76f to 0.4f, 0.4f to 0.64f)
+private const val DART = 0.28f
 private const val NET_LENGTH = 1.9f
 private const val NET_REACH = 0.95f
