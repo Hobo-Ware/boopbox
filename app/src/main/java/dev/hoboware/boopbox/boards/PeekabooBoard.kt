@@ -1,255 +1,274 @@
 package dev.hoboware.boopbox.boards
 
-import androidx.compose.ui.unit.IntSize
-
-import androidx.compose.ui.layout.onSizeChanged
-
-import androidx.compose.runtime.mutableStateOf
-
-import androidx.compose.runtime.setValue
-
-import androidx.compose.runtime.getValue
-
-import androidx.compose.ui.graphics.Color
-
-import dev.hoboware.boopbox.ui.rememberFloaters
-
-import dev.hoboware.boopbox.ui.drawFloaters
-
-import dev.hoboware.boopbox.ui.FloaterKind
-
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.graphics.graphicsLayer
-import kotlin.random.Random
-import kotlinx.coroutines.delay
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import dev.hoboware.boopbox.play.rememberClimber
-import dev.hoboware.boopbox.play.Outcome
-import dev.hoboware.boopbox.play.Climb
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.ui.drawSprite
+import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.Places
+import dev.hoboware.boopbox.play.rememberClimber
+import dev.hoboware.boopbox.play.rememberPlace
+import dev.hoboware.boopbox.ui.BAR_SPACE
+import dev.hoboware.boopbox.ui.FloaterKind
+import dev.hoboware.boopbox.ui.LocalLook
+import dev.hoboware.boopbox.ui.Pose
+import dev.hoboware.boopbox.ui.drawBackdrop
+import dev.hoboware.boopbox.ui.drawFloaters
+import dev.hoboware.boopbox.ui.drawStanding
+import dev.hoboware.boopbox.ui.hopPose
 import dev.hoboware.boopbox.ui.onEachDown
+import dev.hoboware.boopbox.ui.rememberFloaters
+import dev.hoboware.boopbox.ui.spriteSize
+import dev.hoboware.boopbox.ui.underTheBar
 import dev.hoboware.boopbox.ui.wiggle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
 
-internal data class Hide(val cover: String, val animal: String, val side: Float)
+private const val COVER_WIDTH = 0.43f
+private const val ANIMAL_BOX = 0.33f
+private const val LEAP_MS = 760
+private const val HOP_MS = 620
+private const val REACH = 0.24f
+private const val ALL_FOUND_MS = 1_500L
+private const val WAVE_GAP_MS = 130L
+private const val GLIMPSE = 0.42f
+private const val SUNK = 0.24f
 
-internal val hides = listOf(
-    Hide("blanket", "cat", -0.18f),
-    Hide("bush", "frog", 0.18f),
-    Hide("box", "chick", -0.18f),
-    Hide("basket", "duck", 0.18f),
-    Hide("sack", "pig", -0.18f),
-)
-
-internal class PeekRound(val covers: Int, val movesHouse: Boolean = false, val swaps: Int = 0, val swapMs: Int = 700)
-
-internal fun peekRound(level: Int) = when (level) {
-    1 -> PeekRound(covers = 3)
-    2 -> PeekRound(covers = 3, movesHouse = true)
-    3 -> PeekRound(covers = 5, movesHouse = true)
-    4 -> PeekRound(covers = 3, swaps = 1)
-    else -> PeekRound(covers = 5, swaps = 3, swapMs = 480)
-}
-
-internal fun hidingPlaces(round: PeekRound, before: List<String?>, rng: Random): List<String?> {
-    val animals = hides.take(round.covers).map { it.animal }
-    if (round.swaps > 0) {
-        val last = before.indexOfFirst { it != null }.takeIf { before.count { animal -> animal != null } == 1 }
-        val home = animals.indices.filter { it != last }.random(rng)
-        return animals.indices.map { if (it == home) animals.random(rng) else null }
-    }
-    if (!round.movesHouse) return animals
-    while (true) {
-        val moved = animals.shuffled(rng)
-        if (moved.indices.none { moved[it] == before.getOrNull(it) }) return moved
-    }
-}
-
-internal fun slotSwaps(round: PeekRound, start: Int, rng: Random): List<Pair<Int, Int>> {
-    val first = start to (0 until round.covers).filter { it != start }.random(rng)
-    return generateSequence(first) { last ->
-        val pairs = (0 until round.covers).flatMap { a -> (a + 1 until round.covers).map { a to it } }
-        pairs.filter { it.toList().toSet() != last.toList().toSet() }.random(rng)
-    }.take(round.swaps).toList()
+private class Spot(val foot: Offset, val cover: Cover, val animal: String?, roundSize: Float) {
+    val size = nearness(foot.y) * roundSize
+    val tilt = hidingTilt(Random)
+    val arrive = Animatable(0f)
+    val shake = Animatable(0f)
+    val leap = Animatable(0f)
+    val hop = Animatable(1f)
+    val glimpse = Animatable(0f)
+    var found by mutableStateOf(false)
 }
 
 internal fun peekOutcome(round: PeekRound, misses: Int) = when {
-    round.swaps == 0 || misses == 0 -> Outcome.GOOD
-    misses == 1 -> Outcome.OKAY
+    round.hiding == round.spots || misses <= 2 -> Outcome.GOOD
+    misses <= 4 -> Outcome.OKAY
     else -> Outcome.ROUGH
 }
 
-private const val ALL_FOUND_MS = 2_200L
-private const val EMPTY_OPEN_MS = 1_100L
-
 @Composable
 fun PeekabooBoard() {
-    val toys = LocalToys.current
-    val scope = rememberCoroutineScope()
+    val prefs = LocalToys.current.prefs
     val climber = rememberClimber(Climb.PEEKABOO)
-    var round by remember { mutableStateOf(peekRound(climber.level)) }
-    var played by remember { mutableIntStateOf(0) }
-    val open = remember { mutableStateListOf(false, false, false, false, false) }
-    val lift = remember { hides.map { Animatable(0f) } }
-    val wiggles = remember { hides.map { Animatable(0f) } }
-    val seen = remember { mutableStateListOf<Int>() }
-    var hiding by remember { mutableStateOf(hidingPlaces(round, hides.map { it.animal }, Random)) }
+    var played by remember { mutableIntStateOf(prefs.nextTurn(Climb.PEEKABOO.key)) }
+    var level by remember { mutableIntStateOf(climber.level) }
+    AnimatedContent(
+        played to level,
+        transitionSpec = { fadeIn(tween(500)) togetherWith fadeOut(tween(500)) using SizeTransform(clip = false) },
+        modifier = Modifier.underTheBar(),
+        label = "peekaboo place",
+    ) { (turn, shownLevel) ->
+        PeekScene(peekPlaces[turn % peekPlaces.size], peekPlaces[(turn + 1) % peekPlaces.size].id, peekRound(shownLevel)) { outcome ->
+            climber.finish(outcome)
+            level = climber.level
+            played = prefs.nextTurn(Climb.PEEKABOO.key)
+        }
+    }
+}
+
+@Composable
+private fun PeekScene(here: PeekPlace, nextPlace: String, round: PeekRound, onDone: (Outcome) -> Unit) {
+    val toys = LocalToys.current
+    val context = LocalContext.current
+    val look = LocalLook.current
+    val scope = rememberCoroutineScope()
+    val floaters = rememberFloaters()
+    val place = rememberPlace(here.id, look.id)
+    var area by remember { mutableStateOf(IntSize.Zero) }
     var misses by remember { mutableIntStateOf(0) }
-    var resting by remember { mutableStateOf(false) }
-    var arranging by remember { mutableStateOf(round.swaps > 0) }
-    var moves by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var travel by remember { mutableFloatStateOf(0f) }
-    var order by remember { mutableStateOf(hides.indices.toList()) }
+    var over by remember { mutableStateOf(false) }
+    val spots = remember { peekSpots(round.spots).zip(hideAnimals(here, round, Random)) { foot, (cover, animal) -> Spot(foot, cover, animal, round.size) } }
 
-    fun close(h: Int) {
-        open[h] = false
-        scope.launch { lift[h].animateTo(0f, spring(dampingRatio = 0.62f, stiffness = 260f)) }
+    LaunchedEffect(nextPlace, look) { Places.load(context, nextPlace, look.id) }
+    LaunchedEffect(place != null) {
+        if (place == null) return@LaunchedEffect
+        spots.forEachIndexed { i, spot ->
+            launch {
+                delay(420L + i * 80L)
+                spot.arrive.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 240f))
+            }
+        }
     }
 
-    suspend fun closeAll() {
-        if (open.none { it }) return
-        toys.sounds.play("whoosh", rate = 0.85f, volume = 0.6f)
-        open.indices.filter { open[it] }.forEach { close(it) }
-        delay(600)
+    fun footOf(spot: Spot) = Offset(spot.foot.x * area.width, spot.foot.y * area.height)
+    fun middleOf(spot: Spot) = footOf(spot) - Offset(0f, area.width * COVER_WIDTH * 0.42f)
+
+    fun hop(spot: Spot, afterMs: Long = 0L) = scope.launch {
+        delay(afterMs)
+        spot.hop.snapTo(0f)
+        spot.hop.animateTo(1f, tween(HOP_MS, easing = LinearEasing))
     }
 
-    fun nextRound(outcome: Outcome) {
-        resting = true
+    fun finish() {
+        over = true
         scope.launch {
             delay(ALL_FOUND_MS)
-            val before = climber.level
-            climber.finish(outcome)
-            val sameFreePlay = climber.level == before && !round.movesHouse && round.swaps == 0
-            if (!sameFreePlay) {
-                arranging = true
-                closeAll()
-                round = peekRound(climber.level)
-                order = hides.indices.toList()
-                hiding = hidingPlaces(round, hiding, Random)
-                arranging = round.swaps > 0
-                played++
+            toys.sounds.play("chime", volume = 0.5f)
+            toys.buzz.play(Feel.HAPPY)
+            val friends = spots.filter { it.found }
+            repeat(2) {
+                friends.forEachIndexed { i, spot -> hop(spot, i * WAVE_GAP_MS) }
+                friends.forEach { floaters.burst(middleOf(it), Color(0xFFE88AA0), FloaterKind.HEART, count = 1) }
+                delay(HOP_MS + friends.size * WAVE_GAP_MS + 250L)
             }
-            misses = 0
-            seen.clear()
-            resting = false
+            friends.forEachIndexed { i, spot -> launch { delay(i * 60L); spot.leap.animateTo(0f, tween(LEAP_MS - 200, easing = LinearEasing)) } }
+            toys.sounds.play("whoosh", rate = 0.9f, volume = 0.5f)
+            delay(LEAP_MS + friends.size * 60L)
+            onDone(peekOutcome(round, misses))
         }
     }
 
-    LaunchedEffect(played) {
-        if (round.swaps == 0) return@LaunchedEffect
-        val home = hiding.indexOfFirst { it != null }
-        delay(700)
-        toys.sounds.play("whoosh", volume = 0.6f)
-        toys.sounds.call("call_${hiding[home]}", volume = 0.8f)
-        lift[home].animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 260f))
-        delay(1100)
-        lift[home].animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 260f))
-        delay(350)
-        slotSwaps(round, order.indexOf(home), Random).forEach { (from, to) ->
-            moves = from to to
-            toys.sounds.play("whoosh", volume = 0.5f)
-            animate(0f, 1f, animationSpec = tween(round.swapMs)) { value, _ -> travel = value }
-            order = swappedPair(order, from, to)
-            moves = null
-            travel = 0f
-            delay(120)
-        }
-        arranging = false
-    }
-    val shown = order.filter { it < round.covers }
-    Column(
-        Modifier.fillMaxSize().padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        shown.forEachIndexed { slot, h ->
-            val hide = hides[h]
-            val floaters = rememberFloaters()
-            var rowSize by remember { mutableStateOf(IntSize.Zero) }
-            Box(
-                Modifier.fillMaxWidth().weight(1f).graphicsLayer {
-                    val to = moves?.let { (a, b) -> when (slot) { a -> b; b -> a; else -> slot } } ?: slot
-                    if (to != slot) {
-                        translationY = (to - slot) * size.height * travel
-                        translationX = (if (to > slot) 1f else -1f) * size.width * 0.2f * kotlin.math.sin(travel * Math.PI.toFloat())
-                    }
-                }.onSizeChanged { rowSize = it }.onEachDown(h) {
-                    if (arranging) {
-                        scope.wiggle(wiggles[h])
-                        toys.buzz.play(Feel.SOFT)
-                        return@onEachDown
-                    }
-                    open[h] = !open[h]
-                    scope.launch {
-                        lift[h].animateTo(if (open[h]) 1f else 0f, spring(dampingRatio = 0.62f, stiffness = 260f))
-                    }
-                    val animal = hiding.getOrNull(h)
-                    if (open[h] && animal == null) {
-                        toys.sounds.play("whoosh", volume = 0.7f)
-                        toys.buzz.play(Feel.SLIDE)
-                        if (!resting && h !in seen) {
-                            seen.add(h)
-                            misses++
-                        }
-                        scope.launch { delay(EMPTY_OPEN_MS); if (open[h]) close(h) }
-                    } else if (open[h] && animal != null) {
-                        toys.sounds.play("whoosh", volume = 0.7f)
-                        toys.sounds.call("call_$animal", volume = 0.8f)
-                        toys.sounds.say("peekaboo", afterMs = toys.sounds.lengthOf("call_$animal") + 150)
-                        scope.wiggle(wiggles[h])
-                        floaters.burst(Offset(rowSize.width / 2f, rowSize.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
-                        toys.buzz.play(Feel.animal(animal))
-                        if (h !in seen) seen.add(h)
-                        if (!resting && (round.swaps > 0 || seen.size == round.covers)) nextRound(peekOutcome(round, misses))
-                    } else {
-                        toys.sounds.hush()
-                        toys.sounds.play("whoosh", rate = 0.85f, volume = 0.6f)
-                        toys.buzz.play(Feel.SLIDE)
-                    }
-                },
-            ) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val animal = hiding.getOrNull(h)?.let { Art[it] }
-                    val cover = Art[hide.cover] ?: return@Canvas
-                    val box = size.minDimension * 0.95f
-                    val spot = Offset(size.width * 0.5f, size.height * 0.52f)
-                    val l = lift[h].value
-                    val away = if (hide.side < 0) -1f else 1f
-                    rotate(wiggles[h].value * 10f, spot) {
-                        if (animal != null) drawSprite(animal, spot, box * 0.8f * (0.85f + 0.15f * l.coerceIn(0f, 1f)))
-                    }
-                    val coverAt = Offset(
-                        spot.x + away * l * size.width * 0.39f,
-                        spot.y + l * size.height * 0.1f - kotlin.math.sin(l.coerceIn(0f, 1f) * Math.PI.toFloat()) * size.height * 0.22f,
-                    )
-                    rotate(l * 24f * away, coverAt) {
-                        drawSprite(cover, coverAt, box * (1f - 0.42f * l.coerceIn(0f, 1f)), lift = kotlin.math.sin(l.coerceIn(0f, 1f) * Math.PI.toFloat()) * 0.6f)
-                    }
-                    drawFloaters(floaters, size.minDimension * 0.22f)
-                }
+    fun glimpse() {
+        spots.filter { it.animal != null && !it.found }.forEach { spot ->
+            scope.launch {
+                spot.glimpse.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 420f))
+                delay(450)
+                spot.glimpse.animateTo(0f, tween(260))
             }
         }
     }
+
+    fun find(spot: Spot, animal: String) {
+        spot.found = true
+        scope.wiggle(spot.shake)
+        scope.launch { spot.leap.animateTo(1f, tween(LEAP_MS, easing = LinearEasing)) }
+        toys.sounds.play("whoosh", volume = 0.5f)
+        if (toys.sounds.has("call_$animal")) toys.sounds.call("call_$animal", volume = 0.8f)
+        toys.sounds.say("peekaboo", afterMs = toys.sounds.lengthOf("call_$animal") + 120)
+        toys.buzz.play(Feel.animal(animal))
+        scope.launch {
+            delay(LEAP_MS * 7L / 10)
+            floaters.burst(middleOf(spot), Color(0xFFE88AA0), FloaterKind.HEART)
+        }
+        if (spots.none { it.animal != null && !it.found }) finish()
+    }
+
+    fun touched(at: Offset) {
+        val spot = spots.minBy { (middleOf(it) - at).getDistance() }
+        val animal = spot.animal
+        when {
+            (middleOf(spot) - at).getDistance() > area.width * REACH -> {
+                floaters.burst(at, Color(0xFFF2C14B), FloaterKind.STAR, count = 1)
+                toys.buzz.play(Feel.SOFT)
+                if (!over) glimpse()
+            }
+            animal != null && !spot.found -> find(spot, animal)
+            animal != null && over -> toys.buzz.play(Feel.TAP)
+            animal != null -> {
+                hop(spot)
+                toys.sayName(animal)
+                toys.buzz.play(Feel.animal(animal))
+            }
+            else -> {
+                misses++
+                scope.wiggle(spot.shake)
+                toys.sounds.play("swish", volume = 0.5f)
+                toys.buzz.play(Feel.SOFT)
+                if (!over) glimpse()
+            }
+        }
+    }
+
+    Canvas(Modifier.fillMaxSize().padding(bottom = BAR_SPACE).onSizeChanged { area = it }.onEachDown { touched(it) }) {
+        val backdrop = place ?: return@Canvas
+        drawBackdrop(backdrop)
+        spots.sortedBy { it.foot.y }.forEach { spot ->
+            drawHidden(spot, round.showing)
+            drawCover(spot)
+            if (spot.leap.value >= OVER_THE_TOP) drawLeaping(spot)
+        }
+        drawFloaters(floaters, size.width * 0.09f)
+    }
+}
+
+private const val OVER_THE_TOP = 0.42f
+
+private fun DrawScope.boxOf(spot: Spot) = size.width * COVER_WIDTH * spot.size * spot.cover.size
+
+private fun DrawScope.footOf(spot: Spot) = Offset(spot.foot.x * size.width, spot.foot.y * size.height)
+
+private fun DrawScope.drawCover(spot: Spot) {
+    val image = Art[spot.cover.picture] ?: return
+    val arrive = spot.arrive.value
+    if (arrive <= 0f) return
+    val shake = spot.shake.value
+    val pose = Pose(squash = shake * 0.09f * sin(shake * 14f), tilt = shake * 5f * sin(shake * 18f))
+    drawStanding(image, footOf(spot), boxOf(spot) * arrive, pose, shadow = 0.5f * arrive.coerceIn(0f, 1f))
+}
+
+private fun DrawScope.coverTop(spot: Spot): Float {
+    val image = Art[spot.cover.picture] ?: return footOf(spot).y
+    return footOf(spot).y - spriteSize(image, boxOf(spot)).height
+}
+
+private fun DrawScope.drawHidden(spot: Spot, showing: Float) {
+    val image = spot.animal?.let { Art[it] } ?: return
+    if (spot.leap.value >= OVER_THE_TOP || spot.arrive.value < 0.6f) return
+    val box = size.width * ANIMAL_BOX * spot.size
+    val tall = spriteSize(image, box).height
+    val rise = (spot.leap.value / OVER_THE_TOP).coerceIn(0f, 1f)
+    val out = maxOf(showing * ((spot.arrive.value - 0.6f) / 0.4f), GLIMPSE * spot.glimpse.value)
+    val sunk = if (showing == 0f) SUNK * (1f - out / GLIMPSE).coerceIn(0f, 1f) * (1f - rise) else 0f
+    val lifted = sin(rise * PI.toFloat() / 2)
+    val top = coverTop(spot)
+    val coverTall = footOf(spot).y - top
+    val foot = Offset(footOf(spot).x, top + tall * (1f - out + sunk) - lifted * tall * (LEAP_HEIGHT - out))
+    clipRect(bottom = top + coverTall * spot.cover.solidDownTo) {
+        drawStanding(image, foot, box, Pose(tilt = spot.tilt * (1f - rise)), shadow = 0f)
+    }
+}
+
+private const val LEAP_HEIGHT = 1.12f
+
+private fun DrawScope.drawLeaping(spot: Spot) {
+    val image = spot.animal?.let { Art[it] } ?: return
+    val box = size.width * ANIMAL_BOX * spot.size
+    val tall = spriteSize(image, box).height
+    val fall = ((spot.leap.value - OVER_THE_TOP) / (0.82f - OVER_THE_TOP)).coerceIn(0f, 1f)
+    val rest = ((spot.leap.value - 0.82f) / 0.18f).coerceIn(0f, 1f)
+    val apex = coverTop(spot) - tall * (LEAP_HEIGHT - 1f)
+    val ground = footOf(spot).y + size.width * 0.035f
+    val lift = (ground - apex) * (1f - fall * fall) / tall
+    val landing = if (fall < 1f) -0.05f * (1f - fall) else 0.15f * (1f - rest) * sin(rest * 2.5f * PI.toFloat() + 0.9f)
+    val hop = hopPose(spot.hop.value, 0.3f)
+    drawStanding(image, Offset(footOf(spot).x, ground), box, Pose(lift = lift + hop.lift, squash = landing + hop.squash), shadow = 0.5f)
 }
