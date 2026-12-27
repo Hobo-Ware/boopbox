@@ -4,7 +4,7 @@ Everything boopbox ships was made for this project or is under an open licence t
 
 ## Pictures
 
-All 208 pictures in `app/src/main/assets/img/` were generated locally for boopbox. Five of them are recoloured copies of the fish (see Theme pictures).
+All 230 pictures in `app/src/main/assets/img/` were generated locally for boopbox. Five of them are recoloured copies of the fish (see Theme pictures).
 
 - Model: [FLUX.2 [klein] 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) by Black Forest Labs, Apache 2.0, run with [mflux](https://github.com/filipstrand/mflux) (MIT) on Apple silicon. Command: `mflux-generate-flux2 -m flux2-klein-4b --steps 4 --width 768 --height 768 --seed <seed> --prompt "<prompt>"`.
 - Background removal: [rembg](https://github.com/danielgatis/rembg) (MIT) with the [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) general model (MIT).
@@ -235,9 +235,74 @@ The Clay, Wood, Paper and Crayon themes redraw every picture above in their own 
 | Paper | made from layered cut coloured paper with visible paper texture and soft drop shadows between layers, simple rounded shapes, centered, front view, whole object in frame with generous margin, isolated on a plain flat pale grey background, papercraft illustration, no text | `chick`, `ladybug`, `daisy`, `oval`, `catsleep`, `blanket`, `drum`, `cards`, `scale`, `caterpillar`, `typewriter`, `dice`, `banana`, `feel_frustrated`, `mouth`, `net`, `sausage`, `sock`, `web` |
 | Crayon | drawn by hand with bright wax crayons, thick waxy strokes and visible crayon texture, every shape fully coloured in with no white gaps, bold dark outline, simple rounded shapes, centered, whole object in frame with generous margin, on a plain flat pale grey paper background, cheerful children's crayon drawing, no text | `cow`, `ladybug`, `daisy`, `box`, `car`, `drum`, `toybox`, `beads`, `scale`, `lamp`, `typewriter`, `banana`, `foot`, `magnifier`, `mop`, `mouth`, `ring` |
 
+## Places, hiding things and new friends
+
+The 21 backdrops in `app/src/main/assets/place/` (one set per theme) and 22 pictures added with them in `app/src/main/assets/img/` were drawn on 2026-12-26 and 2026-12-27 with the same model and steps as above. Seeds 3, 11 and 21 were tried and the best kept by eye for each theme. Saved as WebP with cwebp.
+
+Backdrop prompt: the scene below, then the theme style, then "Empty scene with no animals, no people, no faces, no eyes, no text, no border, fills the whole frame".
+
+| theme | backdrop style |
+|---|---|
+| Felt | The whole scene is a handmade toy diorama sewn from soft wool felt, visible wool fibers, neat little stitched seams, layered felt shapes with soft shadows between them, warm diffuse studio light, cozy children's picture book, soft cheerful colours |
+| Clay | The whole scene is a handmade stop-motion set sculpted from soft matte plasticine modelling clay, visible fingerprint dents, chunky rounded shapes, matte not glossy, soft studio light with gentle shadows, claymation film still, cheerful colours |
+| Wood | The whole scene is a handmade toy diorama of flat layered beech wood pieces stained in thin matte colours, visible wood grain everywhere, simple chunky Montessori toy shapes, soft warm studio light with gentle shadows between layers, cheerful colours |
+| Paper | The whole scene is a layered paper cut diorama, visible paper texture, simple rounded cut shapes with soft drop shadows between the layers, papercraft illustration, cheerful colours |
+| Crayon | The whole scene is a child's picture book page drawn by hand with bright wax crayons, thick waxy strokes, visible crayon texture, everything fully coloured in right to the edges, bold dark outlines, simple rounded shapes, cheerful colours |
+
+| backdrop | seed | scene |
+|---|---|---|
+| `beach` | 3 | A sunny beach by the sea, blue waves with white foam in the middle, a red and white striped parasol on the left, a sandcastle with a flag on the right, palm tree, pale yellow sand in the foreground with shells, light blue sky with a cloud |
+| `count_apple` | felt 11, clay 11, wood 11, paper 11, crayon 11 | Close-up inside the crown of a big leafy green tree, large rounded green leaves cover the whole picture from edge to edge, two thick brown branches run across behind the leaves, plain and calm, only green and brown |
+| `count_daisy` | 3 | Looking straight down on a fresh green meadow lawn that fills the whole picture, plain soft grass with a few small clover leaves and rounded tufts of longer grass around the edges, no flowers |
+| `count_fish` | 3 | Looking straight down into a clear light blue pond that fills the whole picture, plain open water with soft ripples in the middle, green lily pads and pink water lilies only around the edges and corners, a few smooth stones |
+| `count_ladybug` | 3 | Looking straight down on a carpet of very big smooth rounded bright green leaves with pale veins, only a few giant leaves that overlap each other and cover the whole picture from edge to edge, plain and calm, only green |
+| `count_star` | 3 | A calm night sky filling the whole picture, plain deep blue with a few tiny dots, soft dark blue clouds at the sides, at the very bottom dark green hills with one tiny house with a glowing yellow window |
+| `count_strawberry` | 3 | Looking straight down on a garden bed, plain soft brown soil in the middle, low green clover-like leafy plants with tiny white blossoms around the edges, plain and calm, only green, brown and white |
+| `farm` | felt 11, others 3 | A sunny farm meadow seen from the front, a red barn with a white door on the left, a winding path, a wooden fence, two round leafy trees, rolling green hills, blue sky with two white clouds, a wide open patch of grass in the foreground with a few flowers |
+| `forest` | felt 11, others 3 | A cosy forest clearing at night, dark blue sky with little yellow stars and a big round pale moon, tall dark green pine trees on both sides, a brown tree stump, red mushrooms with white dots, soft blue-green moss in the foreground |
+| `garden` | 3 | A flower garden in front of a white picket fence, tall sunflowers on the left, red tulips and purple flowers on the right, a green watering can, a little winding stone path, green lawn in the foreground, light blue sky with a cloud |
+| `party` | felt 21, others 3 | A birthday picnic in a green park, a red and white checked blanket on the grass in the foreground, colourful bunting flags hanging between two round trees, wrapped presents with bows on the left, blue sky |
+| `peek_farm` | felt 11, others 3 | A tall view of a sunny farmyard, blue sky with a cloud at the very top, green hills and a red barn far away near the top, then a wide open plain green lawn with a winding path that fills the lower three quarters of the picture, a few tiny flowers |
+| `peek_forest` | 3 | A tall view looking down from high up onto a wide open plain mossy green forest clearing, the plain green ground fills almost the whole picture from the bottom up to near the top, only one narrow row of round leafy trees stands along the very top edge, a small path, a few tiny white flowers and fallen leaves |
+| `peek_playroom` | 3 | A tall view looking down from high up into a cosy child's playroom, a light wooden floor with one very large round soft blue rug fills almost the whole picture from the bottom up to near the top, only a narrow strip of pale yellow wall with colourful bunting flags along the very top edge |
+| `playroom` | felt 11, others 3 | A cosy child's playroom, pale yellow wall with a window showing blue sky, blue curtains, a shelf with coloured boxes, a string of colourful bunting flags, a big round red and orange rug on a light wooden floor in the foreground |
+| `pond` | felt 11, others 3 | A calm blue pond in a green meadow, seen from slightly above, lily pads with pink water lilies, tall reeds and cattails on both sides, round trees behind, blue sky with a cloud, wide open water in the middle and foreground |
+| `savanna` | felt 21, others 3 | A golden African savanna, a big flat-topped acacia tree on the left, a small round blue water hole on the right, tall yellow grass, orange rocks, pale orange hills far away, warm light blue sky, wide open golden ground in the foreground |
+| `sea` | felt 11, others 3 | Under the sea, light turquoise water with soft sunbeams from above, pink and orange coral on the left, tall green seaweed on the right, round rocks, a starfish and shells on a pale sandy sea floor, wide open water in the middle |
+| `sky` | felt 11, others 3 | High up in a bright blue sky, a big colourful rainbow from left to right, many soft white fluffy clouds at different heights, tiny green hills and a small red-roofed village far below along the bottom |
+| `snow` | felt 11, others 3 | A snowy winter landscape, round white hills, dark green pine trees covered in snow, a small wooden cabin with a glowing yellow window on the left, a frozen pale blue pond, soft light blue sky with snowflakes, smooth white snow in the foreground |
+| `town` | felt 21, others 3 | A cheerful little town street, a row of colourful houses in yellow, pink, blue and orange with red roofs and round green trees between them, light blue sky with a cloud, a wide grey road with white dashed lines across the foreground |
+
+The pictures use the theme styles from the two tables above and the same background removal.
+
+| picture | seed | subject |
+|---|---|---|
+| `barrel` | 3 | one short wide brown wooden barrel standing upright with metal hoops |
+| `blocks` | felt 11, others 3 | a wide wall of big colourful toy building blocks stacked together, no letters |
+| `boulder` | 3 | one wide smooth round grey rock with a little green moss on top |
+| `crate` | 3 | one wide wooden apple crate made of slats, front view, closed front |
+| `cushion` | 3 | two wide soft plump cushions stacked, one orange and one pink |
+| `fern` | 3 | one wide bushy green fern with many thick leaves close together |
+| `flowerbed` | 3 | one wide wooden planter box full of colourful flowers and leaves |
+| `giftbox` | 3 | one wide wrapped yellow present box with a big red ribbon bow |
+| `giraffe` | 3 | a cute friendly toy giraffe standing, long upright neck, yellow with brown patches, two little horns, short chunky legs, two small black eyes and a smile |
+| `hamper` | 3 | one wide woven laundry basket with a folded white cloth hanging over the front |
+| `haybale` | 3 | one big rectangular golden hay bale tied with two strings |
+| `log` | 3 | one thick brown fallen log lying sideways with a little moss |
+| `octopus` | 3 | a cute friendly orange toy octopus, big round head, eight short curly legs spread out below, two small black eyes and a smile |
+| `penguin` | 3 | a cute friendly chubby toy penguin standing, black and white with orange beak and orange feet, two small black eyes |
+| `shrub` | 3 | one wide low round green garden bush with leafy bumps, wider than tall |
+| `snowman` | 3 | a cute friendly toy snowman made of two white balls, orange carrot nose, red scarf, black hat, two small black eyes and a smile, stick arms |
+| `stump` | 3 | one wide brown tree stump with rings on top and small roots |
+| `toadstool` | 3 | one big wide red mushroom with white dots and a thick short white stem |
+| `toychest` | 3 | one wide blue toy chest with a closed curved lid and yellow corners |
+| `turtle` | 3 | a cute friendly green toy sea turtle seen from the side facing left, rounded patterned brown shell, flippers, one small black eye and a smile |
+| `whale_side` | 3 | a cute friendly blue toy whale seen from the side facing left, long rounded whale body with a pale cream belly, a big two-lobed tail fin raised at the back on the right, a small side flipper, a little water spout on top, one round black eye and a happy smile |
+| `wheelbarrow` | 3 | one wide green wheelbarrow full of straw, side view |
+
 ## Voice
 
-640 short spoken lines in `app/src/main/assets/voice/` in English, 655 in `voice/ro/` in Romanian and 665 in `voice/ru/` in Russian.
+674 short spoken lines in `app/src/main/assets/voice/` in English, 693 in `voice/ro/` in Romanian and 699 in `voice/ru/` in Russian.
 
 - Main voice: Willow, an original storybook fairy voice designed from a written description, with no recording of any real person. A short reference clip was made with [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), then every line, including the pretend-phone callers, was read in that voice with [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both by the Qwen team under Apache 2.0, run offline through [qwen-tts](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Description: "A kind storybook fairy character. A soft, airy, musical and sparkling woman's voice, warm and lightly sing-song, calm and magical, like a gentle fairy godmother."
 - Letters: letters are read as "A is for apple". A few letters are written the way they sound for the model ("Aitch", "En", "Ess", "Tee", "Double-you", "Why") so it says them clearly.

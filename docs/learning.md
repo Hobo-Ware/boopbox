@@ -378,19 +378,28 @@ tasks for toddlers" above).
 
 ### 1. Counting ladybugs
 
-Each tap adds a felt ladybug, strawberry, daisy or fish where the child tapped. A voice counts "one, two,
-three" and a big numeral shows the count. At 11 they fly away ("all gone"). The next toddler levels have up to
-five ladybugs to touch once each, then a leaf with empty spots to fill. Preschool counts to 15 and 20, makes the
-number on the screen with and without faint spots to help, and counts down from 10 as they fly off one by one.
+A painted place holds faded shapes: ladybugs on leaves, fish in a pond, apples in a tree, stars at night,
+strawberries or daisies. Tap a faded shape and it becomes real, and a voice counts "one, two, three" while a
+badge shows the number. When all of them are filled they hop one by one, the voice says the last number again,
+and they fly, swim or roll away. The next place opens with a different number. Rounds go from 3 to 5, then 4 to
+7, then 5 to 10. A tap beside the shapes makes the nearest faded one swell, and nothing is counted.
+Preschool counts to 15 and 20, fills up to a number shown from the start, makes a number when there are more
+faded shapes than needed, and counts down from 10 as they leave one by one.
 
-- **May help practise:** saying number words in order, one tap to one number word.
+- **May help practise:** saying number words in order, one touch for one thing, and hearing that the last
+  number tells how many.
 - **Ages:** about 2 to 4. Counting past 10 and reading the number wait for preschool.
 - **Sources:**
   - [EYFS Development Matters](https://www.gov.uk/government/publications/development-matters--2), birth
     to 3: "develop counting-like behaviour, such as making sounds, pointing or saying some numbers in
     sequence".
+  - The [Early Learning Progressions](https://earlylearningprogressions.fpg.unc.edu/age/9/2029.html) hosted by
+    UNC's Frank Porter Graham Institute list putting one object in each hole or space as an early form of one-to-one matching.
   - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/) list no counting item from
     9 to 36 months, so we make no claim about understanding numbers.
+- **Why no free tapping:** the first level used to add something wherever the child tapped. Watching one child
+  play, taps anywhere became mindless and only the faded shapes held attention. That is one parent's
+  observation, not a study.
 - **Limit:** hearing a count is not understanding it. Counting real things is likely more useful.
 
 ### 2. Animal friends
@@ -414,18 +423,22 @@ touched. Preschool drags each baby to its mum, first with the mums in colour and
 
 ### 3. Peekaboo
 
-A blanket, a bush and a box hide a cat, a frog and a chick. Tap to lift the cover and hear "peekaboo". Then the
-animals start to change covers each time they are all found, and two more covers join. In the last toddler level
-one animal peeks out and two covers trade places. Preschool follows three quicker swaps under five covers.
+Animals hide behind things in a farmyard, a forest or a playroom: hay, a barrel, a tree stump, a toy chest. Each
+one peeks out over the top. Tap it and it leaps over, calls, and the voice says "peekaboo". It stays in front,
+and another tap says its name. When everyone is found they hop together and go back into hiding, and the next
+place opens. Toddler levels go from 3 hiding places to 6, and the animals show less of themselves. For a toddler
+someone is behind everything, so every tap finds a friend. In preschool nobody shows at first and two of the six
+places are empty; a wrong tap makes the hidden ones pop up for a moment.
 
-- **May help practise:** finding a hidden thing.
-- **Ages:** about 1 to 2, and 3 to 4 for the three swaps.
+- **May help practise:** finding a hidden thing, and knowing an animal from a part of it.
+- **Ages:** about 1 to 3, and 3 to 4 for the hidden round.
 - **Sources:**
   - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 9 months "smiles or
     laughs when you play peek-a-boo" and "looks for objects when dropped out of sight".
   - ZERO TO THREE, stages of play at 12 to 24 months: "pull the cover off a toy hidden from view".
-  - Cheng, Kaldy and Blaser 2019 (see Go fishing): following a hidden picture that moves worked at 25 months and
-    not at 20, so the swap is the last toddler level.
+- **Why the covers no longer trade places:** an earlier version hid one animal and swapped the covers. Cheng,
+  Kaldy and Blaser 2019 (see Go fishing) found that following a hidden picture that moves worked at 25 months and
+  not at 20, and the child we watched found it confusing.
 
 ### 4. Feelings
 
@@ -544,13 +557,14 @@ swapped, then matches two things after the picture is covered. Touching the pict
 
 ### 10. Picture puzzle
 
-A felt animal picture cut into pieces. Pieces sit in a tray below a frame that shows a faint copy of the
-picture; dragging a piece near its spot snaps it in. When the picture is whole the animal calls and a new one
-appears. It starts with 2 pieces, then 4, 6, 9 and 12. Plain pieces with nothing on them fit any plain spot.
-The last toddler level is a whole scene (farm, pond or garden) in 12 pieces, so every piece shows something.
-Preschool adds 16 pieces, then a much fainter copy underneath. A picture finished with many wrong drops
-counts as a rough round, and the level is remembered. A piece dropped in the wrong place slides back, so there is no
-way to fail.
+Twelve busy pictures: a farm, the sea, a savanna, a town, a pond, a forest at night, a beach, a garden, snow, a
+picnic, the sky and a playroom. The whole picture shows for a moment, then it comes apart into jigsaw pieces in a
+tray, and the frame keeps a faint copy. A piece dragged near its spot snaps in. A piece dropped in the wrong place
+slides back, and after two tries its spot glows while the piece is held, so there is no way to fail. When the
+picture is whole it grows and everyone in it hops. Tap an animal to hear its name, then the next picture comes. The
+next visit starts with a new picture. It starts with 2 pieces, then 4, 6, 9 and 12. Preschool adds 16 pieces, then
+a much fainter copy underneath. A picture finished with many wrong drops counts as a rough round, and the level is
+remembered.
 
 - **May help practise:** fitting parts into a whole picture.
 - **Ages:** about 2 to 4.
