@@ -580,9 +580,11 @@ remembered.
 
 ### 11. Colour sort
 
-Drag felt balls into baskets of the same colour. The voice names what is picked up and never says what to do.
-A ball dropped in the wrong basket rolls back. Levels add colours, up to six. Then real things replace the
-balls: a frog goes in green, a banana in yellow. The last toddler level sorts animals, food and vehicles.
+Tidy up a playroom. Drag each toy into the basket of the same colour: balls, blocks, cars, bears, boats and
+hats. The voice names the colour of what is picked up and never says what to do. The first level has one kind
+of toy, so colour is the only thing that differs. A toy dropped in the wrong basket goes back to its spot, and the
+right basket hops as a hint. Levels add colours, up to six. Then real things replace the toys: a frog goes in
+green, a banana in yellow. The last toddler level sorts animals, food and vehicles.
 Preschool sorts coloured shapes by shape, then by colour and shape together, then by a rule that changes
 every round and shows only on the baskets.
 

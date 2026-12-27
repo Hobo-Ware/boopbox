@@ -237,7 +237,7 @@ The Clay, Wood, Paper and Crayon themes redraw every picture above in their own 
 
 ## Places, hiding things and new friends
 
-The 21 backdrops in `app/src/main/assets/place/` (one set per theme) and 22 pictures added with them in `app/src/main/assets/img/` were drawn on 2026-12-26 and 2026-12-27 with the same model and steps as above. Seeds 3, 11 and 21 were tried and the best kept by eye for each theme. Saved as WebP with cwebp.
+The 22 backdrops in `app/src/main/assets/place/` (one set per theme) and 22 pictures added with them in `app/src/main/assets/img/` were drawn between 2026-12-26 and 2026-12-27 with the same model and steps as above. Seeds 3, 11 and 21 were tried and the best kept by eye for each theme. Saved as WebP with cwebp.
 
 Backdrop prompt: the scene below, then the theme style, then "Empty scene with no animals, no people, no faces, no eyes, no text, no border, fills the whole frame".
 
@@ -272,6 +272,7 @@ Backdrop prompt: the scene below, then the theme style, then "Empty scene with n
 | `sky` | felt 11, others 3 | High up in a bright blue sky, a big colourful rainbow from left to right, many soft white fluffy clouds at different heights, tiny green hills and a small red-roofed village far below along the bottom |
 | `snow` | felt 11, others 3 | A snowy winter landscape, round white hills, dark green pine trees covered in snow, a small wooden cabin with a glowing yellow window on the left, a frozen pale blue pond, soft light blue sky with snowflakes, smooth white snow in the foreground |
 | `town` | felt 21, others 3 | A cheerful little town street, a row of colourful houses in yellow, pink, blue and orange with red roofs and round green trees between them, light blue sky with a cloud, a wide grey road with white dashed lines across the foreground |
+| `tidy_floor` | wood 21, paper 21, crayon 11, others 3 | A tall view looking down from high up into a cosy child's playroom, a pale light wooden floor with one very large round plain cream white rug fills almost the whole picture from the bottom up to near the top, only a narrow strip of soft pale green wall with colourful bunting flags along the very top edge, the floor and the rug are completely empty with no toys |
 
 The pictures use the theme styles from the two tables above and the same background removal.
 
@@ -299,6 +300,20 @@ The pictures use the theme styles from the two tables above and the same backgro
 | `turtle` | 3 | a cute friendly green toy sea turtle seen from the side facing left, rounded patterned brown shell, flippers, one small black eye and a smile |
 | `whale_side` | 3 | a cute friendly blue toy whale seen from the side facing left, long rounded whale body with a pale cream belly, a big two-lobed tail fin raised at the back on the right, a small side flipper, a little water spout on top, one round black eye and a happy smile |
 | `wheelbarrow` | 3 | one wide green wheelbarrow full of straw, side view |
+
+## Toys and baskets
+
+Seven pictures per theme for the colour sort game, drawn on 2026-12-27 with the same model and theme styles as above, all in plain yellow. They were cut out with rembg, turned light grey, and are tinted in the app, so each toy and its basket share one colour. Seed 21, except the car (3) and the wooden boat (3). `tidy_basket_front` is the front wall of the same basket, cut along its rim.
+
+| picture | prompt |
+|---|---|
+| `tidy_basket` | a wide round open empty toy storage basket with no handle and no lid, plain bright yellow all over, seen from slightly above so the round dark empty opening is visible at the top, short and wide, no face, no eyes, nothing inside |
+| `tidy_ball` | one round toy ball with simple stitched panels, plain bright yellow all over, single colour, no face, no eyes |
+| `tidy_block` | one chunky toy building cube block with rounded corners, plain bright yellow all over, single colour, turned slightly so two sides are visible, no letters, no face, no eyes |
+| `tidy_car` | one chunky toy car seen from the side, plain bright yellow body, dark round wheels, no face, no eyes |
+| `tidy_bear` | one small sitting teddy bear toy with two little black dot eyes and a tiny black nose, plain bright yellow all over, single colour |
+| `tidy_boat` | one chunky toy sailing boat with one sail seen from the side, plain bright yellow all over, single colour, no face, no eyes |
+| `tidy_hat` | one cosy knitted bobble hat with a round pompom on top, plain bright yellow all over, single colour, no face, no eyes |
 
 ## Stickers
 
