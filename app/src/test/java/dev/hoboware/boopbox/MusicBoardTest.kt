@@ -12,6 +12,10 @@ import dev.hoboware.boopbox.play.Outcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import dev.hoboware.boopbox.boards.band
+import dev.hoboware.boopbox.boards.danceSide
+import dev.hoboware.boopbox.ui.Look
+import java.io.File
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.random.Random
@@ -56,5 +60,19 @@ class MusicBoardTest {
     fun followingCanNeverBeRough() {
         assertEquals(Outcome.OKAY, tuneOutcome(tunePlan(2), shortSongs[0], misses = 99))
         assertEquals(listOf(Outcome.GOOD, Outcome.OKAY, Outcome.OKAY, Outcome.ROUGH), (0..3).map { tuneOutcome(tunePlan(5), listOf(1, 2, 3), it) })
+    }
+
+    @Test
+    fun everyBarHasItsOwnDancerInEveryTheme() {
+        assertEquals(barColors.size, band.toSet().size)
+        Look.entries.forEach { look ->
+            val folder = if (look == Look.FELT) "img" else "img/${look.id}"
+            (band + "music_bar").forEach { assertTrue("$it ${look.id}", File("src/main/assets/$folder/$it.webp").exists()) }
+        }
+    }
+
+    @Test
+    fun neighbouringDancersStandOnOppositeSides() {
+        band.indices.drop(1).forEach { assertEquals(-danceSide(it - 1), danceSide(it)) }
     }
 }

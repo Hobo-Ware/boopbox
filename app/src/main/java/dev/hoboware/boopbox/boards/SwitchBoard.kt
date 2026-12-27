@@ -33,11 +33,26 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.Stroke
+import dev.hoboware.boopbox.play.rememberPlace
+import dev.hoboware.boopbox.ui.BAR_SPACE
+import dev.hoboware.boopbox.ui.LocalLook
+import dev.hoboware.boopbox.ui.Pose
+import dev.hoboware.boopbox.ui.drawFilling
+import dev.hoboware.boopbox.ui.drawSoftShadow
+import dev.hoboware.boopbox.ui.drawStanding
+import dev.hoboware.boopbox.ui.lit
+import dev.hoboware.boopbox.ui.spriteSize
+import dev.hoboware.boopbox.ui.underTheBar
+import kotlin.math.roundToInt
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
@@ -48,7 +63,6 @@ import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.drawFeltCircle
-import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.hop
@@ -60,7 +74,14 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val Plate = Color(0xFFFFF6E8)
+private const val ROOM = "tidy_floor"
+private val Evening = Color(0xFF8C9BE0)
+private val Lilac = Color(0xFFE8DDF8)
+private val Sky = Color(0xFFD9EDF7)
+private val Mint = Color(0xFFD9F0DC)
+private val Rose = Color(0xFFFBDFDD)
+private val Slot = Color(0xFF5A4636)
+private val slotShade = Color(0xFF3B2A1E)
 private val Warm = Color(0xFFFFD36B)
 
 private class PanelState {
@@ -138,38 +159,59 @@ fun SwitchBoard() {
         panel.used.clear()
         climber.finish(Outcome.GOOD)
     }
-    Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (climber.level > 1) {
-            GoalCard(goals.takeIf { invite.open || solved }.orEmpty(), panel.view, covered && !solved, showsMatches = !covers || solved) {
-                if (covered) looks++
-                toys.buzz.play(Feel.SOFT)
+    val place = rememberPlace(ROOM, LocalLook.current.id)
+    val day by animateFloatAsState(if (panel.lampOn) 1f else 0f, tween(420), label = "day")
+    Box(Modifier.underTheBar()) {
+        Canvas(Modifier.fillMaxSize()) {
+            place?.let { drawFilling(it, Rect(Offset.Zero, size)) }
+            drawRect(lerp(Evening, Color.White, day), blendMode = BlendMode.Multiply)
+        }
+        Column(Modifier.fillMaxSize().padding(bottom = BAR_SPACE).padding(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (climber.level > 1) {
+                GoalCard(goals.takeIf { invite.open || solved }.orEmpty(), panel.view, covered && !solved, showsMatches = !covers || solved) {
+                    if (covered) looks++
+                    toys.buzz.play(Feel.SOFT)
+                }
             }
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Panel(Modifier.weight(1f)) { LampSwitch(panel) }
-            Panel(Modifier.weight(1f)) { LightSlider(panel) }
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Panel(Modifier.weight(1f)) { FanKnob(panel) }
-            Panel(Modifier.weight(1f)) { ColourMixer(panel) }
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Panel(Modifier.weight(1f), Lilac, day) { LampSwitch(panel) }
+                Panel(Modifier.weight(1f), Sky, day) { LightSlider(panel) }
+            }
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Panel(Modifier.weight(1f), Mint, day) { FanKnob(panel) }
+                Panel(Modifier.weight(1f), Rose, day) { ColourMixer(panel) }
+            }
         }
     }
 }
 
+private fun DrawScope.drawPart(name: String, at: Offset, box: Float, light: ColorFilter?, turn: Float = 0f, squash: Float = 0f, shadow: Float = 0.4f) {
+    val image = Art[name] ?: return
+    val tall = spriteSize(image, box)
+    if (shadow > 0f) drawSoftShadow(at + Offset(0f, box * 0.12f), tall.width * 1.25f, tall.height * 1.2f, shadow)
+    drawStanding(image, at + Offset(0f, tall.height / 2), box, Pose(tilt = turn, squash = squash), light = light, shadow = 0f, pivotAtMiddle = true)
+}
+
+private fun DrawScope.drawSlot(from: Offset, size: Size) {
+    val round = CornerRadius(size.minDimension / 2)
+    drawRoundRect(Slot, from, size, round)
+    drawRoundRect(slotShade.copy(alpha = 0.55f), from, Size(size.width, size.height * 0.96f), round, style = Stroke(3.dp.toPx()))
+}
+
+private fun dusk(color: Color) = Color(color.red * Evening.red, color.green * Evening.green, color.blue * Evening.blue)
+
 @Composable
-private fun Panel(modifier: Modifier, content: @Composable () -> Unit) {
-    Box(
-        modifier
-            .fillMaxHeight()
-            .padding(2.dp),
-    ) {
+private fun Panel(modifier: Modifier, color: Color, day: Float, content: @Composable () -> Unit) {
+    Box(modifier.fillMaxHeight().padding(2.dp)) {
         Canvas(Modifier.fillMaxSize()) {
-            drawFeltRoundRect(Plate, Offset.Zero, size, 24.dp.toPx(), 0.45f)
-            val dot = 4.dp.toPx()
-            val inset = 14.dp.toPx()
-            listOf(Offset(inset, inset), Offset(size.width - inset, inset), Offset(inset, size.height - inset), Offset(size.width - inset, size.height - inset)).forEach {
-                drawCircle(Color(0xFFD8C7AE), dot, it)
-            }
+            val plate = Art["sw_plate"] ?: return@Canvas
+            drawSoftShadow(center + Offset(0f, size.height * 0.04f), size.width * 1.12f, size.height * 1.08f, 0.45f)
+            drawImage(
+                plate,
+                dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                colorFilter = lit(lerp(dusk(color), color, day)),
+                filterQuality = FilterQuality.Medium,
+            )
         }
         content()
     }
@@ -192,14 +234,17 @@ private fun LampSwitch(panel: PanelState) {
         },
     ) {
         val lampAt = Offset(center.x, size.height * 0.36f)
-        drawLampGlow(lampAt, size.minDimension * 0.5f, glow)
+        drawLampGlow(lampAt, size.minDimension * 0.85f, glow)
         val lamp = Art["lamp"]
         if (lamp != null) {
             drawSprite(lamp, lampAt, size.minDimension * 0.78f, lift = bob.value * 0.4f)
+            val shade = lampAt - Offset(0f, size.minDimension * 0.14f)
+            val warm = size.minDimension * 0.34f
+            if (glow > 0f) drawCircle(Brush.radialGradient(listOf(Warm.copy(alpha = 0.8f * glow), Color.Transparent), shade, warm), warm, shade, blendMode = BlendMode.Multiply)
         } else {
             drawFeltCircle(lerp(Color(0xFFE8E0D2), Warm, glow), size.minDimension * 0.17f, lampAt)
         }
-        drawToggle(Offset(center.x, size.height * 0.76f), size.minDimension * 0.2f, flip)
+        drawToggle(Offset(center.x, size.height * 0.77f), size.minDimension * 0.25f, flip)
     }
 }
 
@@ -208,19 +253,24 @@ internal fun DrawScope.drawLampGlow(at: Offset, radius: Float, glow: Float) {
     drawCircle(Brush.radialGradient(listOf(Warm.copy(alpha = 0.75f * glow), Warm.copy(alpha = 0f)), at, radius.coerceAtLeast(1f)), radius, at)
 }
 
+private val leverOff = Color(0xFFD9CDBA)
+private val leverOn = Color(0xFF63B873)
+
 private fun DrawScope.drawToggle(at: Offset, r: Float, flip: Float) {
-    val plate = Size(r * 1.5f, r * 2.2f)
-    drawFeltRoundRect(Color(0xFFEDE1CC), Offset(at.x - plate.width / 2, at.y - plate.height / 2), plate, r * 0.4f)
-    val lever = Size(r * 0.8f, r * 1.1f)
-    val y = at.y + (0.5f - flip) * r * 0.9f - lever.height / 2
-    drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.15f), Offset(at.x - lever.width / 2, y + r * 0.12f), lever, CornerRadius(r * 0.3f))
-    drawFeltRoundRect(lerp(Color(0xFFB9AE9C), Color(0xFF5DAE6B), flip), Offset(at.x - lever.width / 2, y), lever, r * 0.3f)
+    val slot = Size(r * 1.05f, r * 2.3f)
+    drawSlot(at - Offset(slot.width / 2, slot.height / 2), slot)
+    drawPart("sw_lever", at + Offset(0f, (0.5f - flip) * r * 1.0f), r * 1.5f, lit(lerp(leverOff, leverOn, flip)))
 }
 
 internal const val LIGHTS = 6
 internal val lightColors = listOf(
     Color(0xFFE2553F), Color(0xFFF08A3C), Color(0xFFF2C14B), Color(0xFF8CC269), Color(0xFF4FAE9C), Color(0xFF5B9BD5),
 )
+
+private val lightTints = lightColors.map(::lit)
+private val dimTint = lit(Color(0xFFD5C8B4))
+private val sliderTint = lit(Color(0xFFE2553F))
+private val knobTint = lit(Color(0xFF8E84D8))
 
 @Composable
 private fun LightSlider(panel: PanelState) {
@@ -257,33 +307,23 @@ private fun LightSlider(panel: PanelState) {
         val bottom = size.height * 0.88f
         val trackX = size.width * 0.3f
         val track = Size(size.width * 0.12f, bottom - top)
-        drawFeltRoundRect(Color(0xFFE4D6BF), Offset(trackX - track.width / 2, top), track, track.width / 2)
+        drawSlot(Offset(trackX - track.width / 2, top), track)
         val knobY = bottom - panel.slide * (bottom - top)
-        drawFeltRoundRect(Color(0xFFF2C14B), Offset(trackX - track.width / 2, knobY), Size(track.width, bottom - knobY), track.width / 2)
-        drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.15f), size.width * 0.13f, Offset(trackX, knobY + 6f))
-        drawFeltCircle(Color(0xFFE2553F), size.width * 0.13f, Offset(trackX, knobY))
+        drawRoundRect(Color(0xFFF2C14B), Offset(trackX - track.width * 0.32f, knobY), Size(track.width * 0.64f, (bottom - track.width * 0.18f - knobY).coerceAtLeast(0f)), CornerRadius(track.width / 2))
+        drawPart("sw_button", Offset(trackX, knobY), size.width * 0.32f, sliderTint)
         val lightX = size.width * 0.7f
         val step = (bottom - top) / LIGHTS
         repeat(LIGHTS) { i ->
             val c = Offset(lightX, bottom - step * (i + 0.5f))
             val on = i < panel.lit
             val r = step * 0.36f * (1f + pops[i].value * 0.25f)
-            if (on) drawCircle(lightColors[i].copy(alpha = 0.3f), r * 1.6f, c)
-            drawFeltCircle(if (on) lightColors[i] else Color(0xFFE4D6BF), r, c)
+            if (on) drawCircle(Brush.radialGradient(listOf(lightColors[i].copy(alpha = 0.55f), Color.Transparent), c, r * 2.1f), r * 2.1f, c)
+            drawPart("sw_star", c, r * 2.5f, if (on) lightTints[i] else dimTint, shadow = if (on) 0.2f else 0.35f)
         }
     }
 }
 
-internal fun DrawScope.drawFan(fanAt: Offset, blade: Float, spin: Float) {
-    rotate(spin, fanAt) {
-        listOf(Color(0xFF5B9BD5), Color(0xFF8CC269), Color(0xFFF2C14B), Color(0xFFE07AA0)).forEachIndexed { i, c ->
-            val a = Math.toRadians(i * 90.0)
-            val tip = Offset(fanAt.x + (cos(a) * blade).toFloat(), fanAt.y + (sin(a) * blade).toFloat())
-            drawFeltCircle(c, blade * 0.42f, Offset((fanAt.x + tip.x) / 2f + (cos(a) * blade * 0.1f).toFloat(), (fanAt.y + tip.y) / 2f + (sin(a) * blade * 0.1f).toFloat()))
-        }
-    }
-    drawFeltCircle(Color(0xFFEDE1CC), blade * 0.22f, fanAt)
-}
+internal fun DrawScope.drawFan(fanAt: Offset, blade: Float, spin: Float) = drawPart("sw_pinwheel", fanAt, blade * 2.5f, light = null, turn = spin)
 
 @Composable
 private fun FanKnob(panel: PanelState) {
@@ -342,19 +382,23 @@ private fun FanKnob(panel: PanelState) {
             val on = k * 30f <= panel.knob
             drawCircle(if (on) Color(0xFF5DAE6B) else Color(0xFFD8C7AE), kr * 0.09f, Offset(knobAt.x + (cos(a) * kr * 1.32f).toFloat(), knobAt.y + (sin(a) * kr * 1.32f).toFloat()))
         }
-        drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.15f), kr, knobAt + Offset(0f, 6f))
-        drawFeltCircle(Color(0xFF7D79C9), kr, knobAt)
+        drawPart("sw_knob", knobAt, kr * 2f, knobTint, turn = panel.knob - KNOB_TURN / 2 + 90f)
         val pointer = Math.toRadians(135.0 + panel.knob)
-        drawLine(Color.White, knobAt, Offset(knobAt.x + (cos(pointer) * kr * 0.75f).toFloat(), knobAt.y + (sin(pointer) * kr * 0.75f).toFloat()), kr * 0.18f, androidx.compose.ui.graphics.StrokeCap.Round)
+        drawLine(Color.White, Offset(knobAt.x + (cos(pointer) * kr * 0.45f).toFloat(), knobAt.y + (sin(pointer) * kr * 0.45f).toFloat()), Offset(knobAt.x + (cos(pointer) * kr * 0.8f).toFloat(), knobAt.y + (sin(pointer) * kr * 0.8f).toFloat()), kr * 0.14f, androidx.compose.ui.graphics.StrokeCap.Round)
     }
 }
 
 private val mixButtons = listOf(Color(0xFFE2553F), Color(0xFFF2C94C), Color(0xFF4A86C8))
 
+private const val RAINBOW_RINGS = 4
+private val rainbow = lightColors + lightColors.first()
+private val mixTints = mixButtons.map(::lit)
+private val mixTintsOff = mixButtons.map { lit(lerp(it, Color.White, 0.22f)) }
+
 internal fun mix(on: List<Boolean>): Color {
     val (r, y, b) = on
     return when {
-        r && y && b -> Color(0xFF8A6A4A)
+        r && y && b -> Color(0xFFFFF6D8)
         r && y -> Color(0xFFF08A3C)
         y && b -> Color(0xFF5FAE5A)
         r && b -> Color(0xFF8E5BB8)
@@ -393,16 +437,16 @@ private fun ColourMixer(panel: PanelState) {
     ) {
         val bulbAt = Offset(center.x, size.height * 0.3f - bulbHop.value * size.height * 0.04f)
         val r = size.minDimension * 0.2f
-        if (on.any { it }) drawCircle(bulb.copy(alpha = 0.3f), r * 1.7f, bulbAt)
-        drawFeltCircle(bulb, r, bulbAt)
-        drawCircle(Color.White.copy(alpha = 0.5f), r * 0.22f, Offset(bulbAt.x - r * 0.35f, bulbAt.y - r * 0.35f))
+        if (on.all { it }) {
+            val rainbowRing = Brush.sweepGradient(rainbow, bulbAt)
+            repeat(RAINBOW_RINGS) { ring -> drawCircle(rainbowRing, r * (1.55f + ring * 0.22f), bulbAt, alpha = 0.5f - ring * 0.11f) }
+        } else if (on.any { it }) drawCircle(Brush.radialGradient(listOf(bulb.copy(alpha = 0.6f), Color.Transparent), bulbAt, r * 2.3f), r * 2.3f, bulbAt)
+        drawPart("sw_bulb", bulbAt, r * 2.7f, lit(bulb))
         mixButtons.forEachIndexed { i, c ->
             val at = Offset(size.width * (i + 0.5f) / 3f, size.height * 0.76f)
-            val br = size.width / 3f * 0.34f * (1f + pops[i].value * 0.15f)
-            drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.15f), br, at + Offset(0f, if (on[i]) 2f else 7f))
-            drawFeltCircle(if (on[i]) c else lerp(c, Color.White, 0.3f), br, at + Offset(0f, if (on[i]) 4f else 0f))
-            if (!on[i]) drawCircle(lerp(c, Color.Black, 0.25f), br, at, style = androidx.compose.ui.graphics.drawscope.Stroke(br * 0.08f))
-            if (on[i]) drawCircle(Color.White.copy(alpha = 0.8f), br * 0.2f, at + Offset(0f, 4f))
+            val br = size.width / 3f * 0.375f * (1f + pops[i].value * 0.15f)
+            drawPart("sw_button", at + Offset(0f, if (on[i]) br * 0.1f else 0f), br * if (on[i]) 2.08f else 2.2f, if (on[i]) mixTints[i] else mixTintsOff[i], shadow = if (on[i]) 0.15f else 0.5f)
+            if (on[i]) drawCircle(Color.White.copy(alpha = 0.7f), br * 0.16f, at + Offset(0f, br * 0.1f))
         }
     }
 }
