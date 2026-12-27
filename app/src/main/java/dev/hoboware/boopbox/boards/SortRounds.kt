@@ -2,9 +2,12 @@ package dev.hoboware.boopbox.boards
 
 import androidx.compose.ui.graphics.Color
 import dev.hoboware.boopbox.play.Climb
+import dev.hoboware.boopbox.ui.lit
 import kotlin.random.Random
 
-internal class Paint(val name: String, val color: Color)
+internal class Paint(val name: String, val color: Color) {
+    val tint by lazy { lit(color) }
+}
 
 private val red = Paint("red", Color(0xFFE2553F))
 private val blue = Paint("blue", Color(0xFF5B9BD5))
@@ -37,6 +40,7 @@ internal enum class Family(val sample: String) {
 }
 
 internal sealed interface Mark {
+    data class Toy(val kind: String, val paint: Paint) : Mark
     data class Blob(val shape: SortShape, val paint: Paint) : Mark
     data class Outline(val shape: SortShape) : Mark
     data class Picture(val name: String) : Mark
@@ -46,7 +50,7 @@ internal class Thing(val bin: Int, val mark: Mark, val words: List<String>)
 
 internal class Bin(val paint: Paint?, val mark: Mark?)
 
-internal enum class SortRule { BALLS, COLOUR_OF_THINGS, FAMILY, SHAPE, COLOUR_AND_SHAPE, COLOUR_OF_SHAPES }
+internal enum class SortRule { TOYS, COLOUR_OF_THINGS, FAMILY, SHAPE, COLOUR_AND_SHAPE, COLOUR_OF_SHAPES }
 
 internal class SortRound(val rule: SortRule, val bins: List<Bin>, val things: List<Thing>)
 
@@ -71,7 +75,7 @@ internal val thingsByFamily: Map<Family, List<Named>> = mapOf(
 private val rulesThatChange = listOf(SortRule.COLOUR_OF_SHAPES, SortRule.SHAPE, SortRule.FAMILY)
 
 internal fun sortRule(level: Int, last: SortRule?, rng: Random): SortRule = when {
-    level <= Climb.SORT.classicTop -> SortRule.BALLS
+    level <= Climb.SORT.classicTop -> SortRule.TOYS
     level == 6 -> SortRule.COLOUR_OF_THINGS
     level == 7 -> SortRule.FAMILY
     level == 8 -> SortRule.SHAPE
@@ -82,18 +86,24 @@ internal fun sortRule(level: Int, last: SortRule?, rng: Random): SortRule = when
 private fun blob(bin: Int, shape: SortShape, paint: Paint) =
     Thing(bin, Mark.Blob(shape, paint), listOf("color_${paint.name}", shape.word))
 
+internal val tidyToys = listOf("ball", "block", "car", "bear", "boat", "hat").map { "tidy_$it" }
+
+internal fun toyKinds(level: Int): Int = level.coerceIn(1, tidyToys.size)
+
 private fun named(bin: Int, it: Named) = Thing(bin, Mark.Picture(it.picture), listOf(it.word))
 
 internal fun sortRound(level: Int, last: SortRule?, rng: Random): SortRound {
     val rule = sortRule(level, last, rng)
     return when (rule) {
-        SortRule.BALLS -> {
-            val (colours, balls) = sortCounts(level)
+        SortRule.TOYS -> {
+            val (colours, toys) = sortCounts(level)
             val paints = sortPalette(level).shuffled(rng).take(colours)
-            SortRound(rule, paints.map { Bin(it, null) }, List(balls) { i ->
+            val kinds = tidyToys.shuffled(rng).take(toyKinds(level))
+            SortRound(rule, paints.map { Bin(it, null) }, List(toys) { i ->
                 val paint = paints[i % colours]
-                Thing(i % colours, Mark.Blob(SortShape.CIRCLE, paint), listOf("color_${paint.name}"))
-            })
+                val kind = kinds[(i / colours + i % colours) % kinds.size]
+                Thing(i % colours, Mark.Toy(kind, paint), listOf("color_${paint.name}"))
+            }.shuffled(rng))
         }
         SortRule.COLOUR_OF_THINGS -> {
             val paints = thingsByColour.keys.shuffled(rng)

@@ -9,6 +9,14 @@ import dev.hoboware.boopbox.boards.thingsByColour
 import dev.hoboware.boopbox.boards.thingsByFamily
 import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Language
+import dev.hoboware.boopbox.boards.basketRows
+import dev.hoboware.boopbox.boards.nearRow
+import dev.hoboware.boopbox.boards.tidyToys
+import dev.hoboware.boopbox.boards.toyFloor
+import dev.hoboware.boopbox.boards.toyHomes
+import dev.hoboware.boopbox.play.Places
+import dev.hoboware.boopbox.ui.Look
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -73,13 +81,13 @@ class SortBoardTest {
     }
 
     @Test
-    fun todaysLevelsStillSortPlainBallsByColour() {
+    fun theFirstLevelsSortToysByColour() {
         (1..5).forEach { level ->
             val round = sortRound(level, last = null, rng = Random(level))
-            assertEquals(SortRule.BALLS, round.rule)
+            assertEquals(SortRule.TOYS, round.rule)
             assertEquals(sortCounts(level), round.bins.size to round.things.size)
             round.things.forEach { thing ->
-                val paint = (thing.mark as Mark.Blob).paint
+                val paint = (thing.mark as Mark.Toy).paint
                 assertEquals(round.bins[thing.bin].paint, paint)
                 assertEquals(listOf("color_${paint.name}"), thing.words)
             }
@@ -89,7 +97,7 @@ class SortBoardTest {
     @Test
     fun toddlersSortByOneRuleOnly() {
         val rules = (1..Climb.SORT.toddlerTop).map { sortRound(it, last = null, rng = Random(it)).rule }.toSet()
-        assertEquals(setOf(SortRule.BALLS, SortRule.COLOUR_OF_THINGS, SortRule.FAMILY), rules)
+        assertEquals(setOf(SortRule.TOYS, SortRule.COLOUR_OF_THINGS, SortRule.FAMILY), rules)
     }
 
     @Test
@@ -130,6 +138,46 @@ class SortBoardTest {
         (thingsByColour.values + thingsByFamily.values).flatten().forEach { thing ->
             assertTrue(thing.picture, File(assets, "img/${thing.picture}.webp").exists())
             Language.entries.forEach { assertTrue("${it.id} ${thing.word}", File(assets.voiceDir(it), "${thing.word}.ogg").exists()) }
+        }
+    }
+
+    @Test
+    fun levelOneSortsOneKindOfToyAndLaterLevelsMixThem() {
+        repeat(20) { seed ->
+            fun kinds(level: Int) = sortRound(level, last = null, rng = Random(seed)).things.map { (it.mark as Mark.Toy).kind }.toSet()
+            assertEquals(1, kinds(1).size)
+            assertTrue(kinds(5).size >= 4)
+        }
+    }
+
+    @Test
+    fun everyToyStandsOnTheFloorClearOfTheOthers() {
+        (1..Climb.SORT.top).forEach { level ->
+            repeat(20) { seed ->
+                val round = sortRound(level, last = null, rng = Random(seed))
+                val size = toyFloor(round.things.size).size
+                val homes = toyHomes(round.things.size, nearRow(round.bins.size), Random(seed))
+                homes.forEach { assertTrue("level $level $it", it.x - size / 2 >= 0f && it.x + size / 2 <= 1f && it.y in 0.38f..0.74f) }
+                homes.forEachIndexed { i, a ->
+                    homes.drop(i + 1).forEach { b -> assertTrue("level $level", abs(a.x - b.x) > size * 0.8f || abs(a.y - b.y) > 0.08f) }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun manyBasketsStandInTwoRows() {
+        assertEquals(listOf(4), basketRows(4))
+        assertEquals(listOf(2, 3), basketRows(5))
+        assertEquals(listOf(3, 3), basketRows(6))
+    }
+
+    @Test
+    fun everyToyAndThePlayroomAreDrawnInEveryTheme() {
+        Look.entries.forEach { look ->
+            val folder = if (look == Look.FELT) "img" else "img/${look.id}"
+            (tidyToys + "tidy_basket" + "tidy_basket_front").forEach { assertTrue("$it ${look.id}", File(assets, "$folder/$it.webp").exists()) }
+            assertTrue(look.id, File(assets, Places.file("tidy_floor", look.id)).exists())
         }
     }
 }
