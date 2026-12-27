@@ -3,7 +3,6 @@ package dev.hoboware.boopbox
 import dev.hoboware.boopbox.boards.Board
 import dev.hoboware.boopbox.boards.boardsFor
 import dev.hoboware.boopbox.boards.countables
-import dev.hoboware.boopbox.boards.emojis
 import dev.hoboware.boopbox.play.Age
 import dev.hoboware.boopbox.play.Speech
 import dev.hoboware.boopbox.play.Language
@@ -33,10 +32,6 @@ class AssetsTest {
     @Test
     fun everyTypewriterKeyHasItsSounds() {
         Language.EN.letters.forEach { assertTrue("letter ${it.key}", File(assets, "voice/letter_${it.key}.ogg").exists()) }
-        emojis.forEach {
-            assertTrue(it.word, File(assets, "voice/emoji_${it.word}.ogg").exists())
-            assertTrue(it.effect, File(assets, "sound/${it.effect}.ogg").exists())
-        }
     }
 
     @Test

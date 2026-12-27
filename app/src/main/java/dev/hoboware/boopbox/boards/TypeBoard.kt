@@ -59,21 +59,6 @@ import dev.hoboware.boopbox.play.Language
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-internal class EmojiKey(val glyph: String, val word: String, val effect: String)
-
-internal val emojis = listOf(
-    EmojiKey("🐶", "dog", "call_dog"), EmojiKey("🐱", "cat", "call_cat"), EmojiKey("🐰", "bunny", "pop_3"),
-    EmojiKey("🐻", "bear", "drum_low"), EmojiKey("🐸", "frog", "call_frog"), EmojiKey("🦁", "lion", "call_lion"),
-    EmojiKey("🐷", "pig", "call_pig"), EmojiKey("🐮", "cow", "call_cow"), EmojiKey("🐥", "chick", "call_chick"),
-    EmojiKey("🐟", "fish", "blow"), EmojiKey("🦋", "butterfly", "swish"), EmojiKey("🐞", "ladybug", "pop_1"),
-    EmojiKey("🌈", "rainbow", "chime"), EmojiKey("⭐", "star", "chime"), EmojiKey("🌙", "moon", "swish"),
-    EmojiKey("☀️", "sun", "chime"), EmojiKey("🌸", "flower", "plink_8"), EmojiKey("❄️", "snowflake", "plink_10"),
-    EmojiKey("🍎", "apple", "pop_2"), EmojiKey("🍌", "banana", "pop_4"), EmojiKey("🍓", "strawberry", "pop_1"),
-    EmojiKey("🎈", "balloon", "pop_4"), EmojiKey("🚗", "car", "zip"), EmojiKey("🚂", "train", "whoosh"),
-    EmojiKey("❤️", "heart", "heart"), EmojiKey("😀", "smile", "chime"), EmojiKey("😴", "sleepy", "swish"),
-    EmojiKey("😮", "wow", "plink_5"), EmojiKey("🥳", "party", "popcorn_1"), EmojiKey("🎵", "music", "xylo_5"),
-)
-
 private val keyColors = listOf(
     Color(0xFFE2553F), Color(0xFFEE9A3A), Color(0xFFE9BE3B), Color(0xFF6BA96B),
     Color(0xFF3FA8A0), Color(0xFF5B9BD5), Color(0xFF8E6CC0), Color(0xFFE07AA0),
@@ -128,28 +113,33 @@ private class Glyph(val text: String, val picture: String?, val color: Color) {
     val pop = Animatable(0f)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TypeBoard() {
+    val prefs = LocalToys.current.prefs
+    if (prefs.emojiKeys) EmojiChat(onLetters = { prefs.updateEmojiKeys(false) }) else LetterKeys(onEmojis = { prefs.updateEmojiKeys(true) })
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LetterKeys(onEmojis: () -> Unit) {
     val toys = LocalToys.current
     val scope = rememberCoroutineScope()
     val glyphs = remember { mutableStateListOf<Glyph>() }
-    var page by remember { mutableIntStateOf(0) }
     val paperWiggle = remember { Animatable(0f) }
     val climber = rememberClimber(Climb.TYPE)
     var card by remember { mutableStateOf<TypeCard?>(null) }
     var typed by remember { mutableIntStateOf(0) }
     var misses by remember { mutableIntStateOf(0) }
     var cheering by remember { mutableStateOf(false) }
-    val invite = rememberInvite(enabled = climber.level > 1, ready = { page == 0 && !cheering }) {
+    val invite = rememberInvite(enabled = climber.level > 1, ready = { !cheering }) {
         card = typeCard(climber.level, Language.of(toys.prefs.language), toys.prefs.childName, card?.word, Random)
         typed = 0
         misses = 0
         glyphs.clear()
     }
-    val shownCard = card?.takeIf { page == 0 && (invite.open || cheering) }
+    val shownCard = card?.takeIf { (invite.open || cheering) }
 
-    fun type(text: String, picture: String?, color: Color, feel: Feel) {
+    fun type(text: String, picture: String?, color: Color) {
         if (glyphs.size >= PAGE_SIZE) {
             glyphs.clear()
             scope.wiggle(paperWiggle)
@@ -158,7 +148,7 @@ fun TypeBoard() {
         glyphs.add(glyph)
         scope.launch { glyph.pop.animateTo(1f, Bouncy) }
         toys.sounds.play("tok", volume = 0.5f, rate = 0.9f + (glyphs.size % 4) * 0.08f)
-        toys.buzz.play(feel)
+        toys.buzz.play(Feel.TAP)
         if (glyphs.size == PAGE_SIZE && climber.level == 1) climber.finish(Outcome.GOOD)
     }
 
@@ -204,34 +194,22 @@ fun TypeBoard() {
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Tab(if (Language.current == Language.RU) "АБВ" else "ABC", page == 0, Modifier.weight(1f)) { page = 0; toys.buzz.play(Feel.TAP) }
-            Tab("😀", page == 1, Modifier.weight(1f)) { page = 1; toys.buzz.play(Feel.TAP) }
+            Tab(if (Language.current == Language.RU) "АБВ" else "ABC", true, Modifier.weight(1f)) { toys.buzz.play(Feel.TAP) }
+            Tab("😀", false, Modifier.weight(1f)) { toys.buzz.play(Feel.TAP); onEmojis() }
         }
         Spacer(Modifier.height(8.dp))
         val letters = Language.of(toys.prefs.language).letters
-        val keys = if (page == 0) letters.map { it.glyph } else emojis.map { it.glyph }
+        val keys = letters.map { it.glyph }
         val glowing = shownCard?.takeIf { it.glows }?.keys?.getOrNull(typed)
         keys.chunked(6).forEachIndexed { row, six ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 six.forEachIndexed { col, key ->
                     val color = keyColors[(row * 6 + col) % keyColors.size]
-                    Key(key, color, isLetter = page == 0, glow = page == 0 && key == glowing) {
-                        if (page == 0) {
-                            val letter = letters.first { it.glyph == key }
-                            val asked = card?.takeIf { invite.open || cheering }
-                            if (asked == null) type(key, letter.picture, color, Feel.TAP) else pressOnCard(asked, key)
-                            toys.sounds.say("letter_${letter.key}")
-                        } else {
-                            type(key, null, color, Feel.POP)
-                            val emoji = emojis.first { it.glyph == key }
-                            if (emoji.effect.startsWith("call_")) {
-                                toys.sounds.call(emoji.effect, volume = 0.8f)
-                                toys.sounds.say("emoji_${emoji.word}", interrupt = true, afterMs = toys.sounds.lengthOf(emoji.effect) + 150)
-                            } else {
-                                toys.sounds.play(emoji.effect, volume = 0.6f)
-                                toys.sounds.say("emoji_${emoji.word}", afterMs = 120)
-                            }
-                        }
+                    Key(key, color, glow = key == glowing) {
+                        val letter = letters.first { it.glyph == key }
+                        val asked = card?.takeIf { invite.open || cheering }
+                        if (asked == null) type(key, letter.picture, color) else pressOnCard(asked, key)
+                        toys.sounds.say("letter_${letter.key}")
                     }
                 }
                 repeat(6 - six.size) { Box(Modifier.size(54.dp)) }
@@ -272,24 +250,20 @@ private fun GlyphView(glyph: Glyph) {
         },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (glyph.picture == null) {
-            BasicText(glyph.text, style = TextStyle(fontSize = 72.sp))
-        } else {
-            BasicText(glyph.text, style = rounded(88.sp, glyph.color))
-            BasicText(glyph.picture, style = TextStyle(fontSize = 34.sp))
-        }
+        BasicText(glyph.text, style = rounded(88.sp, glyph.color))
+        glyph.picture?.let { BasicText(it, style = TextStyle(fontSize = 34.sp)) }
     }
 }
 
 @Composable
-private fun Key(text: String, color: Color, isLetter: Boolean, glow: Boolean, onPress: () -> Unit) {
+private fun Key(text: String, color: Color, glow: Boolean, onPress: () -> Unit) {
     val wiggle = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     Box(
         Modifier
             .size(54.dp)
             .graphicsLayer { rotationZ = wiggle.value * 10f }
-            .drawBehind { drawFeltCircle(if (isLetter) color else Color(0xFFFFF8EC), size.minDimension / 2f, center) }
+            .drawBehind { drawFeltCircle(color, size.minDimension / 2f, center) }
             .onEachDown(text) {
                 scope.wiggle(wiggle)
                 onPress()
@@ -297,7 +271,7 @@ private fun Key(text: String, color: Color, isLetter: Boolean, glow: Boolean, on
         contentAlignment = Alignment.Center,
     ) {
         if (glow) KeyGlow()
-        if (isLetter) BasicText(text, style = rounded(28.sp, Color.White)) else BasicText(text, style = TextStyle(fontSize = 28.sp))
+        BasicText(text, style = rounded(28.sp, Color.White))
     }
 }
 
