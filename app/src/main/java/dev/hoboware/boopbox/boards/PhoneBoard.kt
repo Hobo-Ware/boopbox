@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import dev.hoboware.boopbox.ui.Palette
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.geometry.Rect
+import dev.hoboware.boopbox.ui.lit
+import dev.hoboware.boopbox.ui.drawStretched
+import dev.hoboware.boopbox.ui.Scene
 import dev.hoboware.boopbox.play.rememberClimber
 import dev.hoboware.boopbox.play.Outcome
 import dev.hoboware.boopbox.play.Climb
@@ -35,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -47,8 +51,6 @@ import androidx.compose.ui.unit.sp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.ui.drawFeltCircle
-import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rounded
@@ -182,81 +184,85 @@ fun PhoneBoard() {
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.fillMaxWidth().weight(1f).onEachDown {
-                if (call == Call.TALKING) {
-                    toys.sounds.call("call_$caller", volume = 0.8f)
-                    toys.buzz.play(Feel.animal(caller))
-                } else if (call == Call.IDLE && !answered) {
-                    dial()
-                } else {
-                    toys.buzz.play(Feel.SOFT)
+    Scene("tidy_floor") {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.fillMaxWidth().weight(1f).onEachDown {
+                    if (call == Call.TALKING) {
+                        toys.sounds.call("call_$caller", volume = 0.8f)
+                        toys.buzz.play(Feel.animal(caller))
+                    } else if (call == Call.IDLE && !answered) {
+                        dial()
+                    } else {
+                        toys.buzz.play(Feel.SOFT)
+                    }
+                    scope.wiggle(ring)
+                },
+            ) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val phone = Art["phone"] ?: return@Canvas
+                    val a = appear.value
+                    val away = maxOf(a, aside.value)
+                    val phoneAt = Offset(center.x - away * size.width * 0.28f, center.y + size.height * 0.08f)
+                    rotate(ring.value * 9f, phoneAt) { drawSprite(phone, phoneAt, size.minDimension * (0.85f - away * 0.38f)) }
+                    if (a > 0.01f) {
+                        val animal = Art[caller] ?: return@Canvas
+                        val spot = Offset(center.x + size.width * 0.17f, center.y)
+                        drawCircle(Color(0xFFFFF8EE).copy(alpha = a), size.minDimension * 0.44f * a, spot)
+                        drawCircle(Color(0xFF6BA96B).copy(alpha = a * 0.6f), size.minDimension * 0.44f * a, spot, style = Stroke(4.dp.toPx()))
+                        rotate(ring.value * 6f, spot) { drawSprite(animal, spot, size.minDimension * 0.7f * a, shadow = false) }
+                    }
                 }
-                scope.wiggle(ring)
-            },
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val phone = Art["phone"] ?: return@Canvas
-                val a = appear.value
-                val away = maxOf(a, aside.value)
-                val phoneAt = Offset(center.x - away * size.width * 0.28f, center.y + away * size.height * 0.08f)
-                rotate(ring.value * 9f, phoneAt) { drawSprite(phone, phoneAt, size.minDimension * (0.85f - away * 0.38f)) }
-                if (a > 0.01f) {
-                    val animal = Art[caller] ?: return@Canvas
-                    val spot = Offset(center.x + size.width * 0.17f, center.y)
-                    drawCircle(Color(0xFFFFF8EE).copy(alpha = a), size.minDimension * 0.44f * a, spot)
-                    drawCircle(Color(0xFF6BA96B).copy(alpha = a * 0.6f), size.minDimension * 0.44f * a, spot, style = Stroke(4.dp.toPx()))
-                    rotate(ring.value * 6f, spot) { drawSprite(animal, spot, size.minDimension * 0.7f * a, shadow = false) }
+                card?.takeIf { showCard && call != Call.TALKING }?.let {
+                    NumberCard(it, pressed = step, covered = covered, modifier = Modifier.align(Alignment.CenterEnd))
                 }
             }
-            card?.takeIf { showCard && call != Call.TALKING }?.let {
-                NumberCard(it, pressed = step, covered = covered, modifier = Modifier.align(Alignment.CenterEnd))
+            Row(Modifier.height(60.dp).background(displayCream.copy(alpha = if (dialled.isEmpty()) 0f else 0.92f), RoundedCornerShape(30.dp)).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                dialled.forEach { d ->
+                    key(dialled.size, d) { DialledDigit(d) }
+                }
             }
-        }
-        Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            dialled.forEach { d ->
-                key(dialled.size, d) { DialledDigit(d) }
-            }
-        }
-        (0 until 3).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                (1..3).forEach { col ->
-                    val digit = row * 3 + col
-                    Box(
-                        Modifier.size(104.dp).onEachDown {
-                            lastDigit = digit
-                            if (call == Call.IDLE) {
-                                if (dialled.size >= MAX_DIALLED) dialled.clear()
-                                dialled.add(digit)
+            (0 until 3).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    (1..3).forEach { col ->
+                        val digit = row * 3 + col
+                        Box(
+                            Modifier.size(104.dp).onEachDown {
+                                lastDigit = digit
+                                if (call == Call.IDLE) {
+                                    if (dialled.size >= MAX_DIALLED) dialled.clear()
+                                    dialled.add(digit)
+                                }
+                                toys.sounds.play("key_$digit", volume = 0.7f)
+                                toys.sounds.say("n$digit")
+                                toys.buzz.play(Feel.TAP)
+                                scope.wiggle(keyWiggles[digit - 1])
+                                judge(digit)
+                            },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = keyWiggles[digit - 1].value * 10f }) {
+                                val button = Art["sw_button"] ?: return@Canvas
+                                drawStretched(button, Rect(center, size.minDimension * 0.47f), keyTints[digit - 1])
                             }
-                            toys.sounds.play("key_$digit", volume = 0.7f)
-                            toys.sounds.say("n$digit")
-                            toys.buzz.play(Feel.TAP)
-                            scope.wiggle(keyWiggles[digit - 1])
-                            judge(digit)
-                        },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = keyWiggles[digit - 1].value * 10f }) {
-                            val r = size.minDimension * 0.46f
-                            drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.12f), r, center + Offset(0f, 5f))
-                            drawFeltCircle(keyColors[digit - 1], r, center)
-                            drawCircle(Color.White.copy(alpha = 0.5f), r - 6.dp.toPx(), center, style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
+                            BasicText(digit.toString(), style = rounded(44.sp, Color.White))
                         }
-                        BasicText(digit.toString(), style = rounded(44.sp, Color.White))
                     }
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            CallButton(Color(0xFF5DAE6B), tilt = 0f) { if (!answered) dial() else toys.buzz.play(Feel.SOFT) }
-            CallButton(Color(0xFFE2553F), tilt = 135f) { hangUp() }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                CallButton(answerTint, tilt = 225f) { if (!answered) dial() else toys.buzz.play(Feel.SOFT) }
+                CallButton(hangUpTint, tilt = 0f) { hangUp() }
+            }
         }
     }
 }
 
 private const val MAX_DIALLED = 6
+private val displayCream = Color(0xFFFFFBF2)
+private val keyTints = keyColors.map(::lit)
+private val answerTint = lit(Color(0xFF5DAE6B))
+private val hangUpTint = lit(Color(0xFFE2553F))
 
 @Composable
 private fun DialledDigit(digit: Int) {
@@ -265,19 +271,17 @@ private fun DialledDigit(digit: Int) {
     BasicText(
         digit.toString(),
         Modifier.padding(horizontal = 6.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value; translationY = (1f - pop.value) * 30f },
-        style = rounded(46.sp, keyColors[digit - 1]),
+        style = rounded(50.sp, keyColors[digit - 1]),
     )
 }
 
 @Composable
-private fun CallButton(color: Color, tilt: Float, onPress: () -> Unit) {
+private fun CallButton(light: ColorFilter?, tilt: Float, onPress: () -> Unit) {
     Box(Modifier.size(width = 150.dp, height = 96.dp).onEachDown { onPress() }) {
         Canvas(Modifier.fillMaxSize()) {
             val r = size.height * 0.46f
-            val tl = Offset(center.x - size.width * 0.46f, center.y - r)
-            val sz = Size(size.width * 0.92f, r * 2)
-            drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.12f), tl + Offset(0f, 5f), sz, androidx.compose.ui.geometry.CornerRadius(r))
-            drawFeltRoundRect(color, tl, sz, r)
+            val plate = Art["sw_plate"] ?: return@Canvas
+            drawStretched(plate, Rect(center.x - size.width * 0.46f, center.y - r, center.x + size.width * 0.46f, center.y + r), light)
             rotate(tilt, center) {
                 val s = r * 0.62f
                 val handset = Path().apply {

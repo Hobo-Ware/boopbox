@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import kotlin.random.Random
 import androidx.compose.foundation.Canvas
@@ -35,14 +36,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
-import dev.hoboware.boopbox.ui.drawSprite
-import dev.hoboware.boopbox.ui.hop
+import dev.hoboware.boopbox.ui.Pose
+import dev.hoboware.boopbox.ui.Scene
+import dev.hoboware.boopbox.ui.drawStanding
+import dev.hoboware.boopbox.ui.hopPose
+import dev.hoboware.boopbox.ui.spriteSize
+import dev.hoboware.boopbox.ui.wobbleOffset
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.wiggle
 
@@ -71,6 +74,7 @@ internal fun swappedPair(order: List<Int>, first: Int, second: Int) = order.toMu
 
 internal const val TOUCHES_PER_SWAP = 4
 private const val NEXT_ANIMALS_MS = 1_800L
+private const val HOP_MS = 620
 private val shadowInk = Color(0xFF4A5A48)
 
 @Composable
@@ -88,10 +92,13 @@ fun AnimalsBoard() {
             played++
         }
     }
-    key(played) {
-        when (round.game) {
-            AnimalGame.TOUCH, AnimalGame.SWAP, AnimalGame.SHADOWS -> AnimalGrid(round, ::next)
-            AnimalGame.MUMS -> MumsAndBabies(round, ::next)
+    val inForest = round.game == AnimalGame.SHADOWS
+    Scene(if (inForest) "peek_forest" else "peek_farm", cutTop = if (inForest) 0f else FARM_SKY) {
+        key(played) {
+            when (round.game) {
+                AnimalGame.TOUCH, AnimalGame.SWAP, AnimalGame.SHADOWS -> AnimalGrid(round, ::next)
+                AnimalGame.MUMS -> MumsAndBabies(round, ::next)
+            }
         }
     }
 }
@@ -124,8 +131,11 @@ private fun AnimalGrid(round: AnimalRound, onDone: (Outcome) -> Unit) {
 
     fun touch(i: Int) {
         val animal = animals[i]
-        floaters[i].burst(Offset(cell.width / 2f, cell.height * 0.45f), Color(0xFFE88AA0), FloaterKind.HEART)
-        scope.hop(hops[i])
+        floaters[i].burst(Offset(cell.width / 2f, cell.height * 0.14f), Color(0xFFE88AA0), FloaterKind.HEART)
+        scope.launch {
+            hops[i].snapTo(0f)
+            hops[i].animateTo(1f, tween(HOP_MS, easing = LinearEasing))
+        }
         scope.wiggle(wiggles[i])
         toys.sounds.call("call_$animal")
         toys.sounds.say("animal_$animal", afterMs = toys.sounds.lengthOf("call_$animal") + 180)
@@ -159,13 +169,10 @@ private fun AnimalGrid(round: AnimalRound, onDone: (Outcome) -> Unit) {
                                 drawHole(image, at, size.minDimension * 0.92f, shadowInk, 0.85f)
                                 return@Canvas
                             }
-                            val squash = 1f + wiggles[i].value * 0.06f
-                            scale(1f / squash, squash, Offset(at.x, at.y + size.height * 0.4f)) {
-                                rotate(wiggles[i].value * 8f, at) {
-                                    drawSprite(image, at, size.minDimension * 0.92f, lift = hops[i].value * 0.9f)
-                                }
-                            }
-                            drawFloaters(floaters[i], size.minDimension * 0.25f)
+                            val box = size.minDimension * 0.96f
+                            val hop = hopPose(hops[i].value, 0.3f)
+                            drawStanding(image, at + Offset(0f, spriteSize(image, box).height / 2), box, Pose(lift = hop.lift, squash = hop.squash, tilt = wobbleOffset(wiggles[i].value, 7f, 16f)))
+                            drawFloaters(floaters[i], size.minDimension * 0.34f)
                         }
                     }
                 }

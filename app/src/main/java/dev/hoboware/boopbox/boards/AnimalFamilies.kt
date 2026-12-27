@@ -27,7 +27,9 @@ import dev.hoboware.boopbox.ui.Fingers
 import dev.hoboware.boopbox.ui.FloaterKind
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.drawHole
-import dev.hoboware.boopbox.ui.drawSprite
+import dev.hoboware.boopbox.ui.Pose
+import dev.hoboware.boopbox.ui.drawStanding
+import dev.hoboware.boopbox.ui.spriteSize
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.keptInside
 import dev.hoboware.boopbox.ui.rememberFloaters
@@ -154,14 +156,15 @@ internal fun MumsAndBabies(round: AnimalRound, onDone: (Outcome) -> Unit) {
         mums.forEach { mum ->
             val image = Art[mum.animal] ?: return@forEach
             rotate(mum.wiggle.value * 8f, mum.at) {
-                if (round.outlined && !mum.found) drawHole(image, mum.at, mumBox, mumInk, 0.85f) else drawSprite(image, mum.at, mumBox)
+                if (round.outlined && !mum.found) drawHole(image, mum.at, mumBox, mumInk, 0.85f) else drawStanding(image, mum.at + Offset(0f, spriteSize(image, mumBox).height / 2), mumBox)
             }
         }
         babies.sortedBy { it.lift.value }.forEach { baby ->
             val image = Art[baby.picture] ?: return@forEach
             val p = baby.at.value
             rotate(baby.wiggle.value * 10f, p) {
-                drawSprite(image, p, size.width * BABY_SHARE * (1f + baby.lift.value * 0.12f), lift = baby.lift.value * 0.4f)
+                val box = size.width * BABY_SHARE * (1f + baby.lift.value * 0.12f)
+                drawStanding(image, p + Offset(0f, spriteSize(image, box).height / 2), box, Pose(lift = baby.lift.value * 0.1f))
             }
         }
         drawFloaters(floaters, size.width * 0.09f)

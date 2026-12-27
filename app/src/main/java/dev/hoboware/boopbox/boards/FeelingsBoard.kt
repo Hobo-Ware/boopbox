@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import dev.hoboware.boopbox.play.rememberClimber
+import dev.hoboware.boopbox.ui.Scene
 import dev.hoboware.boopbox.play.Outcome
 import dev.hoboware.boopbox.play.Climb
 import kotlinx.coroutines.delay
@@ -186,7 +187,7 @@ internal fun DrawScope.drawMouth(f: Face, c: Offset, d: Float) {
         if (f.tongue > 0f) {
             drawOval(
                 Color(0xFFF08080).copy(alpha = f.tongue),
-                Offset(m.x - w * 0.45f, bottom - d * 0.02f),
+                Offset(m.x - w * 0.45f, (m.y + bottom) / 2f - d * 0.015f),
                 Size(w * 0.9f, d * 0.09f * f.tongue),
             )
         }
@@ -206,10 +207,12 @@ fun FeelingsBoard() {
             played++
         }
     }
-    key(played) {
-        when (feelGame(level)) {
-            FeelGame.TOUCH, FeelGame.MOVING, FeelGame.COPY -> FaceGrid(feelGame(level), facesFor(level), ::next)
-            FeelGame.BUILD -> FaceBuilder(::next)
+    Scene("peek_forest") {
+        key(played) {
+            when (feelGame(level)) {
+                FeelGame.TOUCH, FeelGame.MOVING, FeelGame.COPY -> FaceGrid(feelGame(level), facesFor(level), ::next)
+                FeelGame.BUILD -> FaceBuilder(::next)
+            }
         }
     }
 }
@@ -313,7 +316,7 @@ private fun FaceGrid(game: FeelGame, faces: List<Feeling>, onDone: (Outcome) -> 
                     Box(Modifier.weight(1f).fillMaxSize().onSizeChanged { cell = it }.onEachDown(i) { touch(i) }) {
                         Canvas(Modifier.fillMaxSize()) {
                             val base = Art["facebase"] ?: return@Canvas
-                            val d = size.minDimension * 0.88f
+                            val d = size.minDimension * 0.88f * (1f + wiggles[i].value * 0.14f)
                             val at = center + glide[i].value
                             rotate(wiggles[i].value * 10f, at) {
                                 drawSprite(base, at, d, shadow = true)

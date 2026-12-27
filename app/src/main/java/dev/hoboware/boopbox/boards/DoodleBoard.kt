@@ -331,18 +331,18 @@ private fun MagicPage(page: PaintPage, onDone: () -> Unit) {
         version
         val whole = Rect(Offset.Zero, size)
         val box = box()
-        drawFilling(backdrop, whole, light = pale)
+        drawFilling(backdrop, whole, cutTop = page.cutTop, light = pale)
         friends.forEach { friend -> if (friend.colour.value < 1f) Art[friend.picture]?.let { drawStanding(it, footOf(friend), box, light = pale, shadow = 0.12f) } }
         if (bloom.value < 1f) {
             drawIntoCanvas { canvas ->
                 canvas.saveLayer(whole, layer)
                 drawImage(painted, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()))
-                drawFilling(backdrop, whole, blend = BlendMode.SrcIn)
+                drawFilling(backdrop, whole, cutTop = page.cutTop, blend = BlendMode.SrcIn)
                 friends.forEach { friend -> if (friend.colour.value < 1f) Art[friend.picture]?.let { drawStanding(it, footOf(friend), box, shadow = 0f, blend = BlendMode.SrcAtop) } }
                 canvas.restore()
             }
         }
-        if (bloom.value > 0f) drawFilling(backdrop, whole, alpha = bloom.value)
+        if (bloom.value > 0f) drawFilling(backdrop, whole, cutTop = page.cutTop, alpha = bloom.value)
         friends.forEach { friend ->
             if (friend.colour.value > 0f) Art[friend.picture]?.let { drawStanding(it, footOf(friend), box, hopPose(friend.hop.value, 0.3f), alpha = friend.colour.value) }
         }

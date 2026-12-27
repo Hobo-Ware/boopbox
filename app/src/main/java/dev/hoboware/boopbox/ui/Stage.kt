@@ -105,18 +105,38 @@ internal fun DrawScope.drawStanding(
 
 internal fun lit(light: Color): ColorFilter? = if (light == Color.White) null else ColorFilter.tint(light, BlendMode.Modulate)
 
-internal fun DrawScope.drawFilling(image: ImageBitmap, into: Rect, alpha: Float = 1f, light: ColorFilter? = null, blend: BlendMode = BlendMode.SrcOver) {
-    val scale = maxOf(into.width / image.width, into.height / image.height)
+internal fun DrawScope.drawFilling(
+    image: ImageBitmap,
+    into: Rect,
+    alpha: Float = 1f,
+    light: ColorFilter? = null,
+    blend: BlendMode = BlendMode.SrcOver,
+    cutTop: Float = 0f,
+) {
+    val cut = image.height * cutTop
+    val tall = image.height - cut
+    val scale = maxOf(into.width / image.width, into.height / tall)
     val shown = Size(into.width / scale, into.height / scale)
     drawImage(
         image,
-        srcOffset = IntOffset(((image.width - shown.width) / 2).roundToInt(), ((image.height - shown.height) / 2).roundToInt()),
+        srcOffset = IntOffset(((image.width - shown.width) / 2).roundToInt(), (cut + (tall - shown.height) / 2).roundToInt()),
         srcSize = IntSize(shown.width.roundToInt().coerceAtMost(image.width), shown.height.roundToInt().coerceAtMost(image.height)),
         dstOffset = IntOffset(into.left.roundToInt(), into.top.roundToInt()),
         dstSize = IntSize(into.width.roundToInt(), into.height.roundToInt()),
         alpha = alpha,
         colorFilter = light,
         blendMode = blend,
+        filterQuality = FilterQuality.Medium,
+    )
+}
+
+internal fun DrawScope.drawStretched(image: ImageBitmap, into: Rect, light: ColorFilter?, shadow: Float = 0.42f) {
+    if (shadow > 0f) drawSoftShadow(into.center + Offset(0f, into.height * 0.06f), into.width * 1.12f, into.height * 1.12f, shadow)
+    drawImage(
+        image,
+        dstOffset = IntOffset(into.left.roundToInt(), into.top.roundToInt()),
+        dstSize = IntSize(into.width.roundToInt(), into.height.roundToInt()),
+        colorFilter = light,
         filterQuality = FilterQuality.Medium,
     )
 }

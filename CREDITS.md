@@ -330,6 +330,8 @@ Eight pictures per theme for the switches and the xylophone, drawn on 2026-12-27
 | `sw_pinwheel` | one toy pinwheel windmill seen straight from the front, only the round wheel with four big rounded blades in red, yellow, green and blue around a small round cream centre, no stick, no face, no eyes |
 | `music_bar` | one single long toy xylophone bar, a wide flat horizontal rounded rectangle plank about four times wider than tall, seen straight from the front, one small round grey metal screw near each end, plain bright yellow all over, single colour, no letters, no numbers, no face, no eyes |
 
+The fishing net (`net`) was redrawn for every theme on 2026-12-27 with the same steps, seed 3, and its mesh made see-through: one toy fishing net standing upright, a big round bright red hoop at the top with a shallow white mesh net bag inside the hoop, one long thick wooden handle pointing straight down from the hoop, seen from the front, the whole net and handle visible, no face, no eyes
+
 ## Stickers
 
 The 252 pictures in `app/src/main/assets/sticker/` were drawn on 2026-12-27 for the emoji keyboard, with the same model and background removal as above, at 640 by 640. Seeds 3 and 11 were drawn and the better one kept by eye. The white edge is added by a script. They look the same in every theme. The emojis on the keys are the phone's own font and are not shipped.
