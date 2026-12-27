@@ -10,6 +10,10 @@ import dev.hoboware.boopbox.boards.thingsByFamily
 import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Language
 import dev.hoboware.boopbox.boards.basketRows
+import androidx.compose.ui.geometry.Offset
+import dev.hoboware.boopbox.boards.farRow
+import dev.hoboware.boopbox.boards.basketPlaces
+import dev.hoboware.boopbox.boards.basketAt
 import dev.hoboware.boopbox.boards.nearRow
 import dev.hoboware.boopbox.boards.tidyToys
 import dev.hoboware.boopbox.boards.toyFloor
@@ -156,8 +160,8 @@ class SortBoardTest {
             repeat(20) { seed ->
                 val round = sortRound(level, last = null, rng = Random(seed))
                 val size = toyFloor(round.things.size).size
-                val homes = toyHomes(round.things.size, nearRow(round.bins.size), Random(seed))
-                homes.forEach { assertTrue("level $level $it", it.x - size / 2 >= 0f && it.x + size / 2 <= 1f && it.y in 0.38f..0.74f) }
+                val homes = toyHomes(round.things.size, farRow(round.bins.size), nearRow(round.bins.size), Random(seed))
+                homes.forEach { assertTrue("level $level $it", it.x - size / 2 >= 0f && it.x + size / 2 <= 1f && it.y in 0.34f..0.74f) }
                 homes.forEachIndexed { i, a ->
                     homes.drop(i + 1).forEach { b -> assertTrue("level $level", abs(a.x - b.x) > size * 0.8f || abs(a.y - b.y) > 0.08f) }
                 }
@@ -178,6 +182,37 @@ class SortBoardTest {
             val folder = if (look == Look.FELT) "img" else "img/${look.id}"
             (tidyToys + "tidy_basket" + "tidy_basket_front").forEach { assertTrue("$it ${look.id}", File(assets, "$folder/$it.webp").exists()) }
             assertTrue(look.id, File(assets, Places.file("tidy_floor", look.id)).exists())
+        }
+    }
+
+    @Test
+    fun aToyDroppedOnABasketGoesIntoThatBasket() {
+        (2..6).forEach { count ->
+            val baskets = basketPlaces(count, w = 720f, h = 1360f)
+            baskets.forEachIndexed { k, basket ->
+                listOf(0f, 0.25f, 0.5f, 0.75f, 0.95f).forEach { down ->
+                    listOf(0.2f, 0.5f, 0.8f).forEach { across ->
+                        val at = Offset(basket.left + basket.width * across, basket.top + basket.height * down)
+                        assertEquals("$count baskets, $k at $across $down", k, basketAt(at, baskets, reach = 62f))
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aToyHeldJustAboveALowerBasketGoesIntoTheLowerOne() {
+        val baskets = basketPlaces(6, w = 720f, h = 1360f)
+        (3..5).forEach { k -> assertEquals(k, basketAt(baskets[k].topCenter - Offset(0f, 30f), baskets, reach = 62f)) }
+    }
+
+    @Test
+    fun theTwoRowsOfBasketsNeverTouchEachOtherOrTheToys() {
+        listOf(5, 6).forEach { count ->
+            val baskets = basketPlaces(count, w = 720f, h = 1360f)
+            val upper = basketRows(count).first()
+            assertTrue(baskets.take(upper).maxOf { it.bottom } + 50f < baskets.drop(upper).minOf { it.top })
+            assertTrue(nearRow(count) * 1360f + 20f < baskets.minOf { it.top })
         }
     }
 }
