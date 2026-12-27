@@ -6,7 +6,7 @@ Plug it in once, and the phone becomes one thing: big buttons to press, numbers
 that talk, animals that make noises and switches to flip. No calls, no browser,
 no ads, no notifications, no way out for small fingers.
 
-![Five boopbox boards: counting ladybugs, animal friends, peekaboo, a xylophone and a pretend phone](docs/screens.webp)
+![Five boopbox boards: counting ladybugs, animal friends, finger paint, a xylophone and colour sort](docs/screens.webp)
 
 See it on the website: [boopbox.hoboware.dev](https://boopbox.hoboware.dev).
 
