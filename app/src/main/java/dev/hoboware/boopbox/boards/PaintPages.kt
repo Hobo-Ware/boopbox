@@ -3,10 +3,12 @@ package dev.hoboware.boopbox.boards
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 
-internal class PaintPage(val place: String, val friends: List<String>)
+internal const val FARM_SKY = 0.31f
+
+internal class PaintPage(val place: String, val friends: List<String>, val cutTop: Float = 0f)
 
 internal val paintPages = listOf(
-    PaintPage("peek_farm", listOf("cow", "horse", "sheep", "pig", "duck")),
+    PaintPage("peek_farm", listOf("cow", "horse", "sheep", "pig", "duck"), cutTop = FARM_SKY),
     PaintPage("count_fish", listOf("duck", "fish_red", "turtle", "fish_yellow", "frog")),
     PaintPage("peek_forest", listOf("owl", "bear", "rabbit", "fox", "frog")),
     PaintPage("count_ladybug", listOf("butterfly", "ladybug", "bee", "caterpillar", "snail")),

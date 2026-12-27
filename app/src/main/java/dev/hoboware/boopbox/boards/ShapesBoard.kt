@@ -1,6 +1,10 @@
 package dev.hoboware.boopbox.boards
 
 import dev.hoboware.boopbox.ui.rememberFloaters
+import androidx.compose.ui.geometry.Rect
+import dev.hoboware.boopbox.ui.lit
+import dev.hoboware.boopbox.ui.drawStretched
+import dev.hoboware.boopbox.ui.Scene
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.drawHole
 import dev.hoboware.boopbox.ui.FloaterKind
@@ -38,7 +42,6 @@ import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.Outcome
 import dev.hoboware.boopbox.play.rememberClimber
 import dev.hoboware.boopbox.ui.Fingers
-import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawSprite
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.keptInside
@@ -226,37 +229,41 @@ fun ShapesBoard() {
             }
         }
     }
-    Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(pieces, handler)) {
-        val box = size.width * boxShare
-        val tray = Color(0xFF9DBBD8)
-        drawFeltRoundRect(tray, Offset(size.width * 0.02f, size.height * 0.01f), Size(size.width * 0.96f, size.height * 0.46f), size.width * 0.08f, 0.6f)
-        pieces.forEach { piece ->
-            val image = Art[piece.toy.picture] ?: return@forEach
-            val hole = piece.hole ?: return@forEach
-            val holeBox = box * piece.scale
-            rotate(piece.holeAngle.toFloat(), hole) {
-                scale(piece.toy.widthScale, 1f, hole) {
-                    if (level.outlines) {
-                        drawOutlineHole(image, hole, holeBox, Color(0xFF3D5A78).copy(alpha = 0.75f).compositeOver(tray), tray)
-                    } else {
-                        drawHole(image, hole, holeBox, Color(0xFF3D5A78), 0.55f)
+    Scene("tidy_floor") {
+        Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(pieces, handler)) {
+            val box = size.width * boxShare
+            Art["sw_plate"]?.let { drawStretched(it, Rect(Offset(size.width * 0.02f, size.height * 0.01f), Size(size.width * 0.96f, size.height * 0.46f)), trayTint) }
+            pieces.forEach { piece ->
+                val image = Art[piece.toy.picture] ?: return@forEach
+                val hole = piece.hole ?: return@forEach
+                val holeBox = box * piece.scale
+                rotate(piece.holeAngle.toFloat(), hole) {
+                    scale(piece.toy.widthScale, 1f, hole) {
+                        if (level.outlines) {
+                            drawOutlineHole(image, hole, holeBox, holeInk.copy(alpha = 0.75f).compositeOver(tray), tray)
+                        } else {
+                            drawHole(image, hole, holeBox, holeInk, 0.62f)
+                        }
                     }
                 }
             }
-        }
-        pieces.sortedBy { it.lift.value }.forEach { piece ->
-            val image = Art[piece.toy.picture] ?: return@forEach
-            val p = piece.at.value
-            rotate(piece.turn.value + piece.wiggle.value * 12f, p) {
-                scale(piece.toy.widthScale, 1f, p) {
-                    drawSprite(image, p, box * piece.scale * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
+            pieces.sortedBy { it.lift.value }.forEach { piece ->
+                val image = Art[piece.toy.picture] ?: return@forEach
+                val p = piece.at.value
+                rotate(piece.turn.value + piece.wiggle.value * 12f, p) {
+                    scale(piece.toy.widthScale, 1f, p) {
+                        drawSprite(image, p, box * piece.scale * (1f + piece.lift.value * 0.12f), lift = piece.lift.value * 0.4f, shadow = !piece.placed || piece.lift.value > 0f)
+                    }
                 }
             }
+            drawFloaters(floaters, box * 0.45f)
         }
-        drawFloaters(floaters, box * 0.45f)
     }
 }
 
+private val tray = Color(0xFFF6D9A6)
+private val holeInk = Color(0xFF7A4E2C)
+private val trayTint = lit(tray)
 private const val OUTLINE_STEPS = 16
 private const val SMALL_SHAPE = 0.6f
 

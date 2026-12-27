@@ -22,12 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
@@ -39,6 +36,10 @@ import dev.hoboware.boopbox.play.Outcome
 import dev.hoboware.boopbox.play.rememberClimber
 import dev.hoboware.boopbox.ui.FloaterKind
 import dev.hoboware.boopbox.ui.Fingers
+import dev.hoboware.boopbox.ui.Pose
+import dev.hoboware.boopbox.ui.Scene
+import dev.hoboware.boopbox.ui.drawStanding
+import dev.hoboware.boopbox.ui.lit
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.drawSprite
@@ -316,66 +317,48 @@ fun FishBoard() {
         }
     }
 
-    Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(handler, handler)) {
-        if (area.width == 0) return@Canvas
-        drawRipples(w, h, bowls[0].y - bowlBox * 0.5f, bob)
-        splashes.forEach { drawSplash(it.at, it.grow.value, fishBox) }
-        Art["fishbowl"]?.let { picture -> bowls.forEach { drawSprite(picture, it, bowlBox) } }
-        if (swimming.bowls > 1) {
-            bowls.forEachIndexed { i, at ->
-                drawFeltRoundRect(bowlOwners[i].paint, Offset(at.x - bowlBox * 0.4f, at.y + bowlBox * 0.36f), Size(bowlBox * 0.8f, bowlBox * 0.14f), bowlBox * 0.07f)
-            }
-        }
-        fish.filter { !it.inNet }.forEach { f ->
-            val picture = Art[f.color.picture] ?: Art["fish"] ?: return@forEach
-            val t = f.fly.value
-            val paddle = if (f.inBowl) Offset(sin(swim * 2f + f.seed) * bowlBox * 0.03f, -sin(f.hop.value * Math.PI.toFloat()) * bowlBox * 0.22f) else Offset.Zero
-            val resting = (if (f.inBowl) slotAt(f.bowl, f.slot) else home(f)) + paddle
-            val p = if (f.fly.isRunning) {
-                val line = f.from + (f.to - f.from) * t
-                Offset(line.x, line.y - sin(t * Math.PI.toFloat()) * unit * 0.22f)
-            } else resting
-            val size = if (f.inBowl && !f.fly.isRunning) fishInBowl else if (f.fly.isRunning) fishBox * (if (f.inBowl) 1f - 0.5f * t else 0.5f + 0.5f * t) else fishBox
-            val sway = if (f.fly.isRunning) 0f else sin(bob + f.seed)
-            val swimmingRight = if (f.inBowl) cos(swim * 2f + f.seed) > 0f else cos(swim * f.lap + f.seed) > 0f
-            if (!f.inBowl && !f.fly.isRunning) drawBubbles(p, size, bob, f.seed)
-            scale(if (swimmingRight) -1f else 1f, 1f, p) {
-                rotate(sway * 6f + if (f.fly.isRunning) t * 30f else 0f, p) {
-                    drawSprite(picture, Offset(p.x, p.y + sway * unit * 0.01f), size, shadow = !f.inBowl)
+    Scene("count_fish") {
+        Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }.fingers(handler, handler)) {
+            if (area.width == 0) return@Canvas
+            splashes.forEach { drawSplash(it.at, it.grow.value, fishBox) }
+            Art["fishbowl"]?.let { picture -> bowls.forEach { drawSprite(picture, it, bowlBox) } }
+            if (swimming.bowls > 1) {
+                bowls.forEachIndexed { i, at ->
+                    drawFeltRoundRect(bowlOwners[i].paint, Offset(at.x - bowlBox * 0.4f, at.y + bowlBox * 0.36f), Size(bowlBox * 0.8f, bowlBox * 0.14f), bowlBox * 0.07f)
                 }
             }
-        }
-        if (swimming.weeds) weedSpots.forEach { (x, y) -> drawWeed(Offset(w * x, h * y), fishBox * 1.5f, bob) }
-        net?.let { at ->
-            Art["net"]?.let {
-                val middle = Offset(at.x, at.y - fishBox * NET_LENGTH / 2f)
-                rotate(180f, middle) { drawSprite(it, middle, fishBox * NET_LENGTH, shadow = false) }
+            fish.filter { !it.inNet }.forEach { f ->
+                val picture = Art[f.color.picture] ?: Art["fish"] ?: return@forEach
+                val t = f.fly.value
+                val paddle = if (f.inBowl) Offset(sin(swim * 2f + f.seed) * bowlBox * 0.03f, -sin(f.hop.value * Math.PI.toFloat()) * bowlBox * 0.22f) else Offset.Zero
+                val resting = (if (f.inBowl) slotAt(f.bowl, f.slot) else home(f)) + paddle
+                val p = if (f.fly.isRunning) {
+                    val line = f.from + (f.to - f.from) * t
+                    Offset(line.x, line.y - sin(t * Math.PI.toFloat()) * unit * 0.22f)
+                } else resting
+                val size = if (f.inBowl && !f.fly.isRunning) fishInBowl else if (f.fly.isRunning) fishBox * (if (f.inBowl) 1f - 0.5f * t else 0.5f + 0.5f * t) else fishBox
+                val sway = if (f.fly.isRunning) 0f else sin(bob + f.seed)
+                val swimmingRight = if (f.inBowl) cos(swim * 2f + f.seed) > 0f else cos(swim * f.lap + f.seed) > 0f
+                if (!f.inBowl && !f.fly.isRunning) drawBubbles(p, size, bob, f.seed)
+                scale(if (swimmingRight) -1f else 1f, 1f, p) {
+                    rotate(sway * 6f + if (f.fly.isRunning) t * 30f else 0f, p) {
+                        drawSprite(picture, Offset(p.x, p.y + sway * unit * 0.01f), size, shadow = !f.inBowl)
+                    }
+                }
             }
-            carried()?.let { f ->
-                val picture = Art[f.color.picture] ?: Art["fish"] ?: return@let
-                val head = netHead(at)
-                rotate(-60f + sin(bob * 4f) * 12f, head) { drawSprite(picture, head, fishBox * 0.75f, shadow = false) }
+            if (swimming.weeds) weedSpots.forEach { (x, y) -> drawWeed(Offset(w * x, h * y), fishBox * 1.5f, bob) }
+            net?.let { at ->
+                Art["net"]?.let {
+                    drawSprite(it, Offset(at.x, at.y - fishBox * NET_LENGTH * (0.5f - NET_GRIP)), fishBox * NET_LENGTH, shadow = false)
+                }
+                carried()?.let { f ->
+                    val picture = Art[f.color.picture] ?: Art["fish"] ?: return@let
+                    val head = netHead(at)
+                    rotate(-60f + sin(bob * 4f) * 12f, head) { drawSprite(picture, head, fishBox * 0.75f, shadow = false) }
+                }
             }
+            drawFloaters(floaters, fishBox * 0.3f)
         }
-        drawFloaters(floaters, fishBox * 0.3f)
-    }
-}
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRipples(w: Float, h: Float, bottom: Float, bob: Float) {
-    val ink = Color.White.copy(alpha = 0.35f)
-    val stroke = Stroke(w * 0.006f, cap = StrokeCap.Round)
-    repeat(5) { row ->
-        val y = bottom * (0.12f + row * 0.2f)
-        val path = Path()
-        var x = w * (0.08f + (row % 2) * 0.3f)
-        val len = w * 0.12f
-        path.moveTo(x, y)
-        x += len
-        path.quadraticTo(x - len / 2, y - h * 0.008f * (1f + sin(bob + row)), x, y)
-        drawPath(path, ink, style = stroke)
-        val x2 = w * (0.62f - (row % 2) * 0.2f)
-        val path2 = Path().apply { moveTo(x2, y + h * 0.04f); quadraticTo(x2 + len / 2, y + h * 0.04f - h * 0.008f * (1f + sin(bob - row)), x2 + len, y + h * 0.04f) }
-        drawPath(path2, ink, style = stroke)
     }
 }
 
@@ -391,21 +374,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSplash(at: Offs
     }
 }
 
-private val unitWeed = listOf(0f to 1f, -0.26f to 0.72f, 0.26f to 0.8f).map { (x, tall) ->
-    Path().apply {
-        moveTo(x, 0f)
-        cubicTo(x - 0.22f, -tall * 0.3f, x + 0.22f, -tall * 0.65f, x, -tall)
-    }
-}
-
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWeed(foot: Offset, tall: Float, bob: Float) {
-    rotate(sin(bob + foot.x) * 4f, foot) {
-        translate(foot.x, foot.y) {
-            scale(tall, tall, Offset.Zero) {
-                unitWeed.forEach { drawPath(it, weedGreen, style = weedStroke) }
-            }
-        }
-    }
+    val plant = Art["fern"] ?: return
+    drawStanding(plant, foot, tall, Pose(tilt = sin(bob + foot.x) * 4f), light = underWater, shadow = 0.3f)
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBubbles(fish: Offset, box: Float, bob: Float, seed: Float) {
@@ -416,9 +387,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBubbles(fish: O
     }
 }
 
-private val weedGreen = Color(0xFF3F8A5A)
-private val weedStroke = Stroke(0.19f, cap = StrokeCap.Round)
+private val underWater = lit(Color(0xFFB9E3D8))
 private val weedSpots = listOf(0.22f to 0.3f, 0.76f to 0.4f, 0.4f to 0.64f)
 private const val DART = 0.28f
-private const val NET_LENGTH = 1.9f
-private const val NET_REACH = 0.95f
+private const val NET_LENGTH = 2.3f
+private const val NET_GRIP = 0.3f
+private const val NET_REACH = (0.79f - NET_GRIP) * NET_LENGTH
