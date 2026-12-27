@@ -84,5 +84,8 @@ Also:
   `PeekPlaces.kt` are the references.
 - A backdrop never shows the thing being counted or hunted: no apples painted
   in the apple tree.
+- Stickers for the emoji keyboard are in `assets/sticker/<friend>_<thing>.webp`,
+  one look for every theme, loaded on demand by `play/Stickers.kt`. Both halves
+  of the name must be emojis in `boards/Emojis.kt`.
 - Every shipped asset is ours or CC0 and is listed in `CREDITS.md`.
 - All assets together stay under the 60 MB budget in `AssetsTest`.
