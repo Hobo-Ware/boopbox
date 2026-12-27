@@ -109,6 +109,12 @@ class Prefs(context: Context) {
         levelEdits++
     }
 
+    fun nextTurn(game: String): Int {
+        val turn = store.getInt("turn_$game", 0)
+        store.edit().putInt("turn_$game", turn + 1).apply()
+        return turn
+    }
+
     fun toggleBoard(id: String) {
         hiddenBoards = if (id in hiddenBoards) hiddenBoards - id else hiddenBoards + id
         store.edit().putStringSet(KEY_HIDDEN, hiddenBoards).apply()
