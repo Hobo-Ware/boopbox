@@ -63,7 +63,6 @@ import dev.hoboware.boopbox.ui.wobbleOffset
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -97,8 +96,9 @@ internal fun toyFloor(toys: Int): ToyFloor = when {
 }
 
 private const val FAR_ROW = 0.40f
+private const val FAR_ROW_BY_TWO_SHELVES = 0.36f
 private const val NEAR_ROW = 0.72f
-private const val NEAR_ROW_BY_TWO_SHELVES = 0.64f
+private const val NEAR_ROW_BY_TWO_SHELVES = 0.61f
 private const val BASKETS_IN_ROW = 4
 
 internal fun basketRows(baskets: Int): List<Int> =
@@ -106,7 +106,9 @@ internal fun basketRows(baskets: Int): List<Int> =
 
 internal fun nearRow(baskets: Int): Float = if (baskets <= BASKETS_IN_ROW) NEAR_ROW else NEAR_ROW_BY_TWO_SHELVES
 
-internal fun toyHomes(toys: Int, near: Float, rng: Random): List<Offset> {
+internal fun farRow(baskets: Int): Float = if (baskets <= BASKETS_IN_ROW) FAR_ROW else FAR_ROW_BY_TWO_SHELVES
+
+internal fun toyHomes(toys: Int, far: Float, near: Float, rng: Random): List<Offset> {
     val floor = toyFloor(toys)
     val across = 1f / floor.columns
     return List(toys) { i ->
@@ -115,9 +117,29 @@ internal fun toyHomes(toys: Int, near: Float, rng: Random): List<Offset> {
         val lean = if (floor.columns < 4) (row % 2 - 0.5f) * 0.08f else 0f
         val x = 0.5f + (i % floor.columns - (inRow - 1) / 2f) * across + lean + (rng.nextFloat() - 0.5f) * 0.03f
         val half = floor.size / 2 + 0.01f
-        Offset(x.coerceIn(half, 1f - half), lerp(FAR_ROW, near, row / (floor.rows - 1f)) + (rng.nextFloat() - 0.5f) * 0.016f)
+        Offset(x.coerceIn(half, 1f - half), lerp(far, near, row / (floor.rows - 1f)) + (rng.nextFloat() - 0.5f) * 0.016f)
     }
 }
+
+private const val ROW_GAP = 0.36f
+private const val OPENING = 0.35f
+
+internal fun basketPlaces(baskets: Int, w: Float, h: Float): List<Rect> {
+    val rows = basketRows(baskets)
+    return List(baskets) { k ->
+        val row = if (k < rows.first()) 0 else 1
+        val slot = w / rows[row]
+        val wide = min(slot * 0.95f, w * if (rows.size == 1) WIDEST_BASKET else WIDEST_OF_TWO_ROWS)
+        val tall = wide * BASKET_HEIGHT
+        val left = slot * (k - row * rows.first()) + (slot - wide) / 2
+        val bottom = h * 0.985f - (rows.lastIndex - row) * tall * (1f + ROW_GAP)
+        Rect(left, bottom - tall, left + wide, bottom)
+    }
+}
+
+internal fun basketAt(at: Offset, baskets: List<Rect>, reach: Float): Int? =
+    baskets.indices.filter { baskets[it].inflate(reach).contains(at) }
+        .minByOrNull { k -> (baskets[k].let { Offset(it.center.x, it.top + it.height * OPENING) } - at).getDistance() }
 
 private class Toy(val thing: Thing, val home: Offset) {
     val bin get() = thing.bin
@@ -245,7 +267,7 @@ fun SortBoard() {
     val box = w * toyFloor(sorting.things.size).size
     val things = remember(round, area) {
         if (area == IntSize.Zero) emptyList()
-        else toyHomes(sorting.things.size, nearRow(bins.size), Random).mapIndexed { i, home -> Toy(sorting.things[i], Offset(home.x * w, home.y * h)) }
+        else toyHomes(sorting.things.size, farRow(bins.size), nearRow(bins.size), Random).mapIndexed { i, home -> Toy(sorting.things[i], Offset(home.x * w, home.y * h)) }
     }
 
     LaunchedEffect(things, place != null) {
@@ -259,21 +281,13 @@ fun SortBoard() {
         }
     }
 
-    fun basket(k: Int): Rect {
-        val rows = basketRows(bins.size)
-        val row = if (k < rows.first()) 0 else 1
-        val inRow = rows[row]
-        val slot = w / inRow
-        val bw = min(slot * 0.95f, w * if (rows.size == 1) WIDEST_BASKET else WIDEST_OF_TWO_ROWS)
-        val left = slot * (k - row * rows.first()) + (slot - bw) / 2
-        val bottom = h * 0.985f - (rows.lastIndex - row) * bw * BASKET_HEIGHT * 0.78f
-        return Rect(left, bottom - bw * BASKET_HEIGHT, left + bw, bottom)
-    }
+    val places = remember(bins.size, area) { basketPlaces(bins.size, w, h) }
+
+    fun basket(k: Int): Rect = places[k]
 
     fun middleOf(toy: Toy) = toy.at.value - Offset(0f, box / 2)
 
-    fun basketUnder(toy: Toy) =
-        bins.indices.filter { basket(it).inflate(box * 0.4f).contains(middleOf(toy)) }.minByOrNull { abs(basket(it).center.x - toy.at.value.x) }
+    fun basketUnder(toy: Toy) = basketAt(middleOf(toy), places, reach = box * 0.4f)
 
     fun hop(toy: Toy) = scope.launch {
         toy.hop.snapTo(0f)
@@ -366,7 +380,7 @@ fun SortBoard() {
                 toy.bin -> putAway(toy)
                 null -> {
                     val moved = (toy.at.value - toy.home).getDistance() > box * 0.1f
-                    val floor = toy.at.value.y.coerceIn(h * (FAR_ROW - 0.03f), h * (nearRow(bins.size) + 0.02f))
+                    val floor = toy.at.value.y.coerceIn(h * (farRow(bins.size) - 0.03f), h * (nearRow(bins.size) + 0.02f))
                     if (moved) scope.launch { toy.at.animateTo(Offset(toy.at.value.x, floor), settle) } else hop(toy)
                 }
                 else -> missed(toy, target)
