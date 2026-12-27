@@ -315,6 +315,21 @@ Seven pictures per theme for the colour sort game, drawn on 2026-12-27 with the 
 | `tidy_boat` | one chunky toy sailing boat with one sail seen from the side, plain bright yellow all over, single colour, no face, no eyes |
 | `tidy_hat` | one cosy knitted bobble hat with a round pompom on top, plain bright yellow all over, single colour, no face, no eyes |
 
+## Switch parts and the xylophone bar
+
+Eight pictures per theme for the switches and the xylophone, drawn on 2026-12-27 the same way as the toys above, turned light grey and tinted in the app. The pinwheel keeps its colours. Seed 21, except the knob and the pinwheel (3) and the paper button and bulb (3).
+
+| picture | prompt |
+|---|---|
+| `sw_knob` | one round chunky toy dial knob seen straight from the front, perfectly round, with one thick raised ridge across the middle as a handle standing upright, plain bright yellow all over, single colour, no numbers, no face, no eyes |
+| `sw_button` | one big round domed toy push button seen straight from the front, perfectly round, plain bright yellow all over, single colour, no letters, no face, no eyes |
+| `sw_lever` | one chunky toy light switch lever, a thick upright rounded rectangle paddle seen straight from the front, plain bright yellow all over, single colour, no letters, no face, no eyes |
+| `sw_plate` | one flat square toy board panel with softly rounded corners seen straight from the front, completely blank and empty, plain bright yellow all over, single colour, no holes, no letters, no face, no eyes |
+| `sw_bulb` | one big round toy light bulb standing upright on its short grey screw base seen from the front, plain bright yellow glass, no face, no eyes |
+| `sw_star` | one puffy rounded five pointed toy star seen straight from the front, plain bright yellow all over, single colour, no face, no eyes |
+| `sw_pinwheel` | one toy pinwheel windmill seen straight from the front, only the round wheel with four big rounded blades in red, yellow, green and blue around a small round cream centre, no stick, no face, no eyes |
+| `music_bar` | one single long toy xylophone bar, a wide flat horizontal rounded rectangle plank about four times wider than tall, seen straight from the front, one small round grey metal screw near each end, plain bright yellow all over, single colour, no letters, no numbers, no face, no eyes |
+
 ## Stickers
 
 The 252 pictures in `app/src/main/assets/sticker/` were drawn on 2026-12-27 for the emoji keyboard, with the same model and background removal as above, at 640 by 640. Seeds 3 and 11 were drawn and the better one kept by eye. The white edge is added by a script. They look the same in every theme. The emojis on the keys are the phone's own font and are not shipped.

@@ -5,6 +5,25 @@ import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.FloaterKind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.IntOffset
+import dev.hoboware.boopbox.play.Art
+import dev.hoboware.boopbox.play.rememberPlace
+import dev.hoboware.boopbox.ui.BAR_SPACE
+import dev.hoboware.boopbox.ui.LocalLook
+import dev.hoboware.boopbox.ui.Pose
+import dev.hoboware.boopbox.ui.drawFilling
+import dev.hoboware.boopbox.ui.drawSoftShadow
+import dev.hoboware.boopbox.ui.drawStanding
+import dev.hoboware.boopbox.ui.hopPose
+import dev.hoboware.boopbox.ui.lit
+import dev.hoboware.boopbox.ui.underTheBar
+import kotlin.math.roundToInt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -25,10 +44,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.layout.onSizeChanged
@@ -37,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.ui.Fingers
-import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.fingers
 import dev.hoboware.boopbox.ui.wiggle
 import kotlin.math.abs
@@ -50,6 +66,8 @@ internal val barColors = listOf(
     Color(0xFFE2553F), Color(0xFFF08A3C), Color(0xFFF2C14B), Color(0xFF8CC269),
     Color(0xFF4FAE9C), Color(0xFF5B9BD5), Color(0xFF7D79C9), Color(0xFFB36BB3),
 )
+
+internal val band = listOf("elephant", "cow", "lion", "pig", "dog", "cat", "frog", "chick")
 
 internal enum class TuneGame { FREE, FOLLOW, COPY }
 
@@ -99,7 +117,16 @@ internal fun tuneOutcome(plan: TunePlan, tune: List<Int>, misses: Int) = when (p
 }
 
 private const val NOTE_GAP_MS = 650L
-private const val HINT_GLOW = 2.2f
+private const val HINT_GLOW = 1f
+private const val STAGE = "peek_forest"
+private const val DANCE_MS = 520
+private const val WAVE_GAP_MS = 70L
+
+private class Dancer {
+    val hop = Animatable(0f)
+    val lean = Animatable(0f)
+    var side = 1f
+}
 
 @Composable
 fun MusicBoard() {
@@ -108,6 +135,9 @@ fun MusicBoard() {
     var area by remember { mutableStateOf(IntSize.Zero) }
     val wiggles = remember { barColors.map { Animatable(0f) } }
     val glow = remember { barColors.map { Animatable(0f) } }
+    val dancers = remember { band.map { Dancer() } }
+    val beat = remember { Animatable(0f) }
+    val place = rememberPlace(STAGE, LocalLook.current.id)
     val floaters = rememberFloaters()
     val climber = rememberClimber(Climb.MUSIC)
     var tune by remember { mutableStateOf(emptyList<Int>()) }
@@ -119,6 +149,40 @@ fun MusicBoard() {
     val struck = remember { mutableStateListOf<Int>() }
     val pulse = remember { Animatable(0f) }
 
+    fun dance(bar: Int) {
+        val dancer = dancers[bar]
+        dancer.side = -dancer.side
+        scope.launch {
+            dancer.hop.snapTo(0f)
+            dancer.hop.animateTo(1f, tween(DANCE_MS, easing = LinearEasing))
+        }
+        scope.launch {
+            dancer.lean.snapTo(dancer.side)
+            dancer.lean.animateTo(0f, spring(dampingRatio = 0.3f, stiffness = 120f))
+        }
+        scope.launch {
+            beat.snapTo(1f)
+            beat.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 300f))
+        }
+    }
+
+    fun ring(bar: Int) {
+        toys.sounds.play("xylo_${bar + 1}")
+        scope.wiggle(wiggles[bar])
+        scope.wiggle(glow[bar])
+        dance(bar)
+    }
+
+    fun everyoneDances() = scope.launch {
+        repeat(2) {
+            band.indices.forEach { bar ->
+                dance(bar)
+                delay(WAVE_GAP_MS)
+            }
+            delay(DANCE_MS.toLong())
+        }
+    }
+
     fun playTune(afterMs: Long) {
         demoing = true
         heard = 0
@@ -126,11 +190,7 @@ fun MusicBoard() {
         demo = scope.launch {
             delay(afterMs)
             tune.forEach { bar ->
-                toys.sounds.play("xylo_${bar + 1}")
-                if (plan.lit) {
-                    scope.wiggle(wiggles[bar])
-                    scope.wiggle(glow[bar])
-                }
+                if (plan.lit) ring(bar) else toys.sounds.play("xylo_${bar + 1}")
                 delay(NOTE_GAP_MS)
             }
             demoing = false
@@ -159,6 +219,7 @@ fun MusicBoard() {
         if (bar !in struck) struck.add(bar)
         if (struck.size < barColors.size) return
         struck.clear()
+        everyoneDances()
         climber.finish(Outcome.GOOD)
     }
 
@@ -175,6 +236,7 @@ fun MusicBoard() {
         if (heard < tune.size) return
         floaters.burst(Offset(area.width / 2f, area.height / 2f), Color(0xFFF2C14B), FloaterKind.NOTE, count = 5)
         toys.cheer(afterMs = 500)
+        everyoneDances()
         invite.close()
         climber.finish(tuneOutcome(plan, tune, misses))
     }
@@ -188,10 +250,8 @@ fun MusicBoard() {
             val on = HashMap<PointerId, Int>()
             fun strike(bar: Int, at: Offset) {
                 val slot = area.height / barColors.size.toFloat()
-                floaters.burst(Offset(at.x, slot * (barColors.size - 1 - bar) + slot / 2), barColors[bar], FloaterKind.NOTE, count = 1)
-                toys.sounds.play("xylo_${bar + 1}")
-                scope.wiggle(wiggles[bar])
-                scope.wiggle(glow[bar])
+                floaters.burst(Offset(at.x, slot * (barColors.size - 1 - bar) + slot / 2), noteWhite, FloaterKind.NOTE, count = 1)
+                ring(bar)
                 toys.buzz.pulse(15)
             }
             override fun down(id: PointerId, at: Offset) {
@@ -216,40 +276,64 @@ fun MusicBoard() {
             }
         }
     }
-    Canvas(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 8.dp).onSizeChanged { area = it }.fingers(area, handler)) {
-        drawXylophone(wiggles.map { it.value }, glow.mapIndexed { i, g -> if (i == hintBar) maxOf(g.value, pulse.value * HINT_GLOW) else g.value })
-        drawFloaters(floaters, size.height / barColors.size * 1.1f)
+    Box(Modifier.underTheBar()) {
+        Canvas(Modifier.fillMaxSize()) { place?.let { drawFilling(it, Rect(Offset.Zero, size)) } }
+        Canvas(Modifier.fillMaxSize().padding(bottom = BAR_SPACE).padding(horizontal = 6.dp).padding(top = 26.dp, bottom = 8.dp).onSizeChanged { area = it }.fingers(area, handler)) {
+            drawXylophone(wiggles.map { it.value }, glow.mapIndexed { i, g -> if (i == hintBar) maxOf(g.value, pulse.value * HINT_GLOW) else g.value })
+            band.indices.reversed().forEach { bar -> drawDancer(bar, dancers[bar], beat.value, if (bar == hintBar) pulse.value else 0f) }
+            drawFloaters(floaters, size.height / barColors.size * 1.35f)
+        }
     }
+}
+
+private fun barWidth(bar: Int) = 0.62f + 0.3f * (1f - bar / (barColors.size - 1f))
+
+internal fun danceSide(bar: Int) = if (bar % 2 == 0) -1f else 1f
+
+private val noteWhite = Color(0xFFFFFDF2)
+private val glowWarm = Color(0xFFFFE89A)
+private val barTints = barColors.map(::lit)
+private val litTints = barColors.map { lit(Color((it.red * 1.18f + 0.1f).coerceAtMost(1f), (it.green * 1.18f + 0.1f).coerceAtMost(1f), (it.blue * 1.18f + 0.1f).coerceAtMost(1f))) }
+
+private fun DrawScope.drawDancer(bar: Int, dancer: Dancer, beat: Float, asks: Float) {
+    val image = Art[band[bar]] ?: return
+    val slot = size.height / barColors.size
+    val row = barColors.size - 1 - bar
+    val box = slot * (1.0f - bar * 0.025f)
+    val x = size.width / 2 + danceSide(bar) * (size.width * barWidth(bar) / 2 - box * 0.66f)
+    val hop = hopPose(dancer.hop.value, 0.42f)
+    drawStanding(
+        image, Offset(x, slot * (row + 0.80f)), box,
+        Pose(lift = hop.lift + asks * 0.14f, squash = hop.squash + beat * 0.05f, tilt = dancer.lean.value * 13f),
+        shadow = 0.5f,
+    )
 }
 
 internal fun DrawScope.drawXylophone(wiggles: List<Float>, glow: List<Float>) {
     val slot = size.height / barColors.size
-    val railColor = Color(0xFF8A5A3B)
-    drawLine(railColor, Offset(size.width * 0.2f, slot * 0.2f), Offset(size.width * 0.13f, size.height - slot * 0.2f), 14.dp.toPx(), StrokeCap.Round)
-    drawLine(railColor, Offset(size.width * 0.8f, slot * 0.2f), Offset(size.width * 0.87f, size.height - slot * 0.2f), 14.dp.toPx(), StrokeCap.Round)
-    barColors.indices.forEach { i ->
-        val row = barColors.size - 1 - i
-        val widthFraction = 0.62f + 0.3f * (i.toFloat() / (barColors.size - 1)).let { 1f - it }
-        val w = size.width * widthFraction
-        val h = slot * 0.74f
-        val c = Offset(size.width / 2, slot * row + slot / 2)
-        val tl = Offset(c.x - w / 2, c.y - h / 2)
-        rotate(wiggles[i] * 2.2f, c) {
-            drawRoundRect(Color(0xFF3B2A1E).copy(alpha = 0.13f), tl + Offset(0f, h * 0.12f), Size(w, h), CornerRadius(h * 0.42f))
-            drawFeltRoundRect(barColors[i], tl, Size(w, h), h * 0.42f, 0.6f)
-            drawRoundRect(Color.White.copy(alpha = (0.35f * glow[i]).coerceIn(0f, 0.8f)), tl, Size(w, h), CornerRadius(h * 0.42f))
-            val inset = 5.dp.toPx()
-            drawRoundRect(
-                Color.White.copy(alpha = 0.55f),
-                tl + Offset(inset, inset),
-                Size(w - inset * 2, h - inset * 2),
-                CornerRadius(h * 0.42f - inset),
-                style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))),
-            )
-            listOf(tl.x + h * 0.5f, tl.x + w - h * 0.5f).forEach { x ->
-                drawCircle(Color(0xFFDCC9A8), h * 0.13f, Offset(x, c.y))
-                drawCircle(Color(0xFF3B2A1E).copy(alpha = 0.25f), h * 0.13f, Offset(x, c.y), style = Stroke(1.dp.toPx()))
-        }
+    val rail = Color(0xFF8A5A3B)
+    listOf(-1f, 1f).forEach { side ->
+        val top = Offset(size.width * (0.5f + side * 0.27f), slot * 0.1f)
+        val foot = Offset(size.width * (0.5f + side * 0.36f), size.height - slot * 0.1f)
+        drawLine(Color.Black.copy(alpha = 0.18f), top + Offset(0f, 8f), foot + Offset(0f, 10f), 20.dp.toPx(), StrokeCap.Round)
+        drawLine(rail, top, foot, 18.dp.toPx(), StrokeCap.Round)
+        drawLine(lerp(rail, Color.White, 0.18f), top - Offset(3.dp.toPx(), 0f), foot - Offset(3.dp.toPx(), 0f), 4.dp.toPx(), StrokeCap.Round)
+    }
+    val image = Art["music_bar"] ?: return
+    barColors.indices.forEach { bar ->
+        val center = Offset(size.width / 2, slot * (barColors.size - 1 - bar) + slot / 2)
+        val light = glow[bar].coerceIn(0f, 1f)
+        val shown = Size(size.width * barWidth(bar), slot * 0.78f) * (1f + light * 0.05f)
+        val from = IntOffset((center.x - shown.width / 2).roundToInt(), (center.y - shown.height / 2).roundToInt())
+        val to = IntSize(shown.width.roundToInt(), shown.height.roundToInt())
+        rotate(wiggles[bar] * 2.2f, center) {
+            drawSoftShadow(center + Offset(0f, shown.height * 0.32f), shown.width * 1.04f, shown.height * 0.9f, 0.4f)
+            if (light > 0f) {
+                val rim = 7.dp.toPx()
+                drawRoundRect(glowWarm.copy(alpha = light), Offset(from.x - rim, from.y - rim), Size(shown.width + rim * 2, shown.height + rim * 2), CornerRadius(shown.height / 2 + rim))
+            }
+            drawImage(image, dstOffset = from, dstSize = to, colorFilter = barTints[bar], filterQuality = FilterQuality.Medium)
+            if (light > 0f) drawImage(image, dstOffset = from, dstSize = to, alpha = light, colorFilter = litTints[bar], filterQuality = FilterQuality.Medium)
         }
     }
 }

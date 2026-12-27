@@ -488,7 +488,8 @@ pieces in two sizes with some turned, then a tray where two pieces have no hole.
 
 ### 6. Xylophone
 
-Eight coloured bars, multi-touch, with glissando by sliding a finger across. Later a bar lights up and the
+Eight coloured bars, multi-touch, with glissando by sliding a finger across. An animal stands on every bar, from an
+elephant on the lowest note to a chick on the highest, and dances when its bar is struck. Later a bar lights up and the
 child follows the light through a short song, then a longer one (old tunes such as "Twinkle, Twinkle").
 Preschool copies two, three and four notes after seeing and hearing them, then four by ear with no lights.
 
@@ -543,9 +544,9 @@ after a moment. A wrong key says its name and nothing else happens, or shows a c
 
 ### 9. Switches and knobs
 
-A busy-board panel with four real-feeling controls: a flip switch that lights a lamp, a slider that fills a
+A busy-board panel with four toy-like controls: a flip switch that lights a lamp and the whole room, a slider that fills a
 row of coloured lights, a knob that spins a fan faster the further it turns, and three colour buttons (red,
-yellow, blue) that mix the colour of a bulb. Later a picture at the top shows one thing to match, then two. A
+yellow, blue) that mix the colour of a bulb. All three together make a rainbow. Later a picture at the top shows one thing to match, then two. A
 green frame marks what already matches. Preschool matches all four, then finds the lamp switch and the fan knob
 swapped, then matches two things after the picture is covered. Touching the picture shows it again.
 
