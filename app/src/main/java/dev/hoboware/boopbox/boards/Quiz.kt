@@ -24,14 +24,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.hoboware.boopbox.play.Art
 import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.Ladder
 import dev.hoboware.boopbox.play.Speech
 import dev.hoboware.boopbox.play.Toys
 import dev.hoboware.boopbox.ui.Bouncy
 import dev.hoboware.boopbox.ui.Palette
-import dev.hoboware.boopbox.ui.drawFeltCircle
 import dev.hoboware.boopbox.ui.drawSprite
+import dev.hoboware.boopbox.ui.drawStretched
+import dev.hoboware.boopbox.ui.lit
 import dev.hoboware.boopbox.ui.onEachDown
 import dev.hoboware.boopbox.ui.rounded
 import dev.hoboware.boopbox.ui.wobbleOffset
@@ -41,6 +43,9 @@ import kotlin.math.ceil
 import kotlin.math.min
 
 internal val answerColors = listOf(Color(0xFFF2C14B), Color(0xFF8CC5E8), Color(0xFFF29B9B), Color(0xFFA8D58A))
+
+private val answerTints = answerColors.associateWith(::lit)
+private val glowTint = lit(Color(0xFFFFE07A))
 
 internal const val NEXT_ROUND_MS = 1400L
 
@@ -132,7 +137,8 @@ private fun AnswerBubble(color: Color, size: Dp, glow: Boolean, dim: Boolean, on
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(size)) {
-            drawFeltCircle(if (glow) Color(0xFFFFE07A) else color, this.size.minDimension / 2, center)
+            val button = Art["sw_button"] ?: return@Canvas
+            drawStretched(button, Rect(center, this.size.minDimension / 2), if (glow) glowTint else answerTints[color], shadow = 0.36f)
         }
         content()
     }

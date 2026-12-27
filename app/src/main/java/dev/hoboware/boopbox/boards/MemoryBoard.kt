@@ -29,7 +29,8 @@ import dev.hoboware.boopbox.play.Feel
 import dev.hoboware.boopbox.play.LocalToys
 import dev.hoboware.boopbox.play.rememberLadder
 import dev.hoboware.boopbox.ui.FloaterKind
-import dev.hoboware.boopbox.ui.drawFeltCircle
+import dev.hoboware.boopbox.ui.drawStretched
+import dev.hoboware.boopbox.ui.lit
 import dev.hoboware.boopbox.ui.drawFeltRoundRect
 import dev.hoboware.boopbox.ui.drawFloaters
 import dev.hoboware.boopbox.ui.drawSprite
@@ -51,6 +52,8 @@ internal fun memoryGrid(level: Int): Pair<Int, Int> = when (level) {
     4 -> 3 to 4
     else -> 4 to 4
 }
+
+private val backStar = lit(Color(0xFFE6D8F5))
 
 private class Card(val animal: String) {
     val flip = Animatable(0f)
@@ -153,7 +156,7 @@ fun MemoryBoard() {
                         if (face) {
                             Art[card.animal]?.let { drawSprite(it, r.center, r.width * 0.86f) }
                         } else {
-                            drawFeltCircle(Color(0xFFD9C9EA), r.width * 0.16f, r.center)
+                            Art["sw_star"]?.let { drawStretched(it, Rect(r.center, r.width * 0.27f), backStar, shadow = 0.25f) }
                         }
                     }
                 }
