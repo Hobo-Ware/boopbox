@@ -1,14 +1,15 @@
 package dev.hoboware.boopbox
 
-import dev.hoboware.boopbox.boards.Hide
-import dev.hoboware.boopbox.boards.hides
-import dev.hoboware.boopbox.boards.hidingPlaces
+import dev.hoboware.boopbox.boards.hideAnimals
 import dev.hoboware.boopbox.boards.peekOutcome
+import dev.hoboware.boopbox.boards.peekPlaces
 import dev.hoboware.boopbox.boards.peekRound
-import dev.hoboware.boopbox.boards.slotSwaps
+import dev.hoboware.boopbox.boards.peekSpots
+import dev.hoboware.boopbox.play.Climb
 import dev.hoboware.boopbox.play.Outcome
+import dev.hoboware.boopbox.play.Places
+import dev.hoboware.boopbox.ui.Look
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -16,74 +17,65 @@ import kotlin.random.Random
 
 class PeekabooBoardTest {
     private val assets = File("src/main/assets")
+    private val toddlerLevels = 1..Climb.PEEKABOO.toddlerTop
 
     @Test
-    fun levelOneIsStillTodaysThreeCovers() {
-        assertEquals(
-            listOf(Hide("blanket", "cat", -0.18f), Hide("bush", "frog", 0.18f), Hide("box", "chick", -0.18f)),
-            hides.take(peekRound(1).covers),
-        )
-        repeat(20) { assertEquals(listOf("cat", "frog", "chick"), hidingPlaces(peekRound(1), emptyList(), Random(it))) }
+    fun aToddlerAlwaysSeesSomeoneBehindEveryCover() {
+        toddlerLevels.map { peekRound(it) }.forEach {
+            assertEquals(it.spots, it.hiding)
+            assertTrue(it.showing >= 0.25f)
+        }
     }
 
     @Test
-    fun coversAndSwapsGrow() {
-        assertEquals(listOf(3, 3, 5, 3, 5), (1..5).map { peekRound(it).covers })
-        assertEquals(listOf(0, 0, 0, 1, 3), (1..5).map { peekRound(it).swaps })
+    fun levelsAddCoversThenShowLessThenHideFully() {
+        val rounds = (1..Climb.PEEKABOO.top).map { peekRound(it) }
+        assertEquals(listOf(3, 4, 5, 6, 6), rounds.map { it.spots })
+        rounds.zipWithNext().forEach { (a, b) -> assertTrue(b.showing < a.showing) }
+        assertTrue(rounds.last().hiding < rounds.last().spots)
     }
 
     @Test
-    fun everyAnimalMovesHouse() {
-        (2..3).forEach { level ->
-            var before: List<String?> = hides.map { it.animal }
-            repeat(50) { seed ->
-                val now = hidingPlaces(peekRound(level), before, Random(seed))
-                assertEquals(hides.take(peekRound(level).covers).map { it.animal }.toSet(), now.toSet())
-                assertTrue(now.indices.none { now[it] == before[it] })
-                before = now
+    fun nobodyHidesTwiceAndEveryCoverIsDifferent() {
+        peekPlaces.forEach { place ->
+            (1..Climb.PEEKABOO.top).forEach { level ->
+                repeat(30) { seed ->
+                    val round = peekRound(level)
+                    val hidden = hideAnimals(place, round, Random(seed))
+                    val animals = hidden.mapNotNull { it.second }
+                    assertEquals(round.spots, hidden.map { it.first.picture }.toSet().size)
+                    assertEquals(round.hiding, animals.toSet().size)
+                    assertEquals(round.hiding, animals.size)
+                }
             }
         }
     }
 
     @Test
-    fun oneAnimalHidesInASwapRoundAndNeverUnderTheSameCoverTwice() {
-        (4..5).forEach { level ->
-            var before: List<String?> = emptyList()
-            repeat(50) { seed ->
-                val now = hidingPlaces(peekRound(level), before, Random(seed))
-                assertEquals(1, now.count { it != null })
-                assertNotEquals(before.indexOfFirst { it != null }, now.indexOfFirst { it != null })
-                before = now
-            }
+    fun coversStandApartOnTheGround() {
+        (3..6).forEach { count ->
+            val spots = peekSpots(count)
+            assertEquals(count, spots.size)
+            assertTrue(spots.all { it.x in 0.2f..0.8f && it.y in 0.42f..0.98f })
+            spots.forEachIndexed { i, a -> spots.drop(i + 1).forEach { b -> assertTrue("$count", (a - b).getDistance() > 0.2f) } }
         }
     }
 
     @Test
-    fun theFirstSwapMovesTheAnimalAndNoSwapIsUndoneAtOnce() {
-        (4..5).forEach { level ->
-            val round = peekRound(level)
-            repeat(50) { seed ->
-                val swaps = slotSwaps(round, start = 1, rng = Random(seed))
-                assertEquals(round.swaps, swaps.size)
-                assertEquals(1, swaps.first().first)
-                assertTrue(swaps.all { (a, b) -> a != b && a in 0 until round.covers && b in 0 until round.covers })
-                swaps.zipWithNext().forEach { (a, b) -> assertNotEquals(a.toList().toSet(), b.toList().toSet()) }
-            }
-        }
-    }
-
-    @Test
-    fun onlyASwapRoundCanBeRough() {
-        assertEquals(listOf(Outcome.GOOD, Outcome.OKAY, Outcome.ROUGH), (0..2).map { peekOutcome(peekRound(4), it) })
+    fun onlyAHiddenRoundCanBeRough() {
+        val hidden = peekRound(Climb.PEEKABOO.top)
+        assertEquals(listOf(Outcome.GOOD, Outcome.OKAY, Outcome.ROUGH), listOf(2, 4, 5).map { peekOutcome(hidden, it) })
         assertEquals(Outcome.GOOD, peekOutcome(peekRound(3), misses = 9))
     }
 
     @Test
-    fun everyHideHasItsPicturesAndCall() {
-        hides.forEach {
-            assertTrue(it.cover, File(assets, "img/${it.cover}.webp").exists())
-            assertTrue(it.animal, File(assets, "img/${it.animal}.webp").exists())
-            assertTrue(it.animal, File(assets, "sound/call_${it.animal}.ogg").exists())
+    fun everyPlaceCoverAndAnimalShipsInEveryTheme() {
+        peekPlaces.forEach { place ->
+            Look.entries.forEach { look ->
+                val folder = if (look == Look.FELT) "img" else "img/${look.id}"
+                assertTrue("${place.id} ${look.id}", File(assets, Places.file(place.id, look.id)).exists())
+                (place.covers.map { it.picture } + place.animals).forEach { assertTrue("$it ${look.id}", File(assets, "$folder/$it.webp").exists()) }
+            }
         }
     }
 }
