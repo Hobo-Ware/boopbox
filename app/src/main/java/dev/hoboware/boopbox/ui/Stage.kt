@@ -78,6 +78,7 @@ internal fun DrawScope.drawStanding(
     alpha: Float = 1f,
     flip: Boolean = false,
     pivotAtMiddle: Boolean = false,
+    blend: BlendMode = BlendMode.SrcOver,
 ) {
     val size = spriteSize(image, box)
     if (shadow > 0f) {
@@ -96,6 +97,7 @@ internal fun DrawScope.drawStanding(
             dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
             alpha = alpha.coerceIn(0f, 1f),
             colorFilter = light,
+            blendMode = blend,
             filterQuality = FilterQuality.Medium,
         )
     }
@@ -103,7 +105,7 @@ internal fun DrawScope.drawStanding(
 
 internal fun lit(light: Color): ColorFilter? = if (light == Color.White) null else ColorFilter.tint(light, BlendMode.Modulate)
 
-internal fun DrawScope.drawFilling(image: ImageBitmap, into: Rect, alpha: Float = 1f) {
+internal fun DrawScope.drawFilling(image: ImageBitmap, into: Rect, alpha: Float = 1f, light: ColorFilter? = null, blend: BlendMode = BlendMode.SrcOver) {
     val scale = maxOf(into.width / image.width, into.height / image.height)
     val shown = Size(into.width / scale, into.height / scale)
     drawImage(
@@ -113,6 +115,8 @@ internal fun DrawScope.drawFilling(image: ImageBitmap, into: Rect, alpha: Float 
         dstOffset = IntOffset(into.left.roundToInt(), into.top.roundToInt()),
         dstSize = IntSize(into.width.roundToInt(), into.height.roundToInt()),
         alpha = alpha,
+        colorFilter = light,
+        blendMode = blend,
         filterQuality = FilterQuality.Medium,
     )
 }

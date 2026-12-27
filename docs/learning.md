@@ -507,10 +507,14 @@ Preschool copies two, three and four notes after seeing and hearing them, then f
 
 ### 7. Finger paint
 
-Rainbow strokes follow the finger. Shake the phone to wipe the picture clean. Wiping by shaking means
-there is nothing to get wrong and nothing to keep.
+It opens on a magic picture: a pale farm, pond, forest, garden or playroom. Rubbing it with a finger brings back
+the colour, and each animal found that way hops and is named. One tap on an animal is enough. When all five are awake,
+the whole picture turns to colour and the next one comes.
 
-- **May help practise:** making marks (scribbling).
+The paint pots below open a blank sheet: rainbow, red, yellow, green or blue. A tap makes a splat and a drag makes a
+stroke. The sponge or a shake of the phone wipes it clean. There is nothing to get wrong and nothing to keep.
+
+- **May help practise:** making marks (scribbling), and hearing the names of animals.
 - **Ages:** about 1.5 to 3.
 - **Sources:**
   - [CDC developmental milestones](https://www.cdc.gov/act-early/milestones/): at 18 months "scribbles".
