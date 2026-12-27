@@ -49,6 +49,9 @@ Also:
   round never changes the level. `PhoneBoard.kt` is the reference.
 - A level starts at the game as it plays today and only gets harder from there.
 - Wrong answers get a hint, never a fail sound or a score.
+- A toddler round never has an empty answer or a spot that counts nothing:
+  every tap on a target finds or fills something (`PeekabooBoard.kt`,
+  `CountBoard.kt`).
 
 ## Touch and motion
 
@@ -74,5 +77,12 @@ Also:
 - Pictures are `.webp` in `assets/img/` (the Felt theme). Each other theme
   (`clay/`, `wood/`, `paper/`, `crayon/`) redraws them under the same file
   names; a missing one falls back to Felt.
+- Painted backdrops are in `assets/place/`, with the same theme folders. Load
+  them with `rememberPlace` (`play/Places.kt`), which keeps only three in
+  memory, and load the next one early. Draw things on them with `drawStanding`
+  (`ui/Stage.kt`) so feet and shadows touch the ground. `PuzzleScenes.kt` and
+  `PeekPlaces.kt` are the references.
+- A backdrop never shows the thing being counted or hunted: no apples painted
+  in the apple tree.
 - Every shipped asset is ours or CC0 and is listed in `CREDITS.md`.
 - All assets together stay under the 60 MB budget in `AssetsTest`.

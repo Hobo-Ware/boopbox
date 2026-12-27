@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.fillMaxHeight
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.hoboware.boopbox.boards.SayAgainButton
 import dev.hoboware.boopbox.boards.PlayClock
@@ -200,7 +201,9 @@ fun BoopboxApp(
                 AnimatedContent(
                     board,
                     Modifier.weight(1f).fillMaxWidth(),
-                    transitionSpec = { look.swap.between(boards.indexOf(initialState), boards.indexOf(targetState), boards.size) },
+                    transitionSpec = {
+                        look.swap.between(boards.indexOf(initialState), boards.indexOf(targetState), boards.size) using SizeTransform(clip = false)
+                    },
                     label = "board",
                 ) { shown ->
                     Box(Modifier.fillMaxSize().recordPlay(toys.plays, shown, prefs)) {
@@ -348,6 +351,10 @@ private fun RestOverlay(dark: Boolean) {
     }
 }
 
+private val BAR_HEIGHT = 124.dp
+private val BAR_BOTTOM = 14.dp
+internal val BAR_SPACE = BAR_HEIGHT + BAR_BOTTOM
+
 @Composable
 private fun BoardBar(boards: List<Board>, selected: Board, look: Look, onPick: (Board) -> Unit) {
     val index = boards.indexOf(selected).coerceAtLeast(0)
@@ -355,11 +362,11 @@ private fun BoardBar(boards: List<Board>, selected: Board, look: Look, onPick: (
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = 10.dp, end = 10.dp, bottom = 14.dp)
+            .padding(start = 10.dp, end = 10.dp, bottom = BAR_BOTTOM)
             .clip(RoundedCornerShape(36.dp))
             .felt(look.bar, look.texture * 0.8f)
             .stitched(Palette.inkSoft.copy(alpha = 0.35f), 36.dp)
-            .height(124.dp)
+            .height(BAR_HEIGHT)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
