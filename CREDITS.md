@@ -300,9 +300,70 @@ The pictures use the theme styles from the two tables above and the same backgro
 | `whale_side` | 3 | a cute friendly blue toy whale seen from the side facing left, long rounded whale body with a pale cream belly, a big two-lobed tail fin raised at the back on the right, a small side flipper, a little water spout on top, one round black eye and a happy smile |
 | `wheelbarrow` | 3 | one wide green wheelbarrow full of straw, side view |
 
+## Stickers
+
+The 252 pictures in `app/src/main/assets/sticker/` were drawn on 2026-12-27 for the emoji keyboard, with the same model and background removal as above, at 640 by 640. Seeds 3 and 11 were drawn and the better one kept by eye. The white edge is added by a script. They look the same in every theme. The emojis on the keys are the phone's own font and are not shipped.
+
+Prompt: "<thing>" with the friend filled in, then "Cute chat sticker character, smooth soft 3D cartoon render, very round chubby toy proportions, huge head, big shiny black eyes, bright saturated colours, clean simple forms, soft studio light, whole figure in frame with space around it, centred on a plain flat light grey background, no text, no letters, no border, no ground shadow".
+
+| friend | description |
+|---|---|
+| `dog` | golden yellow puppy with floppy ears |
+| `cat` | orange tabby kitten |
+| `bunny` | white bunny with long pink ears |
+| `bear` | small brown teddy bear |
+| `lion` | lion cub with a fluffy brown mane |
+| `frog` | green frog |
+| `pig` | pink piglet |
+| `cow` | black and white cow with a pink nose and little horns |
+| `chick` | fluffy yellow baby chick with a small orange beak |
+| `monkey` | brown monkey with a cream face and round ears |
+| `elephant` | light blue-grey baby elephant with big ears and a trunk |
+| `penguin` | black and white baby penguin with an orange beak |
+
+| thing | drawn as |
+|---|---|
+| `heart` | a happy <friend> hugging a big glossy red heart with both arms, eyes closed with joy |
+| `sleepy` | a <friend> fast asleep lying on a fluffy white cloud, eyes closed, wearing a blue nightcap |
+| `party` | a <friend> wearing a striped party hat and blowing a party horn, arms up, cheering |
+| `laugh` | a <friend> laughing so hard, eyes squeezed shut, mouth wide open, two small tears of joy |
+| `sad` | a <friend> sitting down crying, sad eyes, two big blue tears, turned-down mouth |
+| `wow` | a very surprised <friend>, huge round eyes, mouth open in a round O, both hands on its cheeks |
+| `icecream` | a <friend> happily licking a huge strawberry ice cream cone |
+| `cake` | a <friend> holding a pink birthday cake with one lit candle, happy smile |
+| `balloon` | a <friend> floating in the air holding the string of one big red balloon, happy |
+| `rainbow` | a <friend> sliding down a small thick chunky rainbow with a puffy cloud at each end, arms up |
+| `car` | a <friend> driving a little open red toy car, waving, happy |
+| `music` | a <friend> wearing big blue headphones, dancing with one arm up, eyes closed, happy |
+| `apple` | a <friend> biting into a giant shiny red apple |
+| `banana` | a <friend> hugging a giant peeled yellow banana, happy |
+| `strawberry` | a <friend> wearing a giant red strawberry as a hat, smiling |
+| `watermelon` | a happy <friend> holding up a giant slice of red watermelon with green rind and black seeds in front of its tummy, clean face, big smile |
+| `pizza` | a <friend> eating a big slice of pizza with long stretchy cheese, happy |
+| `cookie` | a <friend> holding a giant chocolate chip cookie with one bite missing, crumbs on its cheeks |
+| `sun` | a <friend> wearing big yellow sunglasses lying on a striped beach towel, relaxed smile |
+| `moon` | a <friend> sitting on a big yellow crescent moon, smiling |
+| `star` | a <friend> hugging a big shiny yellow star, happy |
+| `snowflake` | a <friend> wearing a red knitted scarf and woolly hat, holding a big snowball, happy |
+| `flower` | a <friend> holding a big bunch of pink flowers, blushing smile |
+| `umbrella` | a <friend> in yellow rain boots standing under a big red umbrella, happy |
+| `train` | a <friend> sitting in a small blue toy steam train, waving |
+| `boat` | a <friend> sitting in a small toy sailing boat with a white sail, waving |
+| `rocket` | a <friend> riding on a red and white toy rocket, arms up, excited |
+| `kite` | a <friend> holding on to the string of a big colourful diamond kite, happy |
+| `ball` | a <friend> kicking a big colourful beach ball, happy |
+| `drum` | a <friend> playing a red toy drum with two drumsticks, happy |
+| `gift` | a <friend> popping out of an open gift box with a red ribbon, arms up, surprise |
+| `bath` | a <friend> sitting in a small white bathtub full of foam bubbles, foam on its head, laughing |
+| `book` | a <friend> sitting and reading a big open blue picture book, curious smile |
+| `butterfly` | a happy <friend> looking up smiling, one very big bright orange butterfly with open wings sitting on top of its head |
+| `crown` | a proud <friend> wearing a big golden crown and a red cape |
+| `phone` | a <friend> holding a big blue toy telephone receiver to its ear, happy |
+| `face` | close-up portrait of the head of a <friend>, only the head and a bit of the shoulders, facing the viewer, big friendly smile |
+
 ## Voice
 
-674 short spoken lines in `app/src/main/assets/voice/` in English, 693 in `voice/ro/` in Romanian and 699 in `voice/ru/` in Russian.
+686 short spoken lines in `app/src/main/assets/voice/` in English, 705 in `voice/ro/` in Romanian and 711 in `voice/ru/` in Russian.
 
 - Main voice: Willow, an original storybook fairy voice designed from a written description, with no recording of any real person. A short reference clip was made with [Qwen3-TTS-12Hz-1.7B-VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign), then every line, including the pretend-phone callers, was read in that voice with [Qwen3-TTS-12Hz-1.7B-Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base), both by the Qwen team under Apache 2.0, run offline through [qwen-tts](https://github.com/QwenLM/Qwen3-TTS) (Apache 2.0). Description: "A kind storybook fairy character. A soft, airy, musical and sparkling woman's voice, warm and lightly sing-song, calm and magical, like a gentle fairy godmother."
 - Letters: letters are read as "A is for apple". A few letters are written the way they sound for the model ("Aitch", "En", "Ess", "Tee", "Double-you", "Why") so it says them clearly.

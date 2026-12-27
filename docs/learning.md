@@ -625,14 +625,19 @@ that each take one colour. A fish in the wrong bowl hops back out. The level is 
 ### 13. Typing
 
 Big felt letter keys in alphabet order. Each press pops the letter onto a page, in the key's colour, with a
-small picture of something that starts with it, and a voice says it: "A is for apple", "B is for bear". A
-second page has emoji keys: animals, weather, food and faces. Each one is named, and the animals make their
-real sound first. The page clears itself after six. The one harder toddler
-level puts a pale letter on the page and makes its key glow. Preschool finds the key without the glow, types
+small picture of something that starts with it, and a voice says it: "A is for apple", "B is for bear". The page clears itself after six. The one harder toddler level puts a pale letter on the page and makes its key glow. Preschool finds the key without the glow, types
 three-letter words, finds the big key for a small letter, and spells its own name if a grown-up entered it in
 the parent menu. The name stays on the phone.
 
-- **May help practise:** pressing with one finger, and the cause and effect of "I press, it appears".
+The 😀 key opens a second keyboard made to feel like the one on a grown-up's phone, but with nothing behind
+it: no contacts, no internet, nothing is sent. The child scrolls through 48 emojis, and every press names the emoji
+and offers four stickers that show it. A friend and a thing together, such as a dog and a heart, bring the dog
+hugging a heart to the front. A tapped sticker flies into a pretend chat, and an animal friend types for a
+moment and answers with a sticker of its own: a hug for a sad one, a party for a cake. The board
+remembers which keyboard was used last.
+
+- **May help practise:** pressing with one finger, the cause and effect of "I press, it appears",
+  naming animals, things and feelings, and taking turns in the pretend chat.
 - **Ages:** about 1 to 2 for free play and the glowing key. Letters without help wait for 3 to 4.
 - **Limit:** kept at a parent's request as a free-play toy. We found no source that ties letter names to a
   goal before age 3 (CDC lists no letter item through 36 months and EYFS birth to 3 has none), so we make
