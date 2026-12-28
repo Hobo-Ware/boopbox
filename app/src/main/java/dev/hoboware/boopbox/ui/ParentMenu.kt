@@ -168,7 +168,7 @@ internal enum class Part(val title: String, val tag: String, val action: String 
     LEVELS("Levels", "part_levels"),
     LOOK("Look", "part_look"),
     SOUND("Sound and touch", "part_sound"),
-    TIME("Play time", "part_time"),
+    TIME("Play time and posture", "part_time"),
     PHONE("Phone", "part_phone"),
 }
 
@@ -178,11 +178,11 @@ internal fun ageHint(age: Age) = when (age) {
     Age.SCHOOL -> "Reading, sums, clocks and stories, with spoken tasks that grow with the child."
 }
 
-internal fun playTimeSummary(minutes: Int, moon: Boolean) = when {
+internal fun playTimeSummary(minutes: Int, moon: Boolean, darkWhenLow: Boolean) = when {
     minutes == 0 -> "No time limit"
     moon -> "$minutes min, then a sleepy moon"
     else -> "$minutes min, then colours fade"
-}
+} + if (darkWhenLow) ", black when held low" else ""
 
 internal fun soundSummary(level: Int, voice: Boolean, vibration: Boolean) = listOf(
     when (level) {
@@ -279,7 +279,7 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
         Part.LEVELS -> levelsSummary(climbing.count { (_, climb) -> levelOf(climb) >= climb.last(prefs.age) }, climbing.size)
         Part.LOOK -> if (prefs.look == Look.EACH_DAY) "A new theme each day, today ${look.label}" else look.label
         Part.SOUND -> soundSummary(prefs.soundLevel, prefs.voice, prefs.vibration)
-        Part.TIME -> playTimeSummary(prefs.sessionMinutes, prefs.timeUp == Prefs.TIME_UP_MOON)
+        Part.TIME -> playTimeSummary(prefs.sessionMinutes, prefs.timeUp == Prefs.TIME_UP_MOON, prefs.darkWhenLow)
         Part.PHONE -> lockText
     }
     Column(Modifier.fillMaxSize()) {
@@ -426,6 +426,16 @@ private fun Settings(grownup: Grownup, onClose: () -> Unit) {
                                 }
                                 Gap(10)
                                 TimeUpPreview(look, moon = prefs.timeUp == Prefs.TIME_UP_MOON)
+                            }
+                            Option(
+                                "Black screen when held low",
+                                if (prefs.darkWhenLow) "After 5 seconds lying flat or nearly flat, the screen goes black and shows a phone being lifted. Lift it and the game comes back. It feels how the phone is tilted, not how the child sits."
+                                else "The game keeps playing however the phone is held.",
+                            ) {
+                                ChipRow {
+                                    Chip("Off", !prefs.darkWhenLow, tag = "low_off") { prefs.updateDarkWhenLow(false) }
+                                    Chip("On", prefs.darkWhenLow, tag = "low_on") { prefs.updateDarkWhenLow(true) }
+                                }
                             }
                         }
                         Part.PHONE -> {

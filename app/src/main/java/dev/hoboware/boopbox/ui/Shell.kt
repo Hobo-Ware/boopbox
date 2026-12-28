@@ -134,6 +134,14 @@ fun BoopboxApp(
         requestedBoard.value = null
     }
 
+    val resting = clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY
+    val heldLow = rememberHeldLow(watching = prefs.darkWhenLow && !parentOpen && !resting)
+    val latestHeldLow by rememberUpdatedState(heldLow)
+    LaunchedEffect(heldLow) {
+        toys.sounds.resting = heldLow || resting
+        if (heldLow) toys.hush()
+    }
+
     LaunchedEffect(prefs.sessionMinutes) {
         clock.sessionStart = SystemClock.elapsedRealtime()
         while (true) {
@@ -166,14 +174,14 @@ fun BoopboxApp(
                 clock.screenSleptAt = now
                 grownup.sleepScreen()
             }
-            val resting = clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY
-            toys.sounds.resting = resting
-            grownup.setNight(resting)
+            val nightNow = clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY
+            toys.sounds.resting = nightNow || latestHeldLow
+            grownup.setNight(nightNow)
             delay(1000)
         }
     }
 
-    val awayFromGame = parentOpen || clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY
+    val awayFromGame = parentOpen || resting || heldLow
     LaunchedEffect(awayFromGame) { if (awayFromGame) toys.plays.close() }
 
     val fade by animateFloatAsState(
@@ -223,8 +231,9 @@ fun BoopboxApp(
                 toys.buzz.play(Feel.TAP)
             }
         }
+        LiftOverlay(heldLow, board)
         CornerHint(cornerProgress)
-        RestOverlay(dark = clock.state == Rest.NIGHT || clock.state == Rest.SLEEPY)
+        RestOverlay(dark = resting)
     }
         if (parentOpen) {
             ParentMenu(grownup) { parentOpen = false; clock.lastTouch = SystemClock.elapsedRealtime() }

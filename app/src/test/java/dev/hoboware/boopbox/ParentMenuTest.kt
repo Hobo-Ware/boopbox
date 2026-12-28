@@ -26,9 +26,10 @@ class ParentMenuTest {
 
     @Test
     fun summariesSayWhatIsSet() {
-        assertEquals("No time limit", playTimeSummary(0, moon = true))
-        assertEquals("20 min, then colours fade", playTimeSummary(20, moon = false))
-        assertEquals("10 min, then a sleepy moon", playTimeSummary(10, moon = true))
+        assertEquals("No time limit", playTimeSummary(0, moon = true, darkWhenLow = false))
+        assertEquals("20 min, then colours fade", playTimeSummary(20, moon = false, darkWhenLow = false))
+        assertEquals("10 min, then a sleepy moon", playTimeSummary(10, moon = true, darkWhenLow = false))
+        assertEquals("No time limit, black when held low", playTimeSummary(0, moon = false, darkWhenLow = true))
         assertEquals("Soft sounds, voice on, vibration off", soundSummary(Prefs.SOUND_SOFT, voice = true, vibration = false))
         assertEquals("12 of 18 shown, 5 a day", boardsSummary(12, 18, 5))
         assertEquals("18 of 18 shown, all every day", boardsSummary(18, 18, 0))

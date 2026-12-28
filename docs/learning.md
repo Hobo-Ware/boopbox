@@ -55,6 +55,10 @@ What we suggest:
   minute. Touch and vibration still work, so nothing locks; the board just gets dull. The older
   sleepy moon, which turns the screen off, is still in the parent menu. After 3 minutes idle the
   screen dims to a night scene.
+- Raise the screen: a stand on a table keeps the child's head up better than a phone in the lap. A
+  switch in the parent menu, off at first, turns the screen black after 5 seconds held flat or nearly
+  flat, until the phone is lifted. The angles and the wait are our judgement, and the phone feels
+  only its own tilt, not how the child sits.
 - Follow up with real things: count real strawberries, hide a real toy under a real blanket.
 - Under 2, WHO and AAP lean towards little or no screen time. If you use boopbox that young, keep it
   brief and shared.

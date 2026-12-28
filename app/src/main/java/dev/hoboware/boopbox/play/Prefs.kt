@@ -19,6 +19,8 @@ class Prefs(context: Context) {
         private set
     var sessionMinutes by mutableStateOf(store.getInt(KEY_SESSION, 0))
         private set
+    var darkWhenLow by mutableStateOf(store.getBoolean(KEY_DARK_WHEN_LOW, false))
+        private set
     var boardsPerDay by mutableStateOf(store.getInt(KEY_PER_DAY, 0))
         private set
     var timeUp by mutableStateOf(store.getString(KEY_TIME_UP, TIME_UP_FADE).orEmpty())
@@ -66,6 +68,11 @@ class Prefs(context: Context) {
     fun updateTimeUp(value: String) {
         timeUp = value
         store.edit().putString(KEY_TIME_UP, value).apply()
+    }
+
+    fun updateDarkWhenLow(value: Boolean) {
+        darkWhenLow = value
+        store.edit().putBoolean(KEY_DARK_WHEN_LOW, value).apply()
     }
 
     fun updateBoardsPerDay(value: Int) {
@@ -137,6 +144,7 @@ class Prefs(context: Context) {
         private const val KEY_VIBRATION = "vibration"
         private const val KEY_SESSION = "session_minutes"
         private const val KEY_TIME_UP = "time_up"
+        private const val KEY_DARK_WHEN_LOW = "dark_when_low"
         const val TIME_UP_FADE = "fade"
         const val TIME_UP_MOON = "moon"
         private const val KEY_HIDDEN = "hidden_boards"
